@@ -1,0 +1,71 @@
+@model AlAmwaj.Models.Product
+@using AlAmwaj.Services
+@{
+    var isAvailable = ProductRetailAvailability.IsSellable(Model);
+    var productImagePath = Model.Imageurl?.Trim();
+    var hasProductImage = !string.IsNullOrWhiteSpace(productImagePath);
+    var isAbsoluteWebImage = hasProductImage &&
+        Uri.TryCreate(productImagePath, UriKind.Absolute, out var productImageUri) &&
+        (productImageUri.Scheme == Uri.UriSchemeHttp || productImageUri.Scheme == Uri.UriSchemeHttps);
+    var imageUrl = !hasProductImage
+        ? Url.Content("~/images/al-amwaj-logo.webp")
+        : isAbsoluteWebImage || productImagePath!.StartsWith('/')
+            ? productImagePath
+            : Url.Content("~/" + productImagePath.TrimStart('/'));
+    var imageAlt = hasProductImage
+        ? Model.Name
+        : $"صورة بديلة لمنتج {Model.Name}";
+    var currencyLabel = ViewData["ProductCurrencyLabel"] as string;
+    var formattedPrice = Model.Price.ToString("#,##0.##", System.Globalization.CultureInfo.InvariantCulture);
+}
+
+<article class="flex h-full flex-col overflow-hidden rounded-lg border border-[#E3E9EF] bg-white shadow-[0_2px_8px_rgba(10,42,80,0.08)] transition-shadow duration-200 hover:shadow-md"
+         data-product-card
+         data-product-id="@Model.Id">
+    <figure class="aspect-square p-3" aria-label="صورة @Model.Name">
+        <div class="relative flex h-full w-full items-center justify-center overflow-hidden rounded-lg border border-[#E3E9EF] border-b-4 border-b-[#0A2A50] bg-[#F6F9FC] p-4 sm:p-6">
+            <div class="absolute inset-4 rounded-lg border border-white bg-white shadow-[0_2px_8px_rgba(10,42,80,0.08)] sm:inset-6" aria-hidden="true"></div>
+            <img class="absolute h-3/5 w-3/5 object-contain opacity-[0.06]"
+                 src="~/images/al-amwaj-logo.webp"
+                 alt=""
+                 width="600"
+                 height="600"
+                 aria-hidden="true"
+                 decoding="async" />
+            <img class="relative z-10 h-full w-full object-contain @(hasProductImage ? "p-2" : "p-12 opacity-30")"
+                 src="@imageUrl"
+                 alt="@imageAlt"
+                 width="600"
+                 height="600"
+                 loading="lazy"
+                 decoding="async" />
+        </div>
+    </figure>
+
+    <div class="flex flex-1 flex-col gap-4 px-4 pb-4">
+        <h3 class="line-clamp-2 min-h-16 text-2xl font-semibold leading-8 text-[#0A2A50]">
+            @Model.Name
+        </h3>
+
+        <p class="flex items-baseline gap-2 text-[#1A1A1A]" aria-label="السعر: @formattedPrice">
+            <span class="sr-only">السعر</span>
+            <data class="text-xl font-extrabold" value="@Model.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                <bdi>@formattedPrice</bdi>
+            </data>
+            @if (!string.IsNullOrWhiteSpace(currencyLabel))
+            {
+                <span class="text-[13px] font-medium text-[#6B7280]" data-product-currency>@currencyLabel</span>
+            }
+        </p>
+
+        <button type="button"
+                class="mt-auto inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[#0A2A50] px-4 py-2 text-base font-medium text-white shadow-[0_2px_8px_rgba(10,42,80,0.08)] transition-shadow duration-200 hover:bg-[#1B5FA8] hover:shadow-md active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-[#0A2A50] disabled:hover:shadow-[0_2px_8px_rgba(10,42,80,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
+                disabled="@(!isAvailable)"
+                aria-disabled="@(!isAvailable ? "true" : "false")"
+                aria-label="@(isAvailable ? $"أضف {Model.Name} إلى الطلب" : $"{Model.Name} غير متوفر حالياً")"
+                data-add-to-order
+                data-product-id="@Model.Id">
+            @(isAvailable ? "أضف إلى الطلب" : "غير متوفر حالياً")
+        </button>
+    </div>
+</article>
