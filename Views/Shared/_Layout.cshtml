@@ -1,0 +1,19 @@
+@{
+    var pageTitle = ViewData["Title"] as string ?? "محلات الأمواج";
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@pageTitle</title>
+    <link rel="stylesheet" href="~/css/tailwind.css" asp-append-version="true" />
+    @await RenderSectionAsync("PageStyles", required: false)
+</head>
+<body class="bg-white font-sans text-[#1A1A1A]">
+    <main id="main-content">
+        @RenderBody()
+    </main>
+    @await RenderSectionAsync("PageScripts", required: false)
+</body>
+</html>
