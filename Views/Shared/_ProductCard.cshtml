@@ -43,8 +43,14 @@
     </figure>
 
     <div class="flex flex-1 flex-col gap-4 px-4 pb-4">
-        <h3 class="line-clamp-2 min-h-16 text-2xl font-semibold leading-8 text-[#0A2A50]">
-            @Model.Name
+        <h3 class="min-h-16 text-2xl font-semibold leading-8 text-[#0A2A50]">
+            <a class="line-clamp-2 block min-h-11 rounded-lg transition-shadow duration-200 hover:text-[#1B5FA8] hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
+               asp-controller="Products"
+               asp-action="Details"
+               asp-route-id="@Model.Id"
+               aria-label="عرض تفاصيل @Model.Name">
+                @Model.Name
+            </a>
         </h3>
 
         <p class="flex items-baseline gap-2 text-[#1A1A1A]" aria-label="السعر: @formattedPrice">

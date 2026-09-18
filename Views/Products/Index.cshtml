@@ -1,0 +1,136 @@
+@model AlAmwaj.Models.ProductsCatalogViewModel
+@{
+    var searchTerm = Model.Request.Search?.Trim();
+    var hasSearch = !string.IsNullOrWhiteSpace(searchTerm);
+    var hasCategory = Model.Request.CategoryId.HasValue && Model.Request.CategoryId.Value != -100;
+    var invalidCategory = hasCategory && Model.SelectedCategory is null;
+    var pageHeading = invalidCategory
+        ? "الفئة غير متاحة"
+        : hasSearch
+            ? "نتائج البحث"
+            : Model.SelectedCategory?.Name ?? "كل المعدات";
+    var emptyMessage = hasSearch
+        ? "لم نعثر على منتجات تطابق بحثك."
+        : Model.SelectedCategory is not null
+            ? "لا توجد منتجات في هذه الفئة حالياً."
+            : "لا توجد منتجات متاحة حالياً.";
+
+    ViewData["Title"] = pageHeading;
+}
+
+<section class="bg-white" aria-labelledby="catalog-title">
+    <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+        <div class="max-w-3xl">
+            <h1 id="catalog-title" class="text-[28px] font-bold leading-tight text-[#0A2A50] lg:text-4xl">
+                @pageHeading
+            </h1>
+
+            @if (!hasSearch && Model.SelectedCategory?.Description?.Trim() is { Length: > 0 } categoryDescription)
+            {
+                <p class="mt-4 text-base leading-8 text-[#6B7280]">@categoryDescription</p>
+            }
+
+            @if (hasCategory || hasSearch)
+            {
+                <a class="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#E3E9EF] bg-white px-4 py-2 text-base font-medium text-[#0A2A50] shadow-[0_2px_8px_rgba(10,42,80,0.08)] transition-shadow duration-200 hover:border-[#1B5FA8] hover:text-[#1B5FA8] hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
+                   asp-controller="Products"
+                   asp-action="Index">
+                    <svg class="h-5 w-5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6" />
+                    </svg>
+                    عرض كل المعدات
+                </a>
+            }
+        </div>
+
+        @if (invalidCategory)
+        {
+            <div class="mt-8 rounded-lg border border-dashed border-[#E3E9EF] bg-[#F6F9FC] px-6 py-12 text-center shadow-[0_2px_8px_rgba(10,42,80,0.08)]">
+                <p class="text-base leading-7 text-[#6B7280]">تعذر العثور على الفئة المطلوبة.</p>
+                <a class="mt-6 inline-flex min-h-11 items-center justify-center rounded-lg bg-[#0A2A50] px-6 py-3 text-base font-medium text-white shadow-[0_2px_8px_rgba(10,42,80,0.08)] transition-shadow duration-200 hover:bg-[#1B5FA8] hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
+                   asp-controller="Products"
+                   asp-action="Index">
+                    عرض كل المعدات
+                </a>
+            </div>
+        }
+        else if (Model.Products.Any())
+        {
+            <ul class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" role="list">
+                @foreach (var product in Model.Products)
+                {
+                    <li class="min-w-0">
+                        <partial name="_ProductCard" model="product" />
+                    </li>
+                }
+            </ul>
+
+            @if (Model.TotalPages > 1)
+            {
+                <nav class="mt-8 flex flex-wrap items-center justify-center gap-3"
+                     aria-label="صفحات نتائج المنتجات">
+                    @if (Model.CurrentPage > 1)
+                    {
+                        <a class="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#E3E9EF] bg-white px-4 py-2 text-base font-medium text-[#0A2A50] shadow-[0_2px_8px_rgba(10,42,80,0.08)] transition-shadow duration-200 hover:border-[#1B5FA8] hover:text-[#1B5FA8] hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
+                           asp-controller="Products"
+                           asp-action="Index"
+                           asp-route-categoryId="@Model.Request.CategoryId"
+                           asp-route-search="@searchTerm"
+                           asp-route-page="@(Model.CurrentPage - 1)"
+                           rel="prev">
+                            السابق
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="inline-flex min-h-11 cursor-not-allowed items-center justify-center rounded-lg border border-[#E3E9EF] bg-[#F6F9FC] px-4 py-2 text-base font-medium text-[#6B7280] opacity-50"
+                              aria-disabled="true">
+                            السابق
+                        </span>
+                    }
+
+                    <span class="inline-flex min-h-11 items-center justify-center px-3 text-base font-medium text-[#0A2A50]"
+                          aria-current="page">
+                        الصفحة&nbsp;<bdi>@Model.CurrentPage</bdi>&nbsp;من&nbsp;<bdi>@Model.TotalPages</bdi>
+                    </span>
+
+                    @if (Model.HasNextPage)
+                    {
+                        <a class="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#E3E9EF] bg-white px-4 py-2 text-base font-medium text-[#0A2A50] shadow-[0_2px_8px_rgba(10,42,80,0.08)] transition-shadow duration-200 hover:border-[#1B5FA8] hover:text-[#1B5FA8] hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
+                           asp-controller="Products"
+                           asp-action="Index"
+                           asp-route-categoryId="@Model.Request.CategoryId"
+                           asp-route-search="@searchTerm"
+                           asp-route-page="@(Model.CurrentPage + 1)"
+                           rel="next">
+                            التالي
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="inline-flex min-h-11 cursor-not-allowed items-center justify-center rounded-lg border border-[#E3E9EF] bg-[#F6F9FC] px-4 py-2 text-base font-medium text-[#6B7280] opacity-50"
+                              aria-disabled="true">
+                            التالي
+                        </span>
+                    }
+                </nav>
+            }
+        }
+        else
+        {
+            <div class="mt-8 rounded-lg border border-dashed border-[#E3E9EF] bg-[#F6F9FC] px-6 py-12 text-center shadow-[0_2px_8px_rgba(10,42,80,0.08)]">
+                <p class="text-base leading-7 text-[#6B7280]">@emptyMessage</p>
+                @if (hasCategory || hasSearch)
+                {
+                    <a class="mt-6 inline-flex min-h-11 items-center justify-center rounded-lg bg-[#0A2A50] px-6 py-3 text-base font-medium text-white shadow-[0_2px_8px_rgba(10,42,80,0.08)] transition-shadow duration-200 hover:bg-[#1B5FA8] hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
+                       asp-controller="Products"
+                       asp-action="Index">
+                        عرض كل المعدات
+                    </a>
+                }
+            </div>
+        }
+    </div>
+</section>
+
+<partial name="_Footer" model="Model.Categories" />

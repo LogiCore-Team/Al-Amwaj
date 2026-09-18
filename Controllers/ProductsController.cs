@@ -91,6 +91,7 @@ public class ProductsController : Controller
         product.RetailPrices = _capabilityEvaluator.IsFeatureEnabled(CapabilityFeatureCodes.RetailSelling)
             ? ProductRetailAvailability.GetCustomerUsablePrices(product).ToList()
             : [];
+        ViewData["FooterCategories"] = await _catalogService.GetCategoriesAsync(HttpContext.RequestAborted);
         return View(product);
     }
 
