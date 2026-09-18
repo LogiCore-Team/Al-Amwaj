@@ -1,0 +1,29 @@
+@{
+    var pageTitle = ViewData["Title"] as string ?? "محلات الأمواج";
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@pageTitle</title>
+    <link rel="stylesheet" href="~/css/tailwind.css" asp-append-version="true" />
+</head>
+<body class="min-h-screen bg-[#F6F9FC] font-sans text-[#1A1A1A]">
+    <main id="main-content" class="min-h-screen">
+        <div class="mx-auto flex min-h-screen max-w-7xl items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
+            <div class="w-full max-w-2xl">
+                <div class="mb-6 flex justify-center">
+                    <img class="h-24 w-24 object-contain"
+                         src="~/images/al-amwaj-logo.webp"
+                         alt="محلات الأمواج"
+                         width="600"
+                         height="600"
+                         decoding="async" />
+                </div>
+                @RenderBody()
+            </div>
+        </div>
+    </main>
+</body>
+</html>
