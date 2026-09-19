@@ -25,6 +25,8 @@ namespace AlAmwaj.Controllers;
 public class AccountController : Controller
 {
     private const string REG_SESSION_KEY = "AlAmwaj_RegistrationSessionState";
+    private const string DummyPasswordHash =
+        "AAAAAAAAAAAAAAAAAAAAAA==:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
 
     private readonly NeondbContext _db;
     private readonly UsersDbContext _dbUser;
@@ -119,7 +121,7 @@ public class AccountController : Controller
         ViewData["ShowRegister"] = registrationEnabled && (register || !loginEnabled || regState.Step > 1);
         ViewData["AdminSignIn"] = isAdminSignIn;
         ViewData["RegState"] = regState;
-        return View();
+        return View(new LoginModel());
     }
 
     public IActionResult AuthR(string? returnUrl = null, string? email = null)
@@ -134,7 +136,7 @@ public class AccountController : Controller
         var regState = GetRegistrationState();
         ViewData["RegState"] = regState;
         ViewData["ShowRegister"] = true;
-        return View("Auth");
+        return View("Auth", new LoginModel());
     }
 
     [HttpPost]
@@ -160,17 +162,21 @@ public class AccountController : Controller
         if (!ModelState.IsValid)
         {
             ViewData["RegState"] = GetRegistrationState();
-            return View("Auth");
+            return View("Auth", model);
         }
 
         var hashedPhone = HashPhone(phone);
         var userGloble = await _dbUser.Users.FirstOrDefaultAsync(i => i.Phone == hashedPhone);
 
-        if (userGloble == null || !VerifyHashedPassword(model.Password, userGloble.Passwordhash))
+        var passwordIsValid = VerifyHashedPassword(
+            model.Password,
+            userGloble?.Passwordhash ?? DummyPasswordHash);
+
+        if (userGloble == null || !passwordIsValid)
         {
             ModelState.AddModelError(string.Empty, "رقم الجوال أو كلمة المرور غير صحيحة.");
             ViewData["RegState"] = GetRegistrationState();
-            return View("Auth");
+            return View("Auth", model);
         }
 
         var userSiteVB = await _db.UserSites.FirstOrDefaultAsync(i => i.UserId == userGloble.Id);
@@ -199,12 +205,12 @@ public class AccountController : Controller
             await _db.SaveChangesAsync();
         }
 
-        await SignInUserAsync(userGloble, userGloble.Id);
+        await SignInUserAsync(userGloble, userGloble.Id, model.RememberMe);
         await _guestCartService.MergeIntoUserCartAsync(userGloble.Id);
         TempData["UserName"] = userGloble.Name;
         await _visitService.SaveVisitAsync(HttpContext, userGloble.Name);
 
-        if (userSiteVB?.Role == "Admin" && (string.IsNullOrWhiteSpace(returnUrl) || returnUrl == "/Home/Index" || returnUrl == "/"))
+        if (isAdministrator && (string.IsNullOrWhiteSpace(returnUrl) || returnUrl == "/Home/Index" || returnUrl == "/"))
         {
             return RedirectToAction("Index", "Dashboard", new { area = "Admin" });
         }
@@ -330,7 +336,7 @@ public class AccountController : Controller
             TempData.Remove("GoogleLoginError");
             TempData.Remove("GoogleLoginErrorTitle");
             TempData.Remove("RegistrationNotice");
-            await SignInUserAsync(existingUser, existingUser.Id);
+            await SignInUserAsync(existingUser, existingUser.Id, rememberMe: false);
             try
             {
                 await _guestCartService.MergeIntoUserCartAsync(existingUser.Id);
@@ -537,7 +543,7 @@ public class AccountController : Controller
             await _db.SaveChangesAsync();
             userSiteCreated = true;
 
-            await SignInUserAsync(user, createdUserId);
+            await SignInUserAsync(user, createdUserId, rememberMe: false);
             try
             {
                 await _guestCartService.MergeIntoUserCartAsync(createdUserId);
@@ -665,15 +671,11 @@ public class AccountController : Controller
     }
 
     [HttpGet]
-    [ActionName("Logout")]
-    public async Task<IActionResult> LogoutGet()
+    [AllowAnonymous]
+    public IActionResult Forbidden()
     {
-        ClearRegistrationState();
-        if (User.Identity?.IsAuthenticated == true)
-        {
-            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-        }
-        return RedirectToAction("Index", "Home");
+        Response.StatusCode = StatusCodes.Status403Forbidden;
+        return View();
     }
 
     [Authorize]
@@ -753,7 +755,12 @@ public class AccountController : Controller
 
         await _dbUser.SaveChangesAsync();
 
-        await SignInUserAsync(currentUser, currentUser.Id);
+        var authentication = await HttpContext.AuthenticateAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme);
+        await SignInUserAsync(
+            currentUser,
+            currentUser.Id,
+            authentication.Properties?.IsPersistent == true);
 
         TempData["ProfileSuccess"] = true;
         return RedirectToAction(nameof(Profile));
@@ -990,7 +997,10 @@ public class AccountController : Controller
         return View();
     }
 
-    private async Task SignInUserAsync(Models.UsersDatabase.User user, int Id)
+    private async Task SignInUserAsync(
+        Models.UsersDatabase.User user,
+        int Id,
+        bool rememberMe)
     {
         if (Id <= 0 || user.Id != Id)
         {
@@ -1032,13 +1042,17 @@ public class AccountController : Controller
 
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
         var principal = new ClaimsPrincipal(identity);
+        var issuedUtc = DateTimeOffset.UtcNow;
         var authProperties = new AuthenticationProperties
         {
-            IsPersistent = true,
-            AllowRefresh = true,
-            ExpiresUtc = DateTimeOffset.UtcNow.AddDays(7),
-            IssuedUtc = DateTimeOffset.UtcNow
+            IsPersistent = rememberMe,
+            AllowRefresh = false,
+            IssuedUtc = issuedUtc
         };
+        if (rememberMe)
+        {
+            authProperties.ExpiresUtc = issuedUtc.AddDays(7);
+        }
 
         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal, authProperties);
     }
@@ -1072,22 +1086,31 @@ public class AccountController : Controller
 
     private static bool VerifyHashedPassword(string password, string storedHash)
     {
-        var parts = storedHash.Split(':');
-        if (parts.Length != 2) return false;
+        try
+        {
+            var parts = storedHash.Split(':');
+            if (parts.Length != 2) return false;
 
-        var salt = Convert.FromBase64String(parts[0]);
-        var expectedHash = Convert.FromBase64String(parts[1]);
+            var salt = Convert.FromBase64String(parts[0]);
+            var expectedHash = Convert.FromBase64String(parts[1]);
 
-        using var algorithm = new Rfc2898DeriveBytes(password, salt, 100_000, HashAlgorithmName.SHA256);
-        var actualHash = algorithm.GetBytes(32);
+            using var algorithm = new Rfc2898DeriveBytes(password, salt, 100_000, HashAlgorithmName.SHA256);
+            var actualHash = algorithm.GetBytes(32);
 
-        return CryptographicOperations.FixedTimeEquals(actualHash, expectedHash);
+            return CryptographicOperations.FixedTimeEquals(actualHash, expectedHash);
+        }
+        catch (Exception exception) when (
+            exception is FormatException or ArgumentException or CryptographicException)
+        {
+            return false;
+        }
     }
 
     public sealed class LoginModel
     {
         public string Phone { get; set; } = string.Empty;
         public string Password { get; set; } = string.Empty;
+        public bool RememberMe { get; set; }
     }
 
     public sealed class Step2InfoRequest

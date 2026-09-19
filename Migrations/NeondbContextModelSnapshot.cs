@@ -202,11 +202,7 @@ namespace AlAmwaj.Migrations
                     b.HasKey("Id")
                         .HasName("cartitems_pkey");
 
-                    b.HasIndex("Productid");
-
                     b.HasIndex("RetailPriceId");
-
-                    b.HasIndex(new[] { "Cartid", "Productid", "RetailPriceId" }, "ix_cartitems_cart_product_retail");
 
                     b.ToTable("cartitems", null, t =>
                         {
@@ -246,8 +242,11 @@ namespace AlAmwaj.Migrations
             modelBuilder.Entity("AlAmwaj.Models.Deliveryorder", b =>
                 {
                     b.Property<int>("Orderid")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
                         .HasColumnName("orderid");
+
+                    NpgsqlPropertyBuilderExtensions.UseSerialColumn(b.Property<int>("Orderid"));
 
                     b.Property<string>("City")
                         .IsRequired()
@@ -407,7 +406,7 @@ namespace AlAmwaj.Migrations
 
                             t.HasCheckConstraint("ck_local_site_state_revision", "revision >= 1");
 
-                            t.HasCheckConstraint("ck_local_site_state_site_id", "siteid = 1");
+                            t.HasCheckConstraint("ck_local_site_state_site_id", "siteid >= 1");
                         });
                 });
 
@@ -525,8 +524,7 @@ namespace AlAmwaj.Migrations
                     b.HasIndex(new[] { "Status", "Orderdate" }, "ix_orders_status_orderdate")
                         .IsDescending(false, true);
 
-                    b.HasIndex(new[] { "Userid", "Orderdate" }, "ix_orders_userid_orderdate")
-                        .IsDescending(false, true);
+                    b.HasIndex(new[] { "Userid" }, "IX_orders_userid");
 
                     b.ToTable("orders", null, t =>
                         {
@@ -686,10 +684,6 @@ namespace AlAmwaj.Migrations
 
                     b.HasIndex("RetailPriceId");
 
-                    b.HasIndex(new[] { "Orderid" }, "IX_orderitems_orderid");
-
-                    b.HasIndex(new[] { "Productid" }, "IX_orderitems_productid");
-
                     b.ToTable("orderitems", null, t =>
                         {
                             t.HasCheckConstraint("ck_orderitems_fulfilled_quantity_range", "fulfilled_quantity IS NULL OR (fulfilled_quantity >= 0 AND fulfilled_quantity <= quantity)");
@@ -709,7 +703,7 @@ namespace AlAmwaj.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("id");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    NpgsqlPropertyBuilderExtensions.UseSerialColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Accountholdername")
                         .IsRequired()
@@ -1275,7 +1269,7 @@ namespace AlAmwaj.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("id");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    NpgsqlPropertyBuilderExtensions.UseSerialColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Action")
                         .IsRequired()
@@ -1359,7 +1353,7 @@ namespace AlAmwaj.Migrations
 
                             t.HasCheckConstraint("ck_site_state_event_receipts_revision", "revision >= 1");
 
-                            t.HasCheckConstraint("ck_site_state_event_receipts_site_id", "siteid = 1");
+                            t.HasCheckConstraint("ck_site_state_event_receipts_site_id", "siteid >= 1");
                         });
                 });
 
@@ -1403,7 +1397,7 @@ namespace AlAmwaj.Migrations
 
                             t.HasCheckConstraint("ck_site_state_sync_checkpoints_remote_revision", "lastobservedremoterevision IS NULL OR lastobservedremoterevision >= 1");
 
-                            t.HasCheckConstraint("ck_site_state_sync_checkpoints_site_id", "siteid = 1");
+                            t.HasCheckConstraint("ck_site_state_sync_checkpoints_site_id", "siteid >= 1");
                         });
                 });
 
@@ -1414,7 +1408,7 @@ namespace AlAmwaj.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("id");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    NpgsqlPropertyBuilderExtensions.UseSerialColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Contactemail")
                         .ValueGeneratedOnAdd()
@@ -1475,7 +1469,7 @@ namespace AlAmwaj.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("id");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    NpgsqlPropertyBuilderExtensions.UseSerialColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime?>("Createdat")
                         .ValueGeneratedOnAdd()
@@ -1540,7 +1534,8 @@ namespace AlAmwaj.Migrations
 
                     b.Property<int>("SearchNameSyncVersion")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
+                        .HasColumnType("bigint")
+                        .HasConversion<long>()
                         .HasDefaultValue(0)
                         .HasColumnName("SearchNameSyncVersion");
 
@@ -1564,7 +1559,7 @@ namespace AlAmwaj.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("id");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+                    NpgsqlPropertyBuilderExtensions.UseSerialColumn(b.Property<long>("Id"));
 
                     b.Property<string>("Browser")
                         .HasMaxLength(30)

@@ -4,13 +4,15 @@
                 class="relative order-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-[#0A2A50] text-white shadow-sm hover:bg-[#1B5FA8] hover:shadow-md active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
                 aria-label="فتح قائمة الطلبات"
                 aria-describedby="storefront-cart-count-label"
+                aria-controls="storefront-cart-dialog"
+                aria-expanded="false"
                 data-cart-trigger>
             <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h2l1.8 9.1a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 1.9-1.4L20 8H6" />
                 <circle cx="9" cy="19" r="1.25" />
                 <circle cx="17" cy="19" r="1.25" />
             </svg>
-            <span class="absolute -start-1 -top-1 inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-[#1B5FA8] px-1 text-[13px] font-medium leading-none text-white"
+            <span class="absolute -start-1 -top-1 inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-[#1B5FA8] px-1 text-[13px] font-medium leading-none text-white transition-transform duration-200 data-[cart-counter-active=true]:scale-110 motion-reduce:transform-none motion-reduce:transition-none"
                   aria-hidden="true"
                   data-cart-count
                   data-max-display="99+">

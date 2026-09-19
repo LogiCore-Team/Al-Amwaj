@@ -22,6 +22,8 @@ using Microsoft.Extensions.Caching.Memory;
 using Microsoft.AspNetCore.DataProtection;
 using AlAmwaj.Core.Capabilities;
 
+LoadDotEnv();
+
 var builder = WebApplication.CreateBuilder(args);
 
 // لعدم حدوث تضارب او اخطاء عند تخزين وقت الطلبات او العمليات
@@ -121,15 +123,17 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     .AddCookie(options =>
     {
         options.LoginPath = "/Account/Auth";
-        options.AccessDeniedPath = "/Account/Auth";
+        options.AccessDeniedPath = "/Account/Forbidden";
         options.Cookie.Name = "AlAmwaj.Auth";
         options.Cookie.HttpOnly = true;
-        options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+        options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+            ? CookieSecurePolicy.SameAsRequest
+            : CookieSecurePolicy.Always;
         options.Cookie.SameSite = SameSiteMode.Lax;
         options.ExpireTimeSpan = TimeSpan.FromMinutes(60);
 
 
-        options.SlidingExpiration = true;
+        options.SlidingExpiration = false;
         options.ReturnUrlParameter = "ReturnUrl";
 
         options.Events.OnRedirectToLogin = context =>
@@ -164,19 +168,20 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 
         options.Events.OnValidatePrincipal = async context =>
         {
+            var cookieRole = context.Principal?.FindFirstValue(ClaimTypes.Role);
             var endpointRequiresAuthorization = context.HttpContext.GetEndpoint()?
                 .Metadata.GetMetadata<IAuthorizeData>() != null;
             var isAdminRequest = context.Request.Path.StartsWithSegments(
                 "/Admin",
                 StringComparison.OrdinalIgnoreCase);
+            var hasPrivilegedRole = cookieRole is "Admin" or "Developer";
 
-            if (!endpointRequiresAuthorization && !isAdminRequest)
+            if (!endpointRequiresAuthorization && !isAdminRequest && !hasPrivilegedRole)
             {
                 return;
             }
 
             var userIdValue = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
-            var cookieRole = context.Principal?.FindFirstValue(ClaimTypes.Role);
             if (!int.TryParse(userIdValue, out var userId) || userId <= 0 || string.IsNullOrWhiteSpace(cookieRole))
             {
                 context.RejectPrincipal();
@@ -185,12 +190,16 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
             }
 
             var dbContext = context.HttpContext.RequestServices.GetRequiredService<NeondbContext>();
+            var usersDbContext = context.HttpContext.RequestServices.GetRequiredService<UsersDbContext>();
+            var credentialUserExists = await usersDbContext.Users
+                .AsNoTracking()
+                .AnyAsync(user => user.Id == userId, context.HttpContext.RequestAborted);
             var userSite = await dbContext.UserSites
                 .AsNoTracking()
                 .FirstOrDefaultAsync(site => site.UserId == userId, context.HttpContext.RequestAborted);
             var databaseRole = string.IsNullOrWhiteSpace(userSite?.Role) ? "Customer" : userSite.Role;
 
-            if (userSite == null || userSite.SearchNameSyncVersion == 1 || !string.Equals(databaseRole, cookieRole, StringComparison.Ordinal))
+            if (!credentialUserExists || userSite == null || userSite.SearchNameSyncVersion == 1 || !string.Equals(databaseRole, cookieRole, StringComparison.Ordinal))
             {
                 context.RejectPrincipal();
                 await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
@@ -479,7 +488,7 @@ app.Use(async (context, next) =>
                 return;
             }
 
-            context.Response.Redirect("/Account/Auth");
+            context.Response.Redirect("/Account/Forbidden");
             return;
         }
     }
@@ -537,4 +546,41 @@ static Task WriteAuthJsonAsync(HttpContext context, int statusCode, string code,
     return context.Response.WriteAsJsonAsync(
         new { success = false, code, message },
         context.RequestAborted);
+}
+
+static void LoadDotEnv()
+{
+    var current = Directory.GetCurrentDirectory();
+    string? envPath = null;
+    if (File.Exists(Path.Combine(current, ".env")))
+    {
+        envPath = Path.Combine(current, ".env");
+    }
+    else
+    {
+        var parent = Directory.GetParent(current)?.FullName;
+        if (parent != null && File.Exists(Path.Combine(parent, ".env")))
+        {
+            envPath = Path.Combine(parent, ".env");
+        }
+    }
+
+    if (envPath != null)
+    {
+        foreach (var rawLine in File.ReadAllLines(envPath))
+        {
+            var line = rawLine.Trim();
+            if (string.IsNullOrWhiteSpace(line) || line.StartsWith('#')) continue;
+            var idx = line.IndexOf('=');
+            if (idx > 0)
+            {
+                var key = line[..idx].Trim();
+                var value = line[(idx + 1)..].Trim();
+                if (Environment.GetEnvironmentVariable(key) == null)
+                {
+                    Environment.SetEnvironmentVariable(key, value);
+                }
+            }
+        }
+    }
 }

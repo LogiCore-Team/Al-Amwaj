@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 
 namespace AlAmwaj.Models;
 
@@ -68,6 +69,11 @@ public partial class NeondbContext : DbContext, IDataProtectionKeyContext
 
     public virtual DbSet<CapabilitySyncCheckpoint> CapabilitySyncCheckpoints { get; set; }
 
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        configurationBuilder.Conventions.Remove(typeof(ForeignKeyIndexConvention));
+    }
+
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
         if (!optionsBuilder.IsConfigured)
@@ -111,12 +117,12 @@ public partial class NeondbContext : DbContext, IDataProtectionKeyContext
             entity.ToTable("cartitems", t =>
                 t.HasCheckConstraint("ck_cartitems_quantity_nonnegative", "quantity >= 0"));
 
-            entity.HasIndex(e => new { e.Cartid, e.Productid, e.RetailPriceId }, "ix_cartitems_cart_product_retail");
-
             entity.Property(e => e.Id).UseIdentityByDefaultColumn().HasColumnName("id");
             entity.Property(e => e.Cartid).HasColumnName("cartid");
             entity.Property(e => e.Productid).HasColumnName("productid");
             entity.Property(e => e.RetailPriceId).HasColumnName("retail_price_id");
+
+            entity.HasIndex(e => e.RetailPriceId);
             entity.Property(e => e.Quantity)
                 .HasDefaultValue(1)
                 .HasColumnName("quantity");
@@ -155,7 +161,7 @@ public partial class NeondbContext : DbContext, IDataProtectionKeyContext
 
             entity.ToTable("deliveryorders");
 
-            entity.Property(e => e.Orderid).HasColumnName("orderid");
+            entity.Property(e => e.Orderid).UseSerialColumn().HasColumnName("orderid");
             entity.Property(e => e.City)
                 .HasMaxLength(100)
                 .HasColumnName("city");
@@ -205,8 +211,7 @@ public partial class NeondbContext : DbContext, IDataProtectionKeyContext
 
             entity.HasIndex(e => e.CancelledAt, "ix_orders_cancelledat");
 
-            entity.HasIndex(e => new { e.Userid, e.Orderdate }, "ix_orders_userid_orderdate")
-                .IsDescending(false, true);
+            entity.HasIndex(e => e.Userid, "IX_orders_userid");
 
             entity.Property(e => e.Id).UseIdentityByDefaultColumn().HasColumnName("id");
             entity.Property(e => e.Notes)
@@ -332,13 +337,12 @@ public partial class NeondbContext : DbContext, IDataProtectionKeyContext
                 t.HasCheckConstraint("ck_orderitems_unavailable_quantity_range", "unavailable_quantity IS NULL OR (unavailable_quantity >= 0 AND unavailable_quantity <= quantity)");
             });
 
-            entity.HasIndex(e => e.Orderid, "IX_orderitems_orderid");
-            entity.HasIndex(e => e.Productid, "IX_orderitems_productid");
-
             entity.Property(e => e.Id).UseIdentityByDefaultColumn().HasColumnName("id");
             entity.Property(e => e.Orderid).HasColumnName("orderid");
             entity.Property(e => e.Productid).HasColumnName("productid");
             entity.Property(e => e.RetailPriceId).HasColumnName("retail_price_id");
+
+            entity.HasIndex(e => e.RetailPriceId);
             entity.Property(e => e.RetailSizeMl).HasColumnName("retail_size_ml");
             entity.Property(e => e.Quantity).HasColumnName("quantity");
             entity.Property(e => e.FulfilledQuantity).HasColumnName("fulfilled_quantity");
@@ -370,7 +374,7 @@ public partial class NeondbContext : DbContext, IDataProtectionKeyContext
 
             entity.HasIndex(e => e.Storesettingsid, "ix_paymentmethods_storesettingsid");
 
-            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.Id).UseSerialColumn().HasColumnName("id");
             entity.Property(e => e.Accountholdername)
                 .HasMaxLength(200)
                 .HasColumnName("accountholdername");
@@ -501,7 +505,9 @@ public partial class NeondbContext : DbContext, IDataProtectionKeyContext
 
             entity.ToTable("securitylogs");
 
-            entity.Property(e => e.Id).HasColumnName("id");
+            entity.HasIndex(e => e.Userid);
+
+            entity.Property(e => e.Id).UseSerialColumn().HasColumnName("id");
             entity.Property(e => e.Action)
                 .HasMaxLength(255)
                 .HasColumnName("action");
@@ -531,7 +537,7 @@ public partial class NeondbContext : DbContext, IDataProtectionKeyContext
 
             entity.ToTable("storesettings");
 
-            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.Id).UseSerialColumn().HasColumnName("id");
             entity.Property(e => e.Contactemail)
                 .HasDefaultValueSql("''::text")
                 .HasColumnName("contactemail");
@@ -565,7 +571,7 @@ public partial class NeondbContext : DbContext, IDataProtectionKeyContext
             entity.HasIndex(e => e.Email, "ux_users_email").IsUnique();
             entity.HasIndex(e => e.Phone, "ux_users_phone").IsUnique();
 
-            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.Id).UseSerialColumn().HasColumnName("id");
             entity.Property(e => e.Createdat)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
                 .HasColumnType("timestamp without time zone")
@@ -600,6 +606,8 @@ public partial class NeondbContext : DbContext, IDataProtectionKeyContext
                 .HasColumnType("character varying");
             entity.Property(e => e.UserId).HasColumnName("UserID");
             entity.Property(e => e.SearchNameSyncVersion)
+                .HasConversion<long>()
+                .HasColumnType("bigint")
                 .HasDefaultValue(0)
                 .HasColumnName("SearchNameSyncVersion");
         });
@@ -610,7 +618,7 @@ public partial class NeondbContext : DbContext, IDataProtectionKeyContext
 
             entity.ToTable("visits");
 
-            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.Id).UseSerialColumn().HasColumnName("id");
             entity.Property(e => e.Browser)
                 .HasMaxLength(30)
                 .HasColumnName("browser");
@@ -783,6 +791,7 @@ public partial class NeondbContext : DbContext, IDataProtectionKeyContext
 
             entity.HasIndex(e => e.SaleId, "ix_sale_items_sale_id");
             entity.HasIndex(e => e.ProductId, "ix_sale_items_product_id");
+            entity.HasIndex(e => e.RetailPriceId);
 
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.SaleId).HasColumnName("sale_id");
@@ -865,7 +874,7 @@ public partial class NeondbContext : DbContext, IDataProtectionKeyContext
 
             entity.ToTable("local_site_state_snapshots", table =>
             {
-                table.HasCheckConstraint("ck_local_site_state_site_id", "siteid = 1");
+                table.HasCheckConstraint("ck_local_site_state_site_id", "siteid >= 1");
                 table.HasCheckConstraint("ck_local_site_state_contract_version", "contractversion = 1");
                 table.HasCheckConstraint(
                     "ck_local_site_state_mode",
@@ -909,7 +918,7 @@ public partial class NeondbContext : DbContext, IDataProtectionKeyContext
 
             entity.ToTable("site_state_event_receipts", table =>
             {
-                table.HasCheckConstraint("ck_site_state_event_receipts_site_id", "siteid = 1");
+                table.HasCheckConstraint("ck_site_state_event_receipts_site_id", "siteid >= 1");
                 table.HasCheckConstraint("ck_site_state_event_receipts_revision", "revision >= 1");
                 table.HasCheckConstraint(
                     "ck_site_state_event_receipts_hash_length",
@@ -946,7 +955,7 @@ public partial class NeondbContext : DbContext, IDataProtectionKeyContext
             {
                 table.HasCheckConstraint(
                     "ck_site_state_sync_checkpoints_site_id",
-                    "siteid = 1");
+                    "siteid >= 1");
                 table.HasCheckConstraint(
                     "ck_site_state_sync_checkpoints_remote_revision",
                     "lastobservedremoterevision IS NULL OR lastobservedremoterevision >= 1");

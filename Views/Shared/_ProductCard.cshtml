@@ -65,13 +65,28 @@
         </p>
 
         <button type="button"
-                class="mt-auto inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[#0A2A50] px-4 py-2 text-base font-medium text-white shadow-[0_2px_8px_rgba(10,42,80,0.08)] transition-shadow duration-200 hover:bg-[#1B5FA8] hover:shadow-md active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-[#0A2A50] disabled:hover:shadow-[0_2px_8px_rgba(10,42,80,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
+                class="mt-auto inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[#0A2A50] px-4 py-2 text-base font-medium text-white shadow-[0_2px_8px_rgba(10,42,80,0.08)] transition-shadow duration-200 hover:bg-[#1B5FA8] hover:shadow-md active:scale-95 data-[cart-feedback-active=true]:bg-[#1E8E3E] data-[cart-feedback-active=true]:hover:bg-[#1E8E3E] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-[#0A2A50] disabled:hover:shadow-[0_2px_8px_rgba(10,42,80,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
                 disabled="@(!isAvailable)"
                 aria-disabled="@(!isAvailable ? "true" : "false")"
                 aria-label="@(isAvailable ? $"أضف {Model.Name} إلى الطلب" : $"{Model.Name} غير متوفر حالياً")"
                 data-add-to-order
-                data-product-id="@Model.Id">
-            @(isAvailable ? "أضف إلى الطلب" : "غير متوفر حالياً")
+                data-product-id="@Model.Id"
+                data-product-name="@Model.Name"
+                data-product-image-url="@imageUrl"
+                data-product-available="@(isAvailable ? "true" : "false")">
+            <span class="grid w-full grid-cols-1 items-center" aria-hidden="true">
+                <span class="col-start-1 row-start-1 opacity-100 transition-opacity duration-200 motion-reduce:transition-none"
+                      data-add-to-order-label>
+                    @(isAvailable ? "أضف إلى الطلب" : "غير متوفر حالياً")
+                </span>
+                <span class="col-start-1 row-start-1 flex items-center justify-center gap-2 opacity-0 transition-opacity duration-200 motion-reduce:transition-none"
+                      data-add-to-order-success>
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6" />
+                    </svg>
+                    <span>تمت الإضافة</span>
+                </span>
+            </span>
         </button>
     </div>
 </article>
