@@ -9,3 +9,9 @@ node_modules/
 *.db
 *.db-shm
 *.db-wal
+
+# Environment variables & local secrets
+.env
+.env.local
+.env.*.local
+*.env

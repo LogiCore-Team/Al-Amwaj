@@ -1,0 +1,57 @@
+@model AlAmwaj.Controllers.AccountController.LoginModel
+@{
+    var returnUrl = ViewData["ReturnUrl"]?.ToString() ?? "/Admin";
+    var isAdminSignIn = ViewData["AdminSignIn"] as bool? ?? false;
+    ViewData["Title"] = isAdminSignIn ? "تسجيل دخول الإدارة" : "تسجيل الدخول";
+}
+
+<section class="mx-auto max-w-md px-4 py-16 sm:px-6" aria-labelledby="auth-title">
+    <div class="rounded-lg border border-slate-200 bg-white p-6 shadow-[0_2px_8px_rgba(10,42,80,0.08)] sm:p-8">
+        <header class="text-center">
+            <p class="text-[13px] font-medium text-[#1B5FA8]">محلات الأمواج</p>
+            <h1 id="auth-title" class="mt-2 text-[28px] font-bold text-[#0A2A50]">
+                @(isAdminSignIn ? "تسجيل دخول الإدارة" : "تسجيل الدخول")
+            </h1>
+            <p class="mt-2 text-sm leading-7 text-[#6B7280]">
+                أدخل رقم الجوال وكلمة المرور للمتابعة.
+            </p>
+        </header>
+
+        <form asp-controller="Account" asp-action="Login" asp-route-returnUrl="@returnUrl" method="post" asp-antiforgery="true" class="mt-8 space-y-5">
+            <div asp-validation-summary="ModelOnly" class="text-sm leading-6 text-[#D93025]" role="alert"></div>
+
+            <div>
+                <label asp-for="Phone" class="mb-2 block text-sm font-semibold text-[#1A1A1A]">رقم الجوال</label>
+                <input asp-for="Phone"
+                       type="tel"
+                       inputmode="tel"
+                       autocomplete="username"
+                       required
+                       autofocus
+                       class="min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-base text-[#1A1A1A] outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2" />
+                <span asp-validation-for="Phone" class="mt-1 block text-sm text-[#D93025]"></span>
+            </div>
+
+            <div>
+                <label asp-for="Password" class="mb-2 block text-sm font-semibold text-[#1A1A1A]">كلمة المرور</label>
+                <input asp-for="Password"
+                       type="password"
+                       autocomplete="current-password"
+                       required
+                       class="min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-base text-[#1A1A1A] outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2" />
+                <span asp-validation-for="Password" class="mt-1 block text-sm text-[#D93025]"></span>
+            </div>
+
+            <label class="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-[#1A1A1A]">
+                <input asp-for="RememberMe"
+                       class="size-5 rounded border-slate-300 text-[#1B5FA8] focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2" />
+                <span>تذكرني لمدة 7 أيام</span>
+            </label>
+
+            <button type="submit"
+                    class="min-h-11 w-full rounded-lg bg-[#0A2A50] px-5 py-3 text-base font-semibold text-white shadow-[0_2px_8px_rgba(10,42,80,0.08)] transition-transform duration-200 hover:bg-[#1B5FA8] hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
+                تسجيل الدخول
+            </button>
+        </form>
+    </div>
+</section>

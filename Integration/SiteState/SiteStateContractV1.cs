@@ -3,7 +3,7 @@ namespace AlAmwaj.Integration.SiteState;
 public static class SiteStateContractV1
 {
     public const int ContractVersion = 1;
-    public const int SiteId = 1;
+    public const int SiteId = 3;
     public const int SiteNameMaxLength = 200;
     public const int PayloadSha256Length = 32;
 

@@ -18,6 +18,13 @@ public sealed class SiteAccessDecisionService(
     {
         ArgumentNullException.ThrowIfNull(user);
         var isDeveloper = user.IsInRole("Developer");
+        var isAdmin = user.IsInRole("Admin");
+
+        if (surface == SiteAccessSurface.Admin && (isAdmin || isDeveloper))
+        {
+            return Allow();
+        }
+
         LocalSiteStateReadResult result;
 
         try
@@ -66,7 +73,6 @@ public sealed class SiteAccessDecisionService(
             return Allow(effectiveMode, snapshot);
         }
 
-        var isAdmin = user.IsInRole("Admin");
         if (effectiveMode == SiteStateContractV1.Development)
         {
             if (surface == SiteAccessSurface.Admin)

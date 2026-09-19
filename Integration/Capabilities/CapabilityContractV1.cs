@@ -10,5 +10,5 @@ public static class CapabilityContractV1
 public sealed class CapabilityIntegrationOptions
 {
     public const string SectionName = "CapabilityIntegration";
-    public int SiteId { get; set; } = 1;
+    public int SiteId { get; set; } = 3;
 }
