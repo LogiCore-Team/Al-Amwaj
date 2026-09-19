@@ -87,10 +87,18 @@ public class ProductsController : Controller
             .Where(p => p.Id == id)
             .ToProductCardsAsync(HttpContext.RequestAborted))
             .SingleOrDefault();
-        if (product == null) return NotFound();
+        if (product == null)
+        {
+            return new ViewResult
+            {
+                ViewName = "NotFound",
+                StatusCode = StatusCodes.Status404NotFound
+            };
+        }
         product.RetailPrices = _capabilityEvaluator.IsFeatureEnabled(CapabilityFeatureCodes.RetailSelling)
             ? ProductRetailAvailability.GetCustomerUsablePrices(product).ToList()
             : [];
+        ViewData["FooterCategories"] = await _catalogService.GetCategoriesAsync(HttpContext.RequestAborted);
         return View(product);
     }
 

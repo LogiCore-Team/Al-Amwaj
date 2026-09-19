@@ -1,119 +1,77 @@
 @model AlAmwaj.Models.Product
 @using AlAmwaj.Services
-@inject AlAmwaj.Core.Capabilities.ICapabilityEvaluator CapabilityEvaluator
 @{
-    var showQuickAdd = (ViewData["ShowQuickAdd"] as bool? ?? true) &&
-        CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.CartProductManagement);
-    var isEager = ViewData["IsEager"] as bool? ?? false;
-    var categoryName = Model.Category?.Name ?? string.Empty;
     var isAvailable = ProductRetailAvailability.IsSellable(Model);
-    var isBaseOptionAvailable = ProductRetailAvailability.IsBaseOptionSellable(Model);
-    var isRetailAvailable = ProductRetailAvailability.IsAvailable(Model);
-    var isNew = Model.Createdat.HasValue && Model.Createdat.Value >= DateTime.UtcNow.AddDays(-30);
-    var statusId = $"yq-ps-{Model.Id}-{Guid.NewGuid():N}";
-    var imageUrl = string.IsNullOrWhiteSpace(Model.Imageurl)
-        ? Url.Content("~/images/placeholder-product.svg")
-        : (Model.Imageurl.StartsWith("http", StringComparison.OrdinalIgnoreCase) || Model.Imageurl.StartsWith("/")
-            ? Model.Imageurl
-            : Url.Content("~/" + Model.Imageurl.TrimStart('/')));
+    var productImagePath = Model.Imageurl?.Trim();
+    var hasProductImage = !string.IsNullOrWhiteSpace(productImagePath);
+    var isAbsoluteWebImage = hasProductImage &&
+        Uri.TryCreate(productImagePath, UriKind.Absolute, out var productImageUri) &&
+        (productImageUri.Scheme == Uri.UriSchemeHttp || productImageUri.Scheme == Uri.UriSchemeHttps);
+    var imageUrl = !hasProductImage
+        ? Url.Content("~/images/al-amwaj-logo.webp")
+        : isAbsoluteWebImage || productImagePath!.StartsWith('/')
+            ? productImagePath
+            : Url.Content("~/" + productImagePath.TrimStart('/'));
+    var imageAlt = hasProductImage
+        ? Model.Name
+        : $"صورة بديلة لمنتج {Model.Name}";
+    var currencyLabel = ViewData["ProductCurrencyLabel"] as string;
+    var formattedPrice = Model.Price.ToString("#,##0.##", System.Globalization.CultureInfo.InvariantCulture);
 }
 
-<article class="yq-pcard @(isAvailable ? string.Empty : "yq-pcard--out")"
-         dir="rtl"
-         data-yaqut-product
-         data-yq-product-card
-         data-yq-availability="@(isAvailable ? "in-stock" : "out-of-stock")"
-         data-retail="@isRetailAvailable.ToString().ToLowerInvariant()"
-         data-product-id="@Model.Id"
-         data-product-name="@Model.Name"
-         data-name="@Model.Name.ToLowerInvariant()"
-         data-family="@categoryName"
-         data-price="@Model.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)"
-         data-concentration="@(Model.Name.Contains("EDP", StringComparison.OrdinalIgnoreCase) || (Model.Description?.Contains("EDP", StringComparison.OrdinalIgnoreCase) ?? false) ? "edp" : Model.Name.Contains("EDT", StringComparison.OrdinalIgnoreCase) || (Model.Description?.Contains("EDT", StringComparison.OrdinalIgnoreCase) ?? false) ? "edt" : Model.Name.Contains("Parfum", StringComparison.OrdinalIgnoreCase) ? "parfum" : "all")">
-
-    <div class="yq-pcard__media">
-        <a asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id"
-           class="yq-pcard__img-wrap" aria-label="عرض @Model.Name">
-            <img src="@imageUrl" alt="@Model.Name" class="yq-pcard__img" loading="@(isEager ? "eager" : "lazy")" decoding="async"
-                 data-yaqut-fallback="/images/placeholder-product.svg" />
-        </a>
-
-        @if (!isAvailable)
-        {
-            <span class="yq-pcard__badge yq-pcard__badge--off">
-                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" class="bi bi-bag-x" viewBox="0 0 16 16" aria-hidden="true">
-                    <path fill-rule="evenodd" d="M6.146 8.146a.5.5 0 0 1 .708 0L8 9.293l1.146-1.147a.5.5 0 1 1 .708.708L8.707 10l1.147 1.146a.5.5 0 0 1-.708.708L8 10.707l-1.146 1.147a.5.5 0 0 1-.708-.708L7.293 10 6.146 8.854a.5.5 0 0 1 0-.708"/>
-                    <path d="M8 1a2.5 2.5 0 0 0-2.5 2.5V4h5v-.5A2.5 2.5 0 0 0 8 1m3.5 3v-.5a3.5 3.5 0 1 0-7 0V4H1v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4zM2 5h12v9a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/>
-                </svg>
-                غير متوفر
-            </span>
-        }
-        else
-        {
-            <span class="yq-pcard__badge yq-pcard__badge--on">
-                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" class="bi bi-bag-check" viewBox="0 0 16 16" aria-hidden="true">
-                    <path fill-rule="evenodd" d="M10.854 8.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 0 1 .708-.708L7.5 10.793l2.646-2.647a.5.5 0 0 1 .708 0"/>
-                    <path d="M8 1a2.5 2.5 0 0 0-2.5 2.5V4h5v-.5A2.5 2.5 0 0 0 8 1m3.5 3v-.5a3.5 3.5 0 1 0-7 0V4H1v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4zM2 5h12v9a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/>
-                </svg>
-                متوفر
-            </span>
-        }
-    </div>
-
-    <div class="yq-pcard__body">
-        <h3 class="yq-pcard__name">
-            <a asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id" class="yq-pcard__name-link">@Model.Name</a>
-        </h3>
-        <div class="yq-pcard__footer">
-            <span class="yq-pcard__price">
-                <span class="yq-pcard__price-number">@(Model.Price.ToYaqutAmount())</span>
-                <small class="yq-pcard__price-currency">ر.س</small>
-            </span>
+<article class="flex h-full flex-col overflow-hidden rounded-lg border border-[#E3E9EF] bg-white shadow-[0_2px_8px_rgba(10,42,80,0.08)] transition-shadow duration-200 hover:shadow-md"
+         data-product-card
+         data-product-id="@Model.Id">
+    <figure class="aspect-square p-3" aria-label="صورة @Model.Name">
+        <div class="relative flex h-full w-full items-center justify-center overflow-hidden rounded-lg border border-[#E3E9EF] border-b-4 border-b-[#0A2A50] bg-[#F6F9FC] p-4 sm:p-6">
+            <div class="absolute inset-4 rounded-lg border border-white bg-white shadow-[0_2px_8px_rgba(10,42,80,0.08)] sm:inset-6" aria-hidden="true"></div>
+            <img class="absolute h-3/5 w-3/5 object-contain opacity-[0.06]"
+                 src="~/images/al-amwaj-logo.webp"
+                 alt=""
+                 width="600"
+                 height="600"
+                 aria-hidden="true"
+                 decoding="async" />
+            <img class="relative z-10 h-full w-full object-contain @(hasProductImage ? "p-2" : "p-12 opacity-30")"
+                 src="@imageUrl"
+                 alt="@imageAlt"
+                 width="600"
+                 height="600"
+                 loading="lazy"
+                 decoding="async" />
         </div>
-        <p id="@statusId" class="yq-pcard__status yq-hidden" data-yq-add-status aria-live="polite"></p>
-    </div>
+    </figure>
 
-    @if (showQuickAdd)
-    {
-        <div class="yq-pcard__actions" aria-label="إجراءات @Model.Name">
-            @if (!isAvailable)
-            {
-                <button type="button" class="yq-pcard__action-add" disabled aria-disabled="true">
-                    <i class="bi bi-bag-x" aria-hidden="true"></i><span>غير متوفر</span>
-                </button>
-            }
-            else if (isRetailAvailable)
-            {
-                <a asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id"
-                   class="yq-pcard__action-add" aria-label="اختر حجم @Model.Name">
-                    <i class="bi bi-sliders" aria-hidden="true"></i><span>اختر الحجم</span>
-                </a>
-            }
-            else if (isBaseOptionAvailable)
-            {
-                <form asp-controller="Cart" asp-action="Add" method="post"
-                      class="yaqut-quick-add-form yq-pcard__add-form"
-                      data-yq-add-to-cart-form data-product-id="@Model.Id" data-product-name="@Model.Name">
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" name="productId" value="@Model.Id" />
-                    <input type="hidden" name="quantity" value="1" />
-                    <button type="submit" class="yq-pcard__action-add" data-yq-add-button aria-describedby="@statusId">
-                        <i class="bi bi-bag-plus" aria-hidden="true"></i>
-                        <span data-yq-add-label>أضف للسلة</span>
-                    </button>
-                </form>
-            }
-            else
-            {
-                <button type="button" class="yq-pcard__action-add" disabled aria-disabled="true">
-                    <i class="bi bi-bag-x" aria-hidden="true"></i><span>غير متوفر</span>
-                </button>
-            }
-
-            <a asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id"
-               class="yq-pcard__action-view" aria-label="معاينة @Model.Name" title="معاينة سريعة">
-                <i class="bi bi-eye" aria-hidden="true"></i><span class="visually-hidden">معاينة</span>
+    <div class="flex flex-1 flex-col gap-4 px-4 pb-4">
+        <h3 class="min-h-16 text-2xl font-semibold leading-8 text-[#0A2A50]">
+            <a class="line-clamp-2 block min-h-11 rounded-lg transition-shadow duration-200 hover:text-[#1B5FA8] hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
+               asp-controller="Products"
+               asp-action="Details"
+               asp-route-id="@Model.Id"
+               aria-label="عرض تفاصيل @Model.Name">
+                @Model.Name
             </a>
-        </div>
-    }
+        </h3>
+
+        <p class="flex items-baseline gap-2 text-[#1A1A1A]" aria-label="السعر: @formattedPrice">
+            <span class="sr-only">السعر</span>
+            <data class="text-xl font-extrabold" value="@Model.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                <bdi>@formattedPrice</bdi>
+            </data>
+            @if (!string.IsNullOrWhiteSpace(currencyLabel))
+            {
+                <span class="text-[13px] font-medium text-[#6B7280]" data-product-currency>@currencyLabel</span>
+            }
+        </p>
+
+        <button type="button"
+                class="mt-auto inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[#0A2A50] px-4 py-2 text-base font-medium text-white shadow-[0_2px_8px_rgba(10,42,80,0.08)] transition-shadow duration-200 hover:bg-[#1B5FA8] hover:shadow-md active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-[#0A2A50] disabled:hover:shadow-[0_2px_8px_rgba(10,42,80,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
+                disabled="@(!isAvailable)"
+                aria-disabled="@(!isAvailable ? "true" : "false")"
+                aria-label="@(isAvailable ? $"أضف {Model.Name} إلى الطلب" : $"{Model.Name} غير متوفر حالياً")"
+                data-add-to-order
+                data-product-id="@Model.Id">
+            @(isAvailable ? "أضف إلى الطلب" : "غير متوفر حالياً")
+        </button>
+    </div>
 </article>

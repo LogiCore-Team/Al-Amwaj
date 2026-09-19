@@ -1,15 +1,35 @@
-﻿@model ErrorViewModel
+@model ErrorViewModel
 @{
-    ViewData["Title"] = "خطأ";
+    Layout = "_StatusLayout";
+    ViewData["Title"] = "حدث خطأ غير متوقع";
 }
 
-<div class="yaqut-empty glass-effect mt-4">
-    <i class="bi bi-exclamation-triangle yaqut-empty__icon"></i>
-    <h1 class="h3 text-danger">حدث خطأ</h1>
-    <p class="yaqut-empty__text">نعتذر، حدث خطأ أثناء معالجة طلبك.</p>
+<section class="rounded-lg border border-[#E3E9EF] bg-white px-6 py-12 text-center shadow-[0_2px_8px_rgba(10,42,80,0.08)] sm:px-8 sm:py-16"
+         aria-labelledby="error-title">
+    <span class="inline-flex items-center rounded-full bg-[#D93025] px-3 py-1 text-[13px] font-medium text-white">
+        حدث خطأ
+    </span>
+
+    <h1 id="error-title" class="mt-6 text-[28px] font-bold leading-tight text-[#0A2A50] lg:text-4xl">
+        حدث خطأ غير متوقع
+    </h1>
+
+    <p class="mt-4 text-base leading-8 text-[#6B7280]">
+        تعذر إكمال طلبك الآن. يرجى المحاولة مرة أخرى.
+    </p>
+
     @if (Model.ShowRequestId)
     {
-        <p class="text-muted small">معرّف الطلب: <code>@Model.RequestId</code></p>
+        <p class="mt-6 text-[13px] font-medium text-[#6B7280]">
+            معرّف الطلب:
+            <code class="mt-2 block break-all rounded-lg border border-[#E3E9EF] bg-[#F6F9FC] px-3 py-2 font-sans text-xs text-[#1A1A1A]"
+                  dir="ltr">@Model.RequestId</code>
+        </p>
     }
-    <a asp-controller="Home" asp-action="Index" class="btn-yaqut-gold mt-3">العودة للرئيسية</a>
-</div>
+
+    <a class="mt-8 inline-flex min-h-11 items-center justify-center rounded-lg bg-[#0A2A50] px-6 py-3 text-base font-medium text-white shadow-[0_2px_8px_rgba(10,42,80,0.08)] transition-shadow duration-200 hover:bg-[#1B5FA8] hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
+       asp-controller="Home"
+       asp-action="Index">
+        العودة إلى الصفحة الرئيسية
+    </a>
+</section>

@@ -1,251 +1,171 @@
 @model AlAmwaj.Services.ViewModels
-@inject AlAmwaj.Core.Capabilities.ICapabilityEvaluator CapabilityEvaluator
 @{
-    ViewData["Title"] = "الرئيسية | ياقوت";
-    ViewData["IsHomePage"] = true;
+    ViewData["Title"] = "الرئيسية";
 
-    var categoryViewEnabled = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.CategoryView);
-    var categoryProductsEnabled = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.CategoryProductsView);
-    var categoryImagesEnabled = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.CategoryImages);
-    var productViewEnabled = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.ProductView);
-    var categories = categoryViewEnabled
-        ? Model.Categories?.ToList() ?? new List<AlAmwaj.Models.Category>()
-        : new List<AlAmwaj.Models.Category>();
-    var newArrivals = Model.NewArrivals?.ToList() ?? new List<AlAmwaj.Models.Product>();
-    var heroSlides = Model.HeroSlides?.ToList() ?? new List<AlAmwaj.Models.Product>();
-    var bestSellingProducts = Model.BestSellingProducts?.ToList() ?? new List<AlAmwaj.Models.Product>();
+    var categoryNames = new[]
+    {
+        "أجهزة الملاحة وكاشفات الأسماك",
+        "معدات القوارب",
+        "قصبات وبكرات الصيد",
+        "الشباك والطُعم"
+    };
 
-    var storeSettings = Model.StoreSettings ?? new AlAmwaj.Models.StoreSettings();
-    var heroTitle = !string.IsNullOrWhiteSpace(storeSettings.HeroMarketingText)
-        ? storeSettings.HeroMarketingText
-        : "متجر ياقوت للعطور";
-    var heroDescription = !string.IsNullOrWhiteSpace(storeSettings.HeroMarketingDesc)
-        ? storeSettings.HeroMarketingDesc
-        : "اكتشف تشكيلة مختارة من العطور المميزة، بروائح أنيقة تناسب ذوقك وكل مناسبة.";
-    var heroDesc = heroDescription;
-    var configuredFeaturedCategory = storeSettings.FeaturedCategoryId.HasValue
-        ? categories.FirstOrDefault(category => category.Id == storeSettings.FeaturedCategoryId.Value)
-        : null;
-    var featuredCategory = configuredFeaturedCategory ?? categories.FirstOrDefault();
-    var brandNames = Model.Brands
-        .Distinct(StringComparer.OrdinalIgnoreCase)
-        .OrderBy(brand => brand)
-        .ToList();
+    const string wholesaleWhatsAppMessage = "السلام عليكم، أرغب في طلب عرض سعر للجملة.";
+    var wholesaleWhatsAppUrl =
+        $"https://wa.me/967777050905?text={Uri.EscapeDataString(wholesaleWhatsAppMessage)}";
 }
 
-@section Styles {
-    <link rel="stylesheet" href="~/css/home/index.css" asp-append-version="true" />
-}
-
-<div class="yq-home-page" data-yq-auth-clear="@(TempData["Success"] != null ? "true" : "false")">
-    <!-- HERO SECTION -->
-    <section class="yq-home-hero yq-home-hero--shopping yq-reveal" data-yq-hero-section>
-        <!-- خلفية السلايدر المتغيرة مع تأثير الضبابية -->
-        <div class="yq-home-hero__bg" aria-hidden="true" id="yqHeroBgFader">
-            @if (heroSlides.Any())
-            {
-                @for (var i = 0; i < heroSlides.Count; i++)
-                {
-                    var product = heroSlides[i];
-                    var slideImg = string.IsNullOrWhiteSpace(product.Imageurl)
-                        ? Url.Content("~/images/placeholder-product.svg")
-                        : (product.Imageurl.StartsWith("http", StringComparison.OrdinalIgnoreCase) || product.Imageurl.StartsWith("/")
-                            ? product.Imageurl
-                            : Url.Content("~/" + product.Imageurl.TrimStart('/')));
-                    <div class="yq-hero-bg-slide @(i == 0 ? "is-active" : "")" data-slide-index="@i">
-                        <img src="@slideImg" alt="" loading="@(i == 0 ? "eager" : "lazy")" />
-                        <div class="yq-hero-bg-overlay"></div>
-                    </div>
-                }
-            }
+<section class="border-b border-[#E3E9EF] bg-[#F6F9FC]" aria-labelledby="home-hero-title">
+    <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+        <div class="max-w-3xl">
+            <span class="inline-flex min-h-8 items-center rounded-full border border-[#E3E9EF] bg-white px-3 text-[13px] font-medium text-[#1B5FA8] shadow-[0_2px_8px_rgba(10,42,80,0.08)]">
+                عالم الصيد والبحر
+            </span>
+            <h1 id="home-hero-title" class="mt-4 text-4xl font-extrabold leading-tight text-[#0A2A50] lg:text-[56px]">
+                للبحر معداته
+            </h1>
+            <p class="mt-4 max-w-2xl text-base font-normal leading-8 text-[#6B7280]">
+                اكتشف معدات الصيد والمستلزمات البحرية التي تناسب رحلاتك واحتياجاتك.
+            </p>
+            <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                <a class="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#0A2A50] px-6 py-3 font-medium text-white shadow-[0_2px_8px_rgba(10,42,80,0.08)] hover:bg-[#1B5FA8] hover:shadow-md active:scale-95 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
+                   asp-controller="Products"
+                   asp-action="Index">
+                    تصفح المعدات
+                </a>
+                <a class="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#15803D] px-6 py-3 font-medium text-white shadow-[0_2px_8px_rgba(10,42,80,0.08)] hover:opacity-90 hover:shadow-md active:scale-95 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
+                   href="https://wa.me/967777050905">
+                    تواصل معنا
+                </a>
+            </div>
         </div>
+    </div>
+</section>
 
-        <div class="yq-home-hero__inner">
-            <!-- النصوص والأزرار (الجانب الأيمن) -->
-            <div class="yq-home-hero__content">
-                <span class="yq-home-hero__eyebrow">
-                    <i class="bi bi-stars"></i> متجر ياقوت
-                </span>
-                <h1 class="yq-home-hero__title">@heroTitle</h1>
-                <p class="yq-home-hero__desc">
-                    @heroDesc
-                </p>
-                <div class="yq-home-hero__actions">
-                    @if (productViewEnabled)
+<nav class="border-b border-[#E3E9EF] bg-white" aria-label="فئات معدات الصيد والبحر">
+    <div class="mx-auto max-w-7xl overflow-x-auto px-4 py-6 sm:px-6 lg:px-8">
+        <ul class="flex w-max min-w-full gap-3 md:grid md:w-full md:grid-cols-4" role="list">
+            @foreach (var categoryName in categoryNames)
+            {
+                var category = Model.Categories.FirstOrDefault(item =>
+                    string.Equals(item.Name?.Trim(), categoryName, StringComparison.Ordinal));
+
+                <li class="shrink-0 md:min-w-0">
+                    @if (category is not null)
                     {
-                    <a asp-controller="Products" asp-action="Index" class="btn-yaqut-gold btn-yaqut-gold--lg">
-                        <i class="bi bi-stars"></i> تصفح المنتجات
-                    </a>
-                    }
-                    @if (productViewEnabled && featuredCategory != null && categoryProductsEnabled)
-                    {
-                        <a asp-controller="Products" asp-action="Index"
-                           asp-route-categoryId="@featuredCategory.Id"
-                           class="btn-yaqut-outline btn-yaqut-outline--lg">
-                            <i class="bi bi-flower1"></i> استعرض الأقسام
+                        <a class="inline-flex min-h-11 w-full items-center justify-center whitespace-nowrap rounded-lg border border-[#E3E9EF] bg-white px-4 py-2 font-medium text-[#0A2A50] shadow-[0_2px_8px_rgba(10,42,80,0.08)] hover:border-[#1B5FA8] hover:text-[#1B5FA8] hover:shadow-md active:scale-95 active:bg-[#1B5FA8] active:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
+                           asp-controller="Products"
+                           asp-action="Index"
+                           asp-route-categoryId="@category.Id">
+                            @categoryName
                         </a>
                     }
-                </div>
-            </div>
-
-            <!-- صورة المنتج المميز مع البطاقة والوهج (الجانب الأيسر) -->
-            @if (heroSlides.Any())
-            {
-                <div class="yq-home-hero__grand-product" id="yqHeroFader">
-                    <div class="yq-grand-product__glow"></div>
-                    @for (var i = 0; i < heroSlides.Count; i++)
+                    else
                     {
-                        var product = heroSlides[i];
-                        var productImg = string.IsNullOrWhiteSpace(product.Imageurl)
-                            ? Url.Content("~/images/placeholder-product.svg")
-                            : (product.Imageurl.StartsWith("http", StringComparison.OrdinalIgnoreCase) || product.Imageurl.StartsWith("/")
-                                ? product.Imageurl
-                                : Url.Content("~/" + product.Imageurl.TrimStart('/')));
-                        var tagBadge = (i % 3) == 0 ? "جديد" : ((i % 3) == 1 ? "مميز" : "فاخر");
-                        <div class="yq-grand-product__item @(i == 0 ? "is-active" : "")" data-slide-index="@i">
-                            <span class="yq-grand-product__tag">@tagBadge</span>
-                            <a asp-controller="Products" asp-action="Details" asp-route-id="@product.Id" class="yq-grand-product__link" aria-label="عرض تفاصيل @product.Name">
-                                <img src="@productImg" alt="@product.Name" data-yaqut-fallback="/images/placeholder-product.svg" class="yq-grand-product__img" loading="@(i == 0 ? "eager" : "lazy")" />
-                            </a>
-                            <div class="yq-grand-product__badge">
-                                <span class="yq-grand-product__kicker">المنتج</span>
-                                <strong class="yq-grand-product__name">@product.Name</strong>
-                            </div>
-                        </div>
+                        <span class="inline-flex min-h-11 w-full cursor-not-allowed items-center justify-center whitespace-nowrap rounded-lg border border-[#E3E9EF] bg-[#F6F9FC] px-4 py-2 font-medium text-[#0A2A50] opacity-50 shadow-[0_2px_8px_rgba(10,42,80,0.08)]"
+                              aria-disabled="true">
+                            @categoryName
+                        </span>
                     }
-
-                    @if (heroSlides.Count > 1)
-                    {
-                        <div class="yq-grand-product__nav" aria-label="التحكم في الشرائح">
-                            <button type="button" class="yq-hero-nav-btn yq-hero-nav-btn--prev" data-yq-fader-prev aria-label="الصورة السابقة">
-                                <i class="bi bi-chevron-right"></i>
-                            </button>
-                            <div class="yq-hero-dots">
-                                @for (var i = 0; i < heroSlides.Count; i++)
-                                {
-                                    <button type="button" class="yq-hero-dot @(i == 0 ? "is-active" : "")" data-yq-fader-dot="@i" aria-label="الانتقال إلى الصورة @(i + 1)"></button>
-                                }
-                            </div>
-                            <button type="button" class="yq-hero-nav-btn yq-hero-nav-btn--next" data-yq-fader-next aria-label="الصورة التالية">
-                                <i class="bi bi-chevron-left"></i>
-                            </button>
-                        </div>
-                    }
-                </div>
+                </li>
             }
-        </div>
+        </ul>
+    </div>
+</nav>
 
-        <!-- سهم التمرير للأسفل -->
-        <div class="yq-home-hero__scroll" aria-hidden="true" role="button" tabindex="0" title="تمرير للأسفل">
-            <i class="bi bi-chevron-down"></i>
-        </div>
-    </section>
+<section class="bg-[#F6F9FC]" aria-labelledby="new-arrivals-title">
+    <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+        <h2 id="new-arrivals-title" class="text-[28px] font-bold leading-tight text-[#0A2A50] lg:text-4xl">
+            وصل حديثاً
+        </h2>
 
-    @if (brandNames.Any())
-    {
-        <section class="container yq-home-brands" aria-label="الشركات المنتجة">
-            <div class="yq-home-brands__viewport">
-                <div class="yq-home-brands__track">
-                    <div class="yq-home-brands__group">
-                        @foreach (var brand in brandNames)
-                        {
-                            <a asp-controller="Products" asp-action="Index" asp-route-brand="@brand" class="yq-home-brand">@brand</a>
-                        }
-                    </div>
-                    @for (int i = 1; i < 6; i++)
-                    {
-                        <div class="yq-home-brands__group" aria-hidden="true">
-                            @foreach (var brand in brandNames)
-                            {
-                                <a asp-controller="Products" asp-action="Index" asp-route-brand="@brand" class="yq-home-brand" tabindex="-1">@brand</a>
-                            }
-                        </div>
-                    }
-                </div>
-            </div>
-        </section>
-    }
-
-
-
-    @if (productViewEnabled)
-    {
-    <section class="container yq-home-section" aria-labelledby="newArrivalsTitle">
-        <header class="yq-home-section__head">
-            <div>
-                <span class="yq-home-kicker">مختار بعناية</span>
-                <h2 id="newArrivalsTitle" class="yq-home-section__title">وصل حديثاً</h2>
-                <p class="yq-home-section__sub">أحدث الإصدارات التي انضمت إلى مجموعة ياقوت</p>
-            </div>
-            <a asp-controller="Products" asp-action="Index" class="yq-home-section__link">عرض الكل <i class="bi bi-arrow-left"></i></a>
-        </header>
-
-        @if (newArrivals.Any())
+        @if (Model.NewArrivals.Any())
         {
-            <div class="yq-home-product-rail" tabindex="0" aria-label="منتجات وصلت حديثاً">
-                @foreach (var product in newArrivals)
+            <ul class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" role="list">
+                @foreach (var product in Model.NewArrivals.Take(8))
                 {
-                    <partial name="_ProductCard" model="product" />
+                    <li class="min-w-0">
+                        <partial name="_ProductCard" model="product" />
+                    </li>
                 }
-            </div>
+            </ul>
         }
         else
         {
-            <div class="yq-home-empty"><i class="bi bi-droplet"></i><p>لا توجد عطور معروضة حالياً. عُد قريباً لاكتشاف الجديد.</p></div>
+            <div class="mt-8 rounded-lg border border-dashed border-[#E3E9EF] bg-white px-6 py-12 text-center shadow-[0_2px_8px_rgba(10,42,80,0.08)]">
+                <p class="text-base font-normal text-[#6B7280]">لا توجد منتجات جديدة متاحة حالياً.</p>
+            </div>
         }
-    </section>
-    }
+    </div>
+</section>
 
-    @if (bestSellingProducts.Count >= 3)
-    {
-        <section class="container yq-home-section" aria-labelledby="bestSellersTitle">
-            <header class="yq-home-section__head">
-                <div>
-                    <span class="yq-home-kicker"><i class="bi bi-fire text-warning"></i> الأكثر طلباً</span>
-                    <h2 id="bestSellersTitle" class="yq-home-section__title">الأكثر مبيعاً</h2>
-                    <p class="yq-home-section__sub">العطور الأكثر اختياراً وإقبالاً من قِبل عملائنا</p>
+<section class="bg-white" aria-labelledby="wholesale-trust-title">
+    <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+        <div class="flex flex-col gap-6 rounded-lg border border-[#E3E9EF] bg-[#F6F9FC] p-6 shadow-[0_2px_8px_rgba(10,42,80,0.08)] md:flex-row md:items-center md:justify-between md:p-8">
+            <h2 id="wholesale-trust-title"
+                class="text-[28px] font-bold leading-tight text-[#0A2A50] lg:text-4xl">
+                البيع بالجملة والتجزئة
+            </h2>
+
+            <a class="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[#15803D] px-6 py-3 text-base font-medium text-white shadow-[0_2px_8px_rgba(10,42,80,0.08)] transition-shadow duration-200 hover:opacity-90 hover:shadow-md active:scale-95 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2 md:w-auto md:shrink-0"
+               href="@wholesaleWhatsAppUrl"
+               aria-label="طلب عرض سعر للجملة عبر واتساب">
+                طلب عرض سعر للجملة
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="border-y border-[#E3E9EF] bg-[#F6F9FC]" aria-label="مزايا المتجر">
+    <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+        <ul class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4" role="list">
+            <li class="min-w-0 rounded-lg border border-[#E3E9EF] bg-white p-6 shadow-[0_2px_8px_rgba(10,42,80,0.08)]">
+                <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-[#F6F9FC] text-[#1B5FA8]" aria-hidden="true">
+                    <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3 5 6v5c0 4.6 2.9 8.2 7 10 4.1-1.8 7-5.4 7-10V6l-7-3Z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m9 12 2 2 4-4" />
+                    </svg>
                 </div>
-                <a asp-controller="Products" asp-action="Index" class="yq-home-section__link">عرض الكل <i class="bi bi-arrow-left"></i></a>
-            </header>
-            <div class="yq-home-product-rail" tabindex="0" aria-label="المنتجات الأكثر مبيعاً">
-                @foreach (var product in bestSellingProducts)
-                {
-                    <partial name="_ProductCard" model="product" />
-                }
-            </div>
-        </section>
-    }
+                <h2 class="mt-4 text-2xl font-semibold leading-tight text-[#0A2A50]">منتجات موثوقة</h2>
+                <p class="mt-3 text-base font-normal leading-7 text-[#6B7280]">منتجات موثوقة ومختارة بعناية.</p>
+            </li>
 
-    @if (categories.Any())
-    {
-        <section class="container yq-home-section" aria-labelledby="categoriesTitle">
-            <header class="yq-home-section__head">
-                <div>
-                    <span class="yq-home-kicker">اعثر على عطرك</span>
-                    <h2 id="categoriesTitle" class="yq-home-section__title">التصنيفات</h2>
-                    <p class="yq-home-section__sub">استكشف التصنيفات المنسّقة حسب ذوقك</p>
+            <li class="min-w-0 rounded-lg border border-[#E3E9EF] bg-white p-6 shadow-[0_2px_8px_rgba(10,42,80,0.08)]">
+                <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-[#F6F9FC] text-[#1B5FA8]" aria-hidden="true">
+                    <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 5h7.2a2 2 0 0 1 1.4.6l6.8 6.8a2 2 0 0 1 0 2.8l-4.2 4.2a2 2 0 0 1-2.8 0l-6.8-6.8A2 2 0 0 1 5 11.2V5Z" />
+                        <circle cx="9" cy="9" r="1.25" />
+                    </svg>
                 </div>
-                <a asp-controller="Categories" asp-action="Index" class="yq-home-section__link">عرض الكل <i class="bi bi-arrow-left"></i></a>
-            </header>
-            <div class="yq-home-categories" aria-label="تصنيفات العطور">
-                @foreach (var category in categories)
-                {
-                    var categoryImage = !categoryImagesEnabled || string.IsNullOrWhiteSpace(category.Imageurl)
-                        ? Url.Content("~/images/placeholder-product.svg")
-                        : (category.Imageurl.StartsWith("http", StringComparison.OrdinalIgnoreCase) || category.Imageurl.StartsWith("/")
-                            ? category.Imageurl
-                            : Url.Content("~/" + category.Imageurl.TrimStart('/')));
-                    <a href="@(productViewEnabled && categoryProductsEnabled ? Url.Action("Index", "Products", new { categoryId = category.Id }) : null)" class="yq-home-category">
-                        <img src="@categoryImage" alt="@category.Name" loading="lazy" decoding="async"
-                             data-yaqut-fallback="/images/placeholder-product.svg" />
-                        <span><strong>@category.Name</strong>@if (productViewEnabled && categoryProductsEnabled) { <i class="bi bi-arrow-left" aria-hidden="true"></i> }</span>
-                    </a>
-                }
-            </div>
-        </section>
-    }
-</div>
+                <h2 class="mt-4 text-2xl font-semibold leading-tight text-[#0A2A50]">أسعار مناسبة</h2>
+                <p class="mt-3 text-base font-normal leading-7 text-[#6B7280]">أسعار مناسبة للبيع بالتجزئة والجملة.</p>
+            </li>
 
-@section Scripts {
-    <script src="~/js/home/index.js" asp-append-version="true"></script>
-}
+            <li class="min-w-0 rounded-lg border border-[#E3E9EF] bg-white p-6 shadow-[0_2px_8px_rgba(10,42,80,0.08)]">
+                <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-[#F6F9FC] text-[#1B5FA8]" aria-hidden="true">
+                    <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <rect x="4" y="4" width="6" height="6" rx="1" />
+                        <rect x="14" y="4" width="6" height="6" rx="1" />
+                        <rect x="4" y="14" width="6" height="6" rx="1" />
+                        <rect x="14" y="14" width="6" height="6" rx="1" />
+                    </svg>
+                </div>
+                <h2 class="mt-4 text-2xl font-semibold leading-tight text-[#0A2A50]">تنوع المعدات</h2>
+                <p class="mt-3 text-base font-normal leading-7 text-[#6B7280]">معدات متنوعة لاحتياجات الصيد والبحر.</p>
+            </li>
+
+            <li class="min-w-0 rounded-lg border border-[#E3E9EF] bg-white p-6 shadow-[0_2px_8px_rgba(10,42,80,0.08)]">
+                <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-[#F6F9FC] text-[#1B5FA8]" aria-hidden="true">
+                    <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 9a2 2 0 0 1-2 2H6l-4 4V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4Z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M18 9h2a2 2 0 0 1 2 2v10l-4-4h-6a2 2 0 0 1-2-2v-1" />
+                    </svg>
+                </div>
+                <h2 class="mt-4 text-2xl font-semibold leading-tight text-[#0A2A50]">الاستشارة</h2>
+                <p class="mt-3 text-base font-normal leading-7 text-[#6B7280]">نساعدك في اختيار المعدات المناسبة.</p>
+            </li>
+        </ul>
+    </div>
+</section>
+
+<partial name="_Footer" model="Model.Categories" />

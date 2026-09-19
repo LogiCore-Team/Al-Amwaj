@@ -1,40 +1,25 @@
 @{
-    Layout = null;
+    Layout = "_StatusLayout";
+    ViewData["Title"] = "الخدمة غير متاحة مؤقتاً";
 }
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>الخدمة غير متاحة مؤقتاً</title>
-    <style nonce="@Context.Items["csp-nonce"]">
-        * { box-sizing: border-box; }
-        body {
-            min-height: 100vh;
-            margin: 0;
-            display: grid;
-            place-items: center;
-            padding: 1.5rem;
-            color: #f8fafc;
-            background: #0f172a;
-            font-family: "Segoe UI", Tahoma, sans-serif;
-        }
-        main {
-            width: min(100%, 36rem);
-            padding: 2.5rem 2rem;
-            text-align: center;
-            border: 1px solid #334155;
-            border-radius: 1.5rem;
-            background: #1e293b;
-        }
-        h1 { margin-top: 0; font-size: clamp(1.7rem, 5vw, 2.5rem); }
-        p { margin-bottom: 0; color: #cbd5e1; line-height: 1.9; }
-    </style>
-</head>
-<body>
-    <main>
-        <h1>الخدمة غير متاحة مؤقتاً</h1>
-        <p>تعذر التحقق من حالة الموقع حالياً. يرجى المحاولة مرة أخرى لاحقاً.</p>
-    </main>
-</body>
-</html>
+
+<section class="rounded-lg border border-[#E3E9EF] bg-white px-6 py-12 text-center shadow-[0_2px_8px_rgba(10,42,80,0.08)] sm:px-8 sm:py-16"
+         aria-labelledby="service-unavailable-title">
+    <span class="inline-flex items-center rounded-full bg-[#0A2A50] px-3 py-1 text-[13px] font-medium text-white">
+        حالة الخدمة
+    </span>
+
+    <h1 id="service-unavailable-title" class="mt-6 text-[28px] font-bold leading-tight text-[#0A2A50] lg:text-4xl">
+        الخدمة غير متاحة مؤقتاً
+    </h1>
+
+    <p class="mt-4 text-base leading-8 text-[#6B7280]">
+        تعذر التحقق من حالة الموقع حالياً. يرجى المحاولة مرة أخرى لاحقاً.
+    </p>
+
+    <a class="mt-8 inline-flex min-h-11 items-center justify-center rounded-lg bg-[#0A2A50] px-6 py-3 text-base font-medium text-white shadow-[0_2px_8px_rgba(10,42,80,0.08)] transition-shadow duration-200 hover:bg-[#1B5FA8] hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
+       asp-controller="Home"
+       asp-action="Index">
+        إعادة المحاولة
+    </a>
+</section>

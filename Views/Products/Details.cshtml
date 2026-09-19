@@ -1,466 +1,144 @@
 @model AlAmwaj.Models.Product
-@inject AlAmwaj.Core.Capabilities.ICapabilityEvaluator CapabilityEvaluator
 @using AlAmwaj.Services
 @{
-    ViewData["Title"] = Model?.Name;
-    ViewData["Description"] = Model?.Description?.Trim();
-    var desc = Model?.Description ?? "";
-    var parts = desc.Split('|', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
-    var topNote    = parts.Length > 0 ? parts[0] : "";
-    var heartNote  = parts.Length > 1 ? parts[1] : (parts.Length == 1 ? parts[0] : "");
-    var baseNote   = parts.Length > 2 ? parts[2] : "";
-    var hasNotes   = parts.Length >= 2;
-    var productBrandsEnabled = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.ProductBrands);
-    var productSearchEnabled = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.ProductSearchFilter);
-    var cartProductManagementEnabled = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.CartProductManagement);
-    var isMlProduct = Model?.StockUnit == "Ml" && Model.VolumeMl is > 0;
-    var pieceAvailableUnits = Model?.Stockquantity ?? 0;
-    var fullAvailableUnits = isMlProduct ? (int)Math.Floor((double)Model!.Stockquantity / Model.VolumeMl!.Value) : pieceAvailableUnits;
-    var retailPrices = Model is null ? [] : ProductRetailAvailability.GetCustomerUsablePrices(Model);
-    var firstSellableRetailPrice = Model is null
-        ? null
-        : retailPrices.FirstOrDefault(price => Model.Stockquantity / price.SizeMl >= 1);
-    int? selectedRetailPriceId = fullAvailableUnits > 0 ? null : firstSellableRetailPrice?.Id;
-    var initialAvailableUnits = selectedRetailPriceId.HasValue && firstSellableRetailPrice is not null
-        ? Model!.Stockquantity / firstSellableRetailPrice.SizeMl
-        : fullAvailableUnits;
-    var initialPrice = selectedRetailPriceId.HasValue && firstSellableRetailPrice is not null
-        ? firstSellableRetailPrice.Price
-        : Model?.Price ?? 0;
-    var inStock = Model != null && ProductRetailAvailability.IsSellable(Model);
-    var unitOne = isMlProduct ? "عبوة واحدة" : "قطعة واحدة";
-    var unitTwo = isMlProduct ? "عبوتان" : "قطعتان";
-    var unitFew = isMlProduct ? "عبوات" : "قطع";
-    var unitMany = isMlProduct ? "عبوة" : "قطعة";
-    var availableStockText = initialAvailableUnits switch
-    {
-        0 => "غير متوفر",
-        1 => unitOne,
-        2 => unitTwo,
-        >= 3 and <= 10 => $"{initialAvailableUnits:N0} {unitFew}",
-        _ => $"{initialAvailableUnits:N0} {unitMany}"
-    };
-    var lowStock = initialAvailableUnits is > 0 and <= 5;
-    var lowStockMessage = $"المتوفر حاليًا {availableStockText} فقط";
-    var productImageUrl = Url.Content("~/images/placeholder-product.svg");
-    if (!string.IsNullOrWhiteSpace(Model?.Imageurl))
-    {
-        var candidateImageUrl = Model.Imageurl.Trim();
-        if (Uri.TryCreate(candidateImageUrl, UriKind.Absolute, out var absoluteImageUri))
-        {
-            if (absoluteImageUri.Scheme == Uri.UriSchemeHttp || absoluteImageUri.Scheme == Uri.UriSchemeHttps)
-            {
-                productImageUrl = candidateImageUrl;
-            }
-        }
-        else
-        {
-            var localImageUrl = candidateImageUrl.Replace('\\', '/').TrimStart('/');
-            while (localImageUrl.StartsWith("./", StringComparison.Ordinal))
-            {
-                localImageUrl = localImageUrl[2..];
-            }
+    var isAvailable = ProductRetailAvailability.IsSellable(Model);
+    var productImagePath = Model.Imageurl?.Trim();
+    var hasProductImage = !string.IsNullOrWhiteSpace(productImagePath);
+    var isAbsoluteWebImage = hasProductImage &&
+        Uri.TryCreate(productImagePath, UriKind.Absolute, out var productImageUri) &&
+        (productImageUri.Scheme == Uri.UriSchemeHttp || productImageUri.Scheme == Uri.UriSchemeHttps);
+    var imageUrl = !hasProductImage
+        ? Url.Content("~/images/al-amwaj-logo.webp")
+        : isAbsoluteWebImage || productImagePath!.StartsWith('/')
+            ? productImagePath
+            : Url.Content("~/" + productImagePath.TrimStart('/'));
+    var imageAlt = hasProductImage
+        ? Model.Name
+        : $"صورة بديلة لمنتج {Model.Name}";
+    var formattedPrice = Model.Price.ToString("#,##0.##", System.Globalization.CultureInfo.InvariantCulture);
+    var categoryName = Model.Category?.Name?.Trim();
+    var hasCategory = !string.IsNullOrWhiteSpace(categoryName);
+    var footerCategories = ViewData["FooterCategories"] as IEnumerable<AlAmwaj.Models.Category>
+        ?? Enumerable.Empty<AlAmwaj.Models.Category>();
 
-            var pathEnd = localImageUrl.IndexOfAny(new[] { '?', '#' });
-            var localImagePath = pathEnd >= 0 ? localImageUrl[..pathEnd] : localImageUrl;
-            var decodedLocalPath = Uri.UnescapeDataString(localImagePath).Replace('\\', '/');
-            var hasParentSegment = decodedLocalPath.Split('/', StringSplitOptions.RemoveEmptyEntries).Contains("..");
-            if (!string.IsNullOrWhiteSpace(localImagePath) &&
-                !localImagePath.Contains(':') &&
-                !hasParentSegment)
-            {
-                productImageUrl = Url.Content("~/" + localImageUrl);
-            }
-        }
-    }
+    ViewData["Title"] = Model.Name;
 }
 
-@section Styles {
-    <link rel="stylesheet" href="~/css/products/details.css" asp-append-version="true" />
-}
-
-@if (Model != null)
-{
-    <div class="yq-pdp"
-         data-yq-product-details
-         data-id="@Model.Id"
-         data-name="@Model.Name"
-         data-price="@Model.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)"
-         data-image="@productImageUrl">
-
-        <!-- BREADCRUMB -->
-        <nav class="yq-page-breadcrumb yq-reveal mb-4" aria-label="مسار التصفح">
-            <a asp-controller="Home" asp-action="Index">الرئيسية</a>
-            <i class="bi bi-chevron-left" aria-hidden="true"></i>
-            <a asp-controller="Products" asp-action="Index">المنتجات</a>
-            @if (Model.Category != null)
-            {
-                <i class="bi bi-chevron-left" aria-hidden="true"></i>
-                @if (CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.CategoryProductsView))
+<section class="bg-white" aria-labelledby="product-title">
+    <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-16">
+        <nav aria-label="مسار التنقل">
+            <ol class="flex flex-wrap items-center gap-2 text-[13px] font-medium text-[#6B7280]" role="list">
+                <li>
+                    <a class="inline-flex min-h-11 items-center rounded-lg px-2 transition-shadow duration-200 hover:text-[#1B5FA8] hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
+                       asp-controller="Products"
+                       asp-action="Index">
+                        كل المعدات
+                    </a>
+                </li>
+                @if (hasCategory)
                 {
-                    <a asp-controller="Products" asp-action="Index" asp-route-categoryId="@Model.Category.Id">@Model.Category.Name</a>
+                    <li aria-hidden="true">
+                        <svg class="h-4 w-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6" />
+                        </svg>
+                    </li>
+                    <li>
+                        <a class="inline-flex min-h-11 items-center rounded-lg px-2 transition-shadow duration-200 hover:text-[#1B5FA8] hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
+                           asp-controller="Products"
+                           asp-action="Index"
+                           asp-route-categoryId="@Model.Categoryid">
+                            @categoryName
+                        </a>
+                    </li>
                 }
-                else
-                {
-                    <span>@Model.Category.Name</span>
-                }
-            }
-            <i class="bi bi-chevron-left" aria-hidden="true"></i>
-            <span>@Model.Name</span>
+            </ol>
         </nav>
 
-        <!-- MAIN PRODUCT AREA -->
-        <div class="yq-pdp-main">
-
-            <!-- GALLERY -->
-            <div class="yq-pdp-gallery yq-reveal">
-                <div class="yq-pdp-gallery__frame">
-                    <div class="yq-pdp-gallery__glow"></div>
-                    @if (inStock)
-                    {
-                        <span class="yq-pdp-gallery__badge">
-                            <i class="bi bi-stars"></i> متوفر
-                        </span>
-                    }
-                    <img src="@productImageUrl"
-                         alt="@Model.Name"
-                         class="yq-pdp-gallery__img"
-                         fetchpriority="high"
-                         data-yaqut-fallback="/images/placeholder-product.svg" />
+        <div class="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-12">
+            <figure class="aspect-square min-w-0" aria-label="صورة @Model.Name">
+                <div class="relative flex h-full w-full items-center justify-center overflow-hidden rounded-lg border border-[#E3E9EF] border-b-4 border-b-[#0A2A50] bg-[#F6F9FC] p-6 shadow-[0_2px_8px_rgba(10,42,80,0.08)] sm:p-8">
+                    <div class="absolute inset-6 rounded-lg border border-white bg-white shadow-[0_2px_8px_rgba(10,42,80,0.08)] sm:inset-8" aria-hidden="true"></div>
+                    <img class="absolute h-3/5 w-3/5 object-contain opacity-[0.06]"
+                         src="~/images/al-amwaj-logo.webp"
+                         alt=""
+                         width="600"
+                         height="600"
+                         aria-hidden="true"
+                         decoding="async" />
+                    <img class="relative z-10 h-full w-full object-contain @(hasProductImage ? "p-4" : "p-12 opacity-30")"
+                         src="@imageUrl"
+                         alt="@imageAlt"
+                         width="600"
+                         height="600"
+                         loading="lazy"
+                         decoding="async" />
                 </div>
-            </div>
+            </figure>
 
-            <!-- INFO -->
-            <div class="yq-pdp-info yq-reveal">
-                <div class="yq-pdp-info__sticky">
-
-                    <div class="yq-pdp-meta-tags">
-                        @if (Model.Category != null)
-                        {
-                            @if (CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.CategoryProductsView))
-                            {
-                                <a asp-controller="Products" asp-action="Index" asp-route-categoryId="@Model.Category.Id" class="yq-pdp-category" title="تصفح جميع منتجات هذا التصنيف">
-                                    <i class="bi bi-flower2"></i> @Model.Category.Name
-                                </a>
-                            }
-                        }
-                        
-                        @if (productBrandsEnabled && !string.IsNullOrWhiteSpace(Model.Brand))
-                        {
-                            <a asp-controller="Products" asp-action="Index" asp-route-brand="@(productSearchEnabled ? Model.Brand : null)" class="yq-pdp-brand-tag" title="تصفح جميع منتجات هذه الشركة">
-                                <i class="bi bi-building"></i> @Model.Brand
-                            </a>
-                        }
-                    </div>
-
-                    <h1 class="yq-pdp-title">@Model.Name</h1>
-
-                    <div class="yq-pdp-price-row">
-                        <div class="yq-pdp-price">
-                            @(initialPrice.ToYaqutPrice())
-                        </div>
-                        <!-- WISHLIST BUTTON -->
-                        <button type="button"
-                                class="yq-pdp-wishlist"
-                                id="yqWishlistBtn"
-                                data-product-id="@Model.Id"
-                                aria-label="إضافة إلى المفضلة"
-                                title="إضافة إلى المفضلة">
-                            <i class="bi bi-heart" id="yqWishlistIcon"></i>
-                        </button>
-                    </div>
-
-                    <div class="yq-pdp-stock" role="status" aria-atomic="true">
-                        @if (inStock)
-                        {
-                            <span class="yq-pdp-stock__badge yq-pdp-stock__badge--in" data-yq-stock-badge>
-                                <i class="bi bi-check-circle-fill" data-yq-stock-icon></i>
-                                <span data-yq-stock-label>متوفر في المخزون</span>
-                            </span>
-                        }
-                        else
-                        {
-                            <span class="yq-pdp-stock__badge yq-pdp-stock__badge--out" data-yq-stock-badge>
-                                <i class="bi bi-x-circle-fill" data-yq-stock-icon></i>
-                                <span data-yq-stock-label>غير متوفر حالياً</span>
-                            </span>
-                        }
-                    </div>
-
-                    @if (!string.IsNullOrWhiteSpace(desc) && !hasNotes)
-                    {
-                        <p class="yq-pdp-summary">@(parts.Length > 0 ? parts[0] : desc)</p>
-                    }
-
-                    @if (inStock && cartProductManagementEnabled)
-                    {
-                        <form asp-controller="Cart"
-                              asp-action="Add"
-                              method="post"
-                              class="yq-pdp-purchase"
-                              data-yq-add-to-cart-form
-                              data-product-id="@Model.Id"
-                              data-product-name="@Model.Name">
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="productId" value="@Model.Id" />
-                            <input type="hidden" name="retailPriceId" id="yqRetailPriceId" value="@selectedRetailPriceId" />
-
-                            @if (retailPrices.Count > 0)
-                            {
-                                <fieldset class="yq-pdp-retail-options" aria-label="اختيار الحجم">
-                                    <legend class="yq-pdp-qty__label">الحجم</legend>
-                                    <label class="yq-pdp-retail-option">
-                                        <input type="radio" name="retailChoice" value=""
-                                               checked="@(!selectedRetailPriceId.HasValue)"
-                                               data-price="@Model.Price"
-                                               data-max="@fullAvailableUnits"
-                                               data-unit-one="عبوة واحدة"
-                                               data-unit-two="عبوتان"
-                                               data-unit-few="عبوات"
-                                               data-unit-many="عبوة" />
-                                        <span class="yq-pdp-retail-option__body">
-                                            <span>@(Model.VolumeMl.HasValue ? $"عبوة كاملة {Model.VolumeMl} مل" : "عبوة كاملة")</span>
-                                            <strong>@(Model.Price.ToYaqutPrice())</strong>
-                                        </span>
-                                    </label>
-
-                                        @foreach (var price in retailPrices)
-                                        {
-                                            <label class="yq-pdp-retail-option">
-                                                <input type="radio" name="retailChoice" value="@price.Id"
-                                                       checked="@(selectedRetailPriceId == price.Id)"
-                                                       data-price="@price.Price"
-                                                       data-max="@(Model.Stockquantity / price.SizeMl)"
-                                                       data-unit-one="عبوة واحدة"
-                                                       data-unit-two="عبوتان"
-                                                       data-unit-few="عبوات"
-                                                       data-unit-many="عبوة" />
-                                                <span class="yq-pdp-retail-option__body">
-                                                    <span>@price.SizeMl مل</span>
-                                                    <strong>@(price.Price.ToYaqutPrice())</strong>
-                                                </span>
-                                            </label>
-                                        }
-                                </fieldset>
-                            }
-
-                            <p class="yq-pdp-qty__availability"
-                               data-yq-low-stock-message
-                               hidden="@(!lowStock)">
-                                <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
-                                <span>@lowStockMessage</span>
-                            </p>
-
-                            <div class="yq-pdp-action-row">
-                                <div class="yq-pdp-qty">
-                                    <span class="yq-cart-item__qty-label">الكمية</span>
-                                    <div class="yq-cart-item__qty-control">
-                                        <select class="yq-cart-item__qty-select"
-                                                id="yqQtySelect"
-                                                aria-label="الكمية المطلوبة"
-                                                disabled="@(initialAvailableUnits == 0)">
-                                            @for (var quantityOption = 1; quantityOption <= Math.Min(initialAvailableUnits, 10); quantityOption++)
-                                            {
-                                                <option value="@quantityOption">@quantityOption</option>
-                                            }
-                                            @if (initialAvailableUnits > 10)
-                                            {
-                                                <option value="custom">أكثر من 10 (10+)</option>
-                                            }
-                                        </select>
-                                        <input type="number" name="quantity" id="yqQtyInput" value="1"
-                                               min="1" max="@initialAvailableUnits"
-                                               data-yq-unit-one="@unitOne"
-                                               disabled="@(initialAvailableUnits == 0)"
-                                               class="yq-cart-item__qty-input d-none"
-                                               aria-label="الكمية المطلوبة" />
-                                    </div>
-                                </div>
-
-                                <button type="submit" class="btn-yaqut-gold yq-pdp-add-btn" data-yq-add-button
-                                        disabled="@(initialAvailableUnits == 0)" aria-disabled="@(initialAvailableUnits == 0 ? "true" : "false")">
-                                    <i class="bi bi-bag-plus" aria-hidden="true"></i>
-                                    <span data-yq-add-label>إضافة للسلة</span>
-                                </button>
-                            </div>
-                        </form>
-                    }
-                    else
-                    {
-                        <p class="yq-pdp-stock-state" role="status">
-                            <i class="bi bi-x-circle" aria-hidden="true"></i> نفد من المخزون
-                        </p>
-                    }
-
-                    <!-- TRUST STRIP: Only Authenticity -->
-                    <div class="yq-pdp-trust">
-                        <span><i class="bi bi-patch-check-fill"></i> عطر أصيل 100%</span>
-                        <span><i class="bi bi-award-fill"></i> جودة مضمونة</span>
-                    </div>
-
-                </div>
-            </div>
-        </div>
-
-        <!-- FRAGRANCE DETAILS SECTION -->
-        <div class="yq-pdp-details-section yq-reveal">
-
-            @if (hasNotes)
-            {
-                <!-- SCENT JOURNEY (replaces "الهرم العطري") -->
-                <div class="yq-pdp-scent-journey">
-                    <div class="yq-pdp-scent-journey__header">
-                        <i class="bi bi-wind"></i>
-                        <h2>رحلة العطر</h2>
-                        <p>كيف يتطور العطر على بشرتك منذ اللحظة الأولى</p>
-                    </div>
-                    <div class="yq-pdp-scent-notes">
-                        <div class="yq-pdp-note yq-pdp-note--top">
-                            <div class="yq-pdp-note__icon-wrap">
-                                <i class="bi bi-sunrise-fill"></i>
-                            </div>
-                            <div class="yq-pdp-note__body">
-                                <span class="yq-pdp-note__stage">النفحة الأولى</span>
-                                <span class="yq-pdp-note__time"><i class="bi bi-clock"></i> أول 15 دقيقة</span>
-                                <p class="yq-pdp-note__text">@topNote</p>
-                            </div>
-                        </div>
-                        @if (!string.IsNullOrEmpty(heartNote))
-                        {
-                            <div class="yq-pdp-note__connector"><i class="bi bi-arrow-down"></i></div>
-                            <div class="yq-pdp-note yq-pdp-note--heart">
-                                <div class="yq-pdp-note__icon-wrap">
-                                    <i class="bi bi-heart-fill"></i>
-                                </div>
-                                <div class="yq-pdp-note__body">
-                                    <span class="yq-pdp-note__stage">قلب العطر</span>
-                                    <span class="yq-pdp-note__time"><i class="bi bi-clock"></i> من 30 دقيقة إلى 3 ساعات</span>
-                                    <p class="yq-pdp-note__text">@heartNote</p>
-                                </div>
-                            </div>
-                        }
-                        @if (!string.IsNullOrEmpty(baseNote))
-                        {
-                            <div class="yq-pdp-note__connector"><i class="bi bi-arrow-down"></i></div>
-                            <div class="yq-pdp-note yq-pdp-note--base">
-                                <div class="yq-pdp-note__icon-wrap">
-                                    <i class="bi bi-moon-stars-fill"></i>
-                                </div>
-                                <div class="yq-pdp-note__body">
-                                    <span class="yq-pdp-note__stage">البصمة الدائمة</span>
-                                    <span class="yq-pdp-note__time"><i class="bi bi-clock"></i> تبقى على البشرة لساعات</span>
-                                    <p class="yq-pdp-note__text">@baseNote</p>
-                                </div>
-                            </div>
-                        }
-                    </div>
-                </div>
-            }
-
-            <!-- PRODUCT INFO GRID (replaces "المواصفات" and "الوصف") -->
-            <div class="yq-pdp-info-grid">
-                @if (!string.IsNullOrWhiteSpace(desc))
+            <div class="flex min-w-0 flex-col lg:py-8">
+                @if (hasCategory)
                 {
-                    <div class="yq-pdp-info-card yq-pdp-info-card--desc">
-                        <div class="yq-pdp-info-card__icon"><i class="bi bi-quote"></i></div>
-                        <h3>عن هذا العطر</h3>
-                        <p>@(hasNotes ? string.Join(" — ", parts) : desc)</p>
-                    </div>
+                    <a class="inline-flex min-h-11 w-max max-w-full items-center rounded-lg px-2 text-[13px] font-medium text-[#1B5FA8] transition-shadow duration-200 hover:bg-[#F6F9FC] hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
+                       asp-controller="Products"
+                       asp-action="Index"
+                       asp-route-categoryId="@Model.Categoryid">
+                        @categoryName
+                    </a>
                 }
-                <div class="yq-pdp-info-card">
-                    <div class="yq-pdp-info-card__icon"><i class="bi bi-list-check"></i></div>
-                    <h3>تفاصيل المنتج</h3>
-                    <ul class="yq-pdp-quick-specs">
-                        @if (Model.Category != null)
-                        {
-                            <li>
-                                <span class="yq-pdp-quick-specs__key"><i class="bi bi-tag"></i> التصنيف</span>
-                                <span class="yq-pdp-quick-specs__val">@Model.Category.Name</span>
-                            </li>
-                        }
-                        @if (productBrandsEnabled && !string.IsNullOrWhiteSpace(Model.Brand))
-                        {
-                            <li>
-                                <span class="yq-pdp-quick-specs__key"><i class="bi bi-building"></i> الشركة</span>
-                                <span class="yq-pdp-quick-specs__val">
-                                    @if (productSearchEnabled)
-                                    {
-                                        <a asp-controller="Products" asp-action="Index" asp-route-search="@Model.Brand" class="yq-brand-link">@Model.Brand</a>
-                                    }
-                                    else
-                                    {
-                                        <span class="yq-brand-link">@Model.Brand</span>
-                                    }
-                                </span>
-                            </li>
-                        }
-                        <li>
-                            <span class="yq-pdp-quick-specs__key"><i class="bi bi-box-seam"></i> الحالة</span>
-                            <span class="yq-pdp-quick-specs__val @(inStock ? "text-green" : "text-red")" data-yq-stock-state-text>
-                                @(inStock ? "متوفر" : "نفذت الكمية")
-                            </span>
-                        </li>
-                        @if (inStock)
-                        {
-                            <li>
-                                <span class="yq-pdp-quick-specs__key"><i class="bi bi-layers"></i> المتوفر</span>
-                                <span class="yq-pdp-quick-specs__val yq-available-stock-text">@availableStockText</span>
-                            </li>
-                        }
-                        <li>
-                            <span class="yq-pdp-quick-specs__key"><i class="bi bi-currency-exchange"></i> السعر</span>
-                            <span class="yq-pdp-quick-specs__val yq-pdp-quick-specs__val--gold" data-yq-details-price>@(initialPrice.ToYaqutPrice())</span>
-                        </li>
-                    </ul>
-                </div>
-            </div>
 
+                <h1 id="product-title" class="mt-3 text-[28px] font-extrabold leading-tight text-[#0A2A50] lg:text-4xl">
+                    @Model.Name
+                </h1>
+
+                <p class="mt-6 flex flex-wrap items-baseline gap-2 text-[#1A1A1A]"
+                   aria-label="السعر: @formattedPrice ريال يمني">
+                    <span class="sr-only">السعر</span>
+                    <data class="text-xl font-extrabold" value="@Model.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                        <bdi>@formattedPrice</bdi>
+                    </data>
+                    <span class="text-[13px] font-medium text-[#6B7280]">ريال يمني</span>
+                </p>
+
+                @if (!string.IsNullOrWhiteSpace(Model.Description))
+                {
+                    <section class="mt-8" aria-labelledby="product-description-title">
+                        <h2 id="product-description-title" class="text-2xl font-semibold leading-tight text-[#0A2A50]">الوصف</h2>
+                        <p class="mt-3 whitespace-pre-line text-base leading-8 text-[#6B7280]">@Model.Description</p>
+                    </section>
+                }
+
+                <p class="mt-8 flex min-h-11 items-center gap-3 rounded-lg border border-[#E3E9EF] bg-[#F6F9FC] px-4 py-2 text-base font-medium @(isAvailable ? "text-[#1E8E3E]" : "text-[#D93025]")">
+                    <span class="h-3 w-3 shrink-0 rounded-full @(isAvailable ? "bg-[#1E8E3E]" : "bg-[#D93025]")" aria-hidden="true"></span>
+                    @(isAvailable ? "متوفر للطلب" : "غير متوفر حالياً")
+                </p>
+
+                <button type="button"
+                        class="mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[#0A2A50] px-4 py-3 text-base font-medium text-white shadow-[0_2px_8px_rgba(10,42,80,0.08)] transition-shadow duration-200 hover:bg-[#1B5FA8] hover:shadow-md active:scale-95 data-[cart-feedback-active=true]:bg-[#1E8E3E] data-[cart-feedback-active=true]:hover:bg-[#1E8E3E] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-[#0A2A50] disabled:hover:shadow-[0_2px_8px_rgba(10,42,80,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2 sm:w-auto sm:min-w-48"
+                        disabled="@(!isAvailable)"
+                        aria-disabled="@(!isAvailable ? "true" : "false")"
+                        aria-label="@(isAvailable ? $"أضف {Model.Name} إلى الطلب" : $"{Model.Name} غير متوفر حالياً")"
+                        data-add-to-order
+                        data-product-id="@Model.Id"
+                        data-product-name="@Model.Name"
+                        data-product-image-url="@imageUrl"
+                        data-product-available="@(isAvailable ? "true" : "false")">
+                    <span class="grid w-full grid-cols-1 items-center" aria-hidden="true">
+                        <span class="col-start-1 row-start-1 opacity-100 transition-opacity duration-200 motion-reduce:transition-none"
+                              data-add-to-order-label>
+                            @(isAvailable ? "أضف إلى الطلب" : "غير متوفر حالياً")
+                        </span>
+                        <span class="col-start-1 row-start-1 flex items-center justify-center gap-2 opacity-0 transition-opacity duration-200 motion-reduce:transition-none"
+                              data-add-to-order-success>
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6" />
+                            </svg>
+                            <span>تمت الإضافة</span>
+                        </span>
+                    </span>
+                </button>
+            </div>
         </div>
-
-        <!-- RECENTLY VIEWED -->
-        <section class="yq-pdp-recent yq-reveal" id="yqRecentlyViewed" hidden>
-            <header class="yq-pdp-recent__head">
-                <h2><i class="bi bi-clock-history"></i> شاهدته مؤخراً</h2>
-            </header>
-            <div class="yq-pdp-recent__grid" id="yqRecentlyViewedGrid"></div>
-        </section>
-
-        @if (inStock)
-        {
-            <!-- STICKY ADD TO CART (MOBILE ONLY) -->
-            <div class="yq-pdp-sticky-bar"
-                 data-yq-pdp-sticky-bar
-                 aria-hidden="true">
-                <div class="yq-pdp-sticky-bar__inner">
-                    <div class="yq-pdp-sticky-bar__price" data-yq-sticky-price>
-                        @(initialPrice.ToYaqutPrice())
-                    </div>
-                    <button type="button"
-                            class="btn-yaqut-gold yq-pdp-sticky-bar__btn"
-                            data-yq-sticky-add-btn
-                            tabindex="-1"
-                            aria-label="إضافة المنتج للسلة بالسعر المحدد"
-                            disabled="@(initialAvailableUnits == 0)"
-                            aria-disabled="@(initialAvailableUnits == 0 ? "true" : "false")">
-                        <i class="bi bi-bag-plus" aria-hidden="true"></i>
-                        <span>إضافة للسلة</span>
-                    </button>
-                </div>
-            </div>
-        }
     </div>
-}
-else
-{
-    <div class="yaqut-empty yq-glass">
-        <i class="bi bi-exclamation-circle yaqut-empty__icon"></i>
-        <p class="yaqut-empty__text">نعتذر، لم يتم العثور على المنتج المطلوب.</p>
-        <a asp-action="Index" class="btn-yaqut-gold mt-3">العودة للمنتجات</a>
-    </div>
-}
+</section>
 
-@await Html.PartialAsync("_YaqutOperationDialog")
-
-@section Scripts {
-    <script src="~/js/products/details.js" asp-append-version="true"></script>
-}
+<partial name="_Footer" model="footerCategories" />
