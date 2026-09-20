@@ -11,9 +11,17 @@ public partial class Product
 
     public string Name { get; set; } = null!;
 
+    public string NormalizedName { get; set; } = null!;
+
     public string? Description { get; set; }
 
     public decimal Price { get; set; }
+
+    public decimal YemeniPrice { get; set; }
+
+    public decimal SaudiPrice { get; set; }
+
+    public bool IsActive { get; set; } = true;
 
     public int Stockquantity { get; set; }
 
@@ -29,6 +37,8 @@ public partial class Product
 
     public string? Brand { get; set; }
 
+    public string? Company { get; set; }
+
     public int TotalSold { get; set; } = 0;
 
     public DateTime? SalesLastUpdatedAt { get; set; }
@@ -38,6 +48,8 @@ public partial class Product
     public virtual Category Category { get; set; } = null!;
 
     public virtual ICollection<Orderitem> Orderitems { get; set; } = new List<Orderitem>();
+
+    public virtual ICollection<ProductImage> ProductImages { get; set; } = new List<ProductImage>();
 
     public virtual ICollection<ProductRetailPrice> RetailPrices { get; set; } = new List<ProductRetailPrice>();
 

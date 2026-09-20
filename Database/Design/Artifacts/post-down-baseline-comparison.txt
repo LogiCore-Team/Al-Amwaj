@@ -1,0 +1,4 @@
+Authoritative objects: 701
+Candidate objects: 701
+Normalized differences: 0
+SCHEMA_MATCH

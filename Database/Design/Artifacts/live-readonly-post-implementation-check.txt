@@ -1,0 +1,9 @@
+BEGIN
+history_count=38
+baseline_count=1
+v1_count=0
+products=0
+categories=0
+v1_tables=0
+v1_columns=0
+ROLLBACK

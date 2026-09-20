@@ -23,6 +23,8 @@ public partial class NeondbContext : DbContext, IDataProtectionKeyContext
 
     public virtual DbSet<Cartitem> Cartitems { get; set; }
 
+    public virtual DbSet<AuditEntry> AuditEntries { get; set; }
+
     public virtual DbSet<Category> Categories { get; set; }
 
     public virtual DbSet<Deliveryorder> Deliveryorders { get; set; }
@@ -36,6 +38,10 @@ public partial class NeondbContext : DbContext, IDataProtectionKeyContext
     public virtual DbSet<Paymentmethod> Paymentmethods { get; set; }
 
     public virtual DbSet<Product> Products { get; set; }
+
+    public virtual DbSet<ProductDeletionSnapshot> ProductDeletionSnapshots { get; set; }
+
+    public virtual DbSet<ProductImage> ProductImages { get; set; }
 
     public virtual DbSet<ProductRetailPrice> ProductRetailPrices { get; set; }
 
@@ -153,6 +159,40 @@ public partial class NeondbContext : DbContext, IDataProtectionKeyContext
             entity.Property(e => e.Name)
                 .HasMaxLength(100)
                 .HasColumnName("name");
+            entity.Property(e => e.NormalizedName)
+                .HasComputedColumnSql("public.normalize_catalog_name(name)", stored: true)
+                .HasColumnName("normalized_name");
+
+            entity.HasIndex(e => e.NormalizedName, "ux_categories_normalized_name").IsUnique();
+        });
+
+        modelBuilder.Entity<AuditEntry>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("audit_entries_pkey");
+
+            entity.ToTable("audit_entries");
+
+            entity.Property(e => e.Id).UseIdentityByDefaultColumn().HasColumnName("id");
+            entity.Property(e => e.ActorUserId).HasColumnName("actor_user_id");
+            entity.Property(e => e.Action).HasMaxLength(100).HasColumnName("action");
+            entity.Property(e => e.EntityType).HasMaxLength(100).HasColumnName("entity_type");
+            entity.Property(e => e.EntityIdentifier).HasColumnName("entity_identifier");
+            entity.Property(e => e.Outcome).HasMaxLength(50).HasColumnName("outcome");
+            entity.Property(e => e.OccurredAtUtc).HasColumnName("occurred_at_utc");
+            entity.Property(e => e.Context).HasColumnType("jsonb").HasColumnName("context");
+            entity.Property(e => e.SnapshotCorrelationId).HasColumnName("snapshot_correlation_id");
+
+            entity.HasIndex(e => e.ActorUserId, "ix_audit_entries_actor_user_id");
+            entity.HasIndex(e => e.OccurredAtUtc, "ix_audit_entries_occurred_at_utc");
+            entity.HasIndex(e => new { e.EntityType, e.EntityIdentifier }, "ix_audit_entries_entity");
+            entity.HasIndex(e => e.SnapshotCorrelationId, "ix_audit_entries_snapshot_correlation_id")
+                .HasFilter("snapshot_correlation_id IS NOT NULL");
+
+            entity.HasOne<UserSite>().WithMany()
+                .HasForeignKey(e => e.ActorUserId)
+                .HasPrincipalKey(e => e.UserId)
+                .OnDelete(DeleteBehavior.SetNull)
+                .HasConstraintName("fk_audit_entries_actor");
         });
 
         modelBuilder.Entity<Deliveryorder>(entity =>
@@ -413,6 +453,8 @@ public partial class NeondbContext : DbContext, IDataProtectionKeyContext
                 t.HasCheckConstraint("ck_products_volume_for_ml", "(stock_unit = 'Piece' AND volume_ml IS NULL) OR (stock_unit = 'Ml' AND volume_ml IS NOT NULL AND volume_ml > 0)");
                 t.HasCheckConstraint("ck_products_retail_requires_ml", "(is_retail_enabled = false) OR (stock_unit = 'Ml' AND volume_ml IS NOT NULL AND volume_ml > 0)");
                 t.HasCheckConstraint("ck_products_price_nonnegative", "price >= 0");
+                t.HasCheckConstraint("ck_products_yemeni_price_positive", "yemeni_price > 0");
+                t.HasCheckConstraint("ck_products_saudi_price_positive", "saudi_price > 0");
                 t.HasCheckConstraint("ck_products_stockquantity_nonnegative", "stockquantity >= 0");
             });
 
@@ -420,6 +462,9 @@ public partial class NeondbContext : DbContext, IDataProtectionKeyContext
             entity.Property(e => e.Brand)
                 .HasMaxLength(150)
                 .HasColumnName("brand");
+            entity.Property(e => e.Company)
+                .HasMaxLength(150)
+                .HasColumnName("company");
             entity.Property(e => e.Categoryid).HasColumnName("categoryid");
             entity.Property(e => e.Createdat)
                 .HasDefaultValueSql("(CURRENT_TIMESTAMP + '03:00:00'::interval)")
@@ -430,9 +475,21 @@ public partial class NeondbContext : DbContext, IDataProtectionKeyContext
             entity.Property(e => e.Name)
                 .HasMaxLength(255)
                 .HasColumnName("name");
+            entity.Property(e => e.NormalizedName)
+                .HasComputedColumnSql("public.normalize_catalog_name(name)", stored: true)
+                .HasColumnName("normalized_name");
             entity.Property(e => e.Price)
-                .HasPrecision(10, 2)
+                .HasPrecision(18, 2)
                 .HasColumnName("price");
+            entity.Property(e => e.YemeniPrice)
+                .HasPrecision(18, 2)
+                .HasColumnName("yemeni_price");
+            entity.Property(e => e.SaudiPrice)
+                .HasPrecision(18, 2)
+                .HasColumnName("saudi_price");
+            entity.Property(e => e.IsActive)
+                .HasDefaultValue(true)
+                .HasColumnName("is_active");
             entity.Property(e => e.StockUnit)
                 .HasMaxLength(10)
                 .HasDefaultValue("Piece")
@@ -463,10 +520,63 @@ public partial class NeondbContext : DbContext, IDataProtectionKeyContext
             entity.HasIndex(e => e.Brand, "ix_products_brand_trgm")
                 .HasMethod("gin")
                 .HasOperators("gin_trgm_ops");
+            entity.HasIndex(e => e.NormalizedName, "ux_products_normalized_name").IsUnique();
 
             entity.HasOne(d => d.Category).WithMany(p => p.Products)
                 .HasForeignKey(d => d.Categoryid)
+                .OnDelete(DeleteBehavior.Restrict)
                 .HasConstraintName("fk_category");
+        });
+
+        modelBuilder.Entity<ProductImage>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("product_images_pkey");
+
+            entity.ToTable("product_images", t =>
+            {
+                t.HasCheckConstraint("ck_product_images_display_order", "display_order BETWEEN 1 AND 3");
+            });
+
+            entity.Property(e => e.Id).UseIdentityByDefaultColumn().HasColumnName("id");
+            entity.Property(e => e.ProductId).HasColumnName("product_id");
+            entity.Property(e => e.ImageReference).HasColumnName("image_reference");
+            entity.Property(e => e.DisplayOrder).HasColumnName("display_order");
+            entity.Property(e => e.IsPrimary).HasColumnName("is_primary");
+
+            entity.HasIndex(e => new { e.ProductId, e.DisplayOrder }, "ux_product_images_product_display_order").IsUnique();
+            entity.HasIndex(e => e.ProductId, "ux_product_images_one_primary")
+                .IsUnique()
+                .HasFilter("is_primary");
+
+            entity.HasOne(e => e.Product).WithMany(e => e.ProductImages)
+                .HasForeignKey(e => e.ProductId)
+                .OnDelete(DeleteBehavior.Cascade)
+                .HasConstraintName("fk_product_images_product");
+        });
+
+        modelBuilder.Entity<ProductDeletionSnapshot>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("product_deletion_snapshots_pkey");
+
+            entity.ToTable("product_deletion_snapshots", t =>
+            {
+                t.HasCheckConstraint("ck_product_deletion_snapshots_version", "snapshot_version > 0");
+                t.HasCheckConstraint("ck_product_deletion_snapshots_expiry", "expires_at_utc = created_at_utc + interval '24 hours'");
+            });
+
+            entity.Property(e => e.Id).ValueGeneratedNever().HasColumnName("id");
+            entity.Property(e => e.DeletedProductId).HasColumnName("deleted_product_id");
+            entity.Property(e => e.SnapshotVersion).HasColumnName("snapshot_version");
+            entity.Property(e => e.CapturedState).HasColumnType("jsonb").HasColumnName("captured_state");
+            entity.Property(e => e.CreatedAtUtc).HasColumnName("created_at_utc");
+            entity.Property(e => e.ExpiresAtUtc).HasColumnName("expires_at_utc");
+            entity.Property(e => e.RestorationState).HasMaxLength(50).HasColumnName("restoration_state");
+            entity.Property(e => e.RestoredAtUtc).HasColumnName("restored_at_utc");
+
+            entity.HasIndex(e => new { e.RestorationState, e.ExpiresAtUtc }, "ix_product_deletion_snapshots_expiry");
+            entity.HasIndex(e => e.DeletedProductId, "ux_product_deletion_snapshots_recoverable_product")
+                .IsUnique()
+                .HasFilter("restoration_state = 'Recoverable'");
         });
 
         modelBuilder.Entity<ProductRetailPrice>(entity =>

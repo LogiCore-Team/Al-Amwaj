@@ -1,0 +1,9 @@
+Database/Baseline/Artifacts/baseline-generated.sql -text
+Database/Baseline/Artifacts/fresh-verification.txt -text
+Database/Baseline/Artifacts/live-schema.pgsql -text
+Database/Design/Artifacts/live-v1-final-schema.manifest -text
+Database/Design/Artifacts/live-v1-post-schema.manifest -text
+Database/Design/Artifacts/v1-functional-success-final.txt -text
+Database/Design/Artifacts/v1-functional-success.txt -text
+Database/Design/Artifacts/v1-script-applied-schema.manifest -text
+Database/Design/V1-live-deployment.sql -text

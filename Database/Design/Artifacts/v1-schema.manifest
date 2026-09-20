@@ -1,0 +1,894 @@
+BEGIN
+COLUMN|public.DataProtectionKeys.FriendlyName|position=2;type=text;notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.DataProtectionKeys.Id|position=1;type=integer;notnull=true;default=;identity=d;generated=;collation=
+COLUMN|public.DataProtectionKeys.Xml|position=3;type=text;notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.UserSite.Role|position=3;type=character varying;notnull=false;default='Customer'::character varying;identity=;generated=;collation=default
+COLUMN|public.UserSite.SearchName|position=5;type=text;notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.UserSite.SearchNameSyncVersion|position=4;type=bigint;notnull=true;default=0;identity=;generated=;collation=
+COLUMN|public.UserSite.UserID|position=2;type=integer;notnull=true;default=0;identity=;generated=;collation=
+COLUMN|public.UserSite.id|position=1;type=integer;notnull=true;default=;identity=a;generated=;collation=
+COLUMN|public.__EFMigrationsHistory.MigrationId|position=1;type=character varying(150);notnull=true;default=;identity=;generated=;collation=default
+COLUMN|public.__EFMigrationsHistory.ProductVersion|position=2;type=character varying(32);notnull=true;default=;identity=;generated=;collation=default
+COLUMN|public.audit_entries.action|position=3;type=character varying(100);notnull=true;default=;identity=;generated=;collation=default
+COLUMN|public.audit_entries.actor_user_id|position=2;type=integer;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.audit_entries.context|position=8;type=jsonb;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.audit_entries.entity_identifier|position=5;type=text;notnull=true;default=;identity=;generated=;collation=default
+COLUMN|public.audit_entries.entity_type|position=4;type=character varying(100);notnull=true;default=;identity=;generated=;collation=default
+COLUMN|public.audit_entries.id|position=1;type=bigint;notnull=true;default=;identity=d;generated=;collation=
+COLUMN|public.audit_entries.occurred_at_utc|position=7;type=timestamp with time zone;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.audit_entries.outcome|position=6;type=character varying(50);notnull=true;default=;identity=;generated=;collation=default
+COLUMN|public.audit_entries.snapshot_correlation_id|position=9;type=uuid;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.capability_event_receipts.decision|position=5;type=character varying(20);notnull=true;default=;identity=;generated=;collation=default
+COLUMN|public.capability_event_receipts.deliveryid|position=1;type=uuid;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.capability_event_receipts.payloadsha256|position=4;type=bytea;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.capability_event_receipts.recordedatutc|position=6;type=timestamp with time zone;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.capability_event_receipts.revision|position=3;type=bigint;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.capability_event_receipts.siteid|position=2;type=integer;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.capability_sync_checkpoints.health|position=7;type=character varying(32);notnull=true;default=;identity=;generated=;collation=default
+COLUMN|public.capability_sync_checkpoints.lastattemptatutc|position=5;type=timestamp with time zone;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.capability_sync_checkpoints.lastattemptedrevision|position=2;type=bigint;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.capability_sync_checkpoints.lastfailurecategory|position=8;type=character varying(64);notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.capability_sync_checkpoints.lastobservedremoterevision|position=3;type=bigint;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.capability_sync_checkpoints.lastsuccessatutc|position=6;type=timestamp with time zone;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.capability_sync_checkpoints.lastsuccessfullyappliedrevision|position=4;type=bigint;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.capability_sync_checkpoints.siteid|position=1;type=integer;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.capability_sync_checkpoints.updatedatutc|position=9;type=timestamp with time zone;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.cartitems.cartid|position=2;type=integer;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.cartitems.id|position=1;type=integer;notnull=true;default=;identity=d;generated=;collation=
+COLUMN|public.cartitems.productid|position=3;type=integer;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.cartitems.quantity|position=5;type=integer;notnull=true;default=1;identity=;generated=;collation=
+COLUMN|public.cartitems.retail_price_id|position=4;type=integer;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.carts.createdat|position=3;type=timestamp without time zone;notnull=false;default=(CURRENT_TIMESTAMP AT TIME ZONE 'UTC'::text);identity=;generated=;collation=
+COLUMN|public.carts.id|position=1;type=integer;notnull=true;default=;identity=d;generated=;collation=
+COLUMN|public.carts.userid|position=2;type=integer;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.catalog_outbox_events.attempt_count|position=8;type=integer;notnull=true;default=0;identity=;generated=;collation=
+COLUMN|public.catalog_outbox_events.created_at|position=6;type=timestamp without time zone;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.catalog_outbox_events.entity_id|position=3;type=integer;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.catalog_outbox_events.entity_type|position=2;type=character varying(50);notnull=true;default=;identity=;generated=;collation=default
+COLUMN|public.catalog_outbox_events.error_message|position=11;type=text;notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.catalog_outbox_events.id|position=1;type=bigint;notnull=true;default=;identity=d;generated=;collation=
+COLUMN|public.catalog_outbox_events.last_attempt_at|position=9;type=timestamp without time zone;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.catalog_outbox_events.next_attempt_at|position=10;type=timestamp without time zone;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.catalog_outbox_events.operation_type|position=4;type=character varying(20);notnull=true;default=;identity=;generated=;collation=default
+COLUMN|public.catalog_outbox_events.payload|position=5;type=text;notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.catalog_outbox_events.processed_at|position=7;type=timestamp without time zone;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.catalog_outbox_events.status|position=12;type=character varying(20);notnull=true;default='Pending'::character varying;identity=;generated=;collation=default
+COLUMN|public.categories.description|position=3;type=text;notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.categories.id|position=1;type=integer;notnull=true;default=;identity=d;generated=;collation=
+COLUMN|public.categories.imageurl|position=4;type=text;notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.categories.name|position=2;type=character varying(100);notnull=true;default=;identity=;generated=;collation=default
+COLUMN|public.categories.normalized_name|position=7;type=text;notnull=true;default=normalize_catalog_name((name)::text);identity=;generated=s;collation=default
+COLUMN|public.deliveryorders.city|position=6;type=character varying(100);notnull=true;default=;identity=;generated=;collation=default
+COLUMN|public.deliveryorders.district|position=7;type=character varying(100);notnull=true;default=;identity=;generated=;collation=default
+COLUMN|public.deliveryorders.fullname|position=2;type=character varying(150);notnull=true;default=;identity=;generated=;collation=default
+COLUMN|public.deliveryorders.governorate|position=5;type=character varying(100);notnull=true;default=;identity=;generated=;collation=default
+COLUMN|public.deliveryorders.orderid|position=1;type=integer;notnull=true;default=nextval('deliveryorders_orderid_seq'::regclass);identity=;generated=;collation=
+COLUMN|public.deliveryorders.phonenumber|position=3;type=character varying(20);notnull=true;default=;identity=;generated=;collation=default
+COLUMN|public.deliveryorders.secondphonenumber|position=4;type=character varying(20);notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.local_capability_snapshots.appliedatutc|position=9;type=timestamp with time zone;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.local_capability_snapshots.catalogversion|position=3;type=character varying(64);notnull=true;default=;identity=;generated=;collation=default
+COLUMN|public.local_capability_snapshots.contractversion|position=2;type=integer;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.local_capability_snapshots.effectiveatutc|position=8;type=timestamp with time zone;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.local_capability_snapshots.generatedatutc|position=7;type=timestamp with time zone;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.local_capability_snapshots.payloadsha256|position=6;type=bytea;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.local_capability_snapshots.revision|position=4;type=bigint;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.local_capability_snapshots.siteid|position=1;type=integer;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.local_capability_snapshots.snapshotjson|position=5;type=jsonb;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.local_site_state_snapshots.contractversion|position=2;type=integer;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.local_site_state_snapshots.effectiveatutc|position=5;type=timestamp with time zone;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.local_site_state_snapshots.expiresatutc|position=6;type=timestamp with time zone;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.local_site_state_snapshots.mode|position=3;type=character varying(20);notnull=true;default=;identity=;generated=;collation=default
+COLUMN|public.local_site_state_snapshots.originaldurationdays|position=10;type=integer;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.local_site_state_snapshots.revision|position=4;type=bigint;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.local_site_state_snapshots.siteid|position=1;type=integer;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.local_site_state_snapshots.sitename|position=7;type=character varying(200);notnull=true;default=;identity=;generated=;collation=default
+COLUMN|public.local_site_state_snapshots.siteurl|position=8;type=text;notnull=true;default=;identity=;generated=;collation=default
+COLUMN|public.local_site_state_snapshots.startdate|position=9;type=date;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.orderdetails.accountname|position=10;type=character varying(150);notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.orderdetails.accountnumber|position=11;type=character varying(100);notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.orderdetails.createdat|position=15;type=timestamp without time zone;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.orderdetails.district|position=7;type=character varying(100);notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.orderdetails.fulladdress|position=8;type=text;notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.orderdetails.governorate|position=5;type=character varying(100);notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.orderdetails.id|position=1;type=integer;notnull=true;default=;identity=d;generated=;collation=
+COLUMN|public.orderdetails.orderid|position=2;type=integer;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.orderdetails.paymentimagepath|position=13;type=text;notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.orderdetails.paymentmethod|position=9;type=character varying(100);notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.orderdetails.paymentnotes|position=14;type=text;notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.orderdetails.recipientname|position=3;type=character varying(150);notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.orderdetails.recipientphone|position=4;type=character varying(50);notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.orderdetails.region|position=6;type=character varying(100);notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.orderdetails.transferreferencenumber|position=12;type=character varying(100);notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.orderdetails.updatedat|position=16;type=timestamp without time zone;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.orderitems.applied_promotion_id|position=10;type=integer;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.orderitems.applied_promotion_title|position=11;type=character varying(255);notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.orderitems.applied_promotions_json|position=12;type=jsonb;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.orderitems.discount_amount|position=13;type=numeric(10,2);notnull=true;default=0.0;identity=;generated=;collation=
+COLUMN|public.orderitems.final_unit_price|position=14;type=numeric(10,2);notnull=true;default=0.0;identity=;generated=;collation=
+COLUMN|public.orderitems.free_quantity|position=15;type=integer;notnull=true;default=0;identity=;generated=;collation=
+COLUMN|public.orderitems.fulfilled_quantity|position=8;type=integer;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.orderitems.id|position=1;type=integer;notnull=true;default=;identity=d;generated=;collation=
+COLUMN|public.orderitems.orderid|position=2;type=integer;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.orderitems.original_unit_price|position=16;type=numeric(10,2);notnull=true;default=0.0;identity=;generated=;collation=
+COLUMN|public.orderitems.productid|position=3;type=integer;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.orderitems.quantity|position=6;type=integer;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.orderitems.retail_price_id|position=4;type=integer;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.orderitems.retail_size_ml|position=5;type=integer;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.orderitems.unavailable_quantity|position=9;type=integer;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.orderitems.unitprice|position=7;type=numeric(10,2);notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.orders.TimeState|position=8;type=timestamp without time zone;notnull=false;default=(CURRENT_TIMESTAMP AT TIME ZONE 'UTC'::text);identity=;generated=;collation=
+COLUMN|public.orders.admin_note|position=10;type=character varying(500);notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.orders.cancelledat|position=20;type=timestamp without time zone;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.orders.currency_code|position=21;type=character varying(3);notnull=true;default='YER'::character varying;identity=;generated=;collation=default
+COLUMN|public.orders.discount_total|position=22;type=numeric(10,2);notnull=true;default=0.0;identity=;generated=;collation=
+COLUMN|public.orders.finalfulfilledamount|position=19;type=numeric(10,2);notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.orders.id|position=1;type=integer;notnull=true;default=;identity=d;generated=;collation=
+COLUMN|public.orders.notes|position=9;type=character varying(500);notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.orders.orderdate|position=3;type=timestamp without time zone;notnull=false;default=CURRENT_TIMESTAMP;identity=;generated=;collation=
+COLUMN|public.orders.paymentmethod|position=11;type=character varying(50);notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.orders.paymentreviewedat|position=16;type=timestamp without time zone;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.orders.paymentreviewedbyuserid|position=17;type=integer;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.orders.paymentstatus|position=12;type=character varying(50);notnull=true;default='Unpaid'::character varying;identity=;generated=;collation=default
+COLUMN|public.orders.paymentverifiedat|position=14;type=timestamp without time zone;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.orders.paymentverifiedbyuserid|position=15;type=integer;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.orders.promotion_snapshot_json|position=23;type=jsonb;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.orders.receipturl|position=13;type=text;notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.orders.spend_amount_discount|position=24;type=numeric(10,2);notnull=true;default=0.0;identity=;generated=;collation=
+COLUMN|public.orders.status|position=5;type=character varying(50);notnull=true;default=;identity=;generated=;collation=default
+COLUMN|public.orders.stockdeducted|position=6;type=boolean;notnull=true;default=false;identity=;generated=;collation=
+COLUMN|public.orders.totalamount|position=4;type=numeric(10,2);notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.orders.trackingnumber|position=7;type=character varying(100);notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.orders.userid|position=2;type=integer;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.orders.workflowstate|position=18;type=character varying(50);notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.paymentmethods.accountholdername|position=4;type=character varying(200);notnull=true;default=;identity=;generated=;collation=default
+COLUMN|public.paymentmethods.accountnumber|position=5;type=character varying(200);notnull=true;default=;identity=;generated=;collation=default
+COLUMN|public.paymentmethods.cardcolor|position=7;type=character varying(20);notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.paymentmethods.id|position=1;type=integer;notnull=true;default=nextval('paymentmethods_id_seq'::regclass);identity=;generated=;collation=
+COLUMN|public.paymentmethods.instructions|position=6;type=text;notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.paymentmethods.isactive|position=8;type=boolean;notnull=true;default=true;identity=;generated=;collation=
+COLUMN|public.paymentmethods.name|position=3;type=character varying(200);notnull=true;default=;identity=;generated=;collation=default
+COLUMN|public.paymentmethods.storesettingsid|position=9;type=integer;notnull=true;default=1;identity=;generated=;collation=
+COLUMN|public.paymentmethods.type|position=2;type=character varying(50);notnull=true;default=;identity=;generated=;collation=default
+COLUMN|public.product_deletion_snapshots.captured_state|position=4;type=jsonb;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.product_deletion_snapshots.created_at_utc|position=5;type=timestamp with time zone;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.product_deletion_snapshots.deleted_product_id|position=2;type=integer;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.product_deletion_snapshots.expires_at_utc|position=6;type=timestamp with time zone;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.product_deletion_snapshots.id|position=1;type=uuid;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.product_deletion_snapshots.restoration_state|position=7;type=character varying(50);notnull=true;default=;identity=;generated=;collation=default
+COLUMN|public.product_deletion_snapshots.restored_at_utc|position=8;type=timestamp with time zone;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.product_deletion_snapshots.snapshot_version|position=3;type=smallint;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.product_images.display_order|position=4;type=smallint;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.product_images.id|position=1;type=bigint;notnull=true;default=;identity=d;generated=;collation=
+COLUMN|public.product_images.image_reference|position=3;type=text;notnull=true;default=;identity=;generated=;collation=default
+COLUMN|public.product_images.is_primary|position=5;type=boolean;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.product_images.product_id|position=2;type=integer;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.product_retail_prices.id|position=1;type=integer;notnull=true;default=;identity=d;generated=;collation=
+COLUMN|public.product_retail_prices.is_active|position=5;type=boolean;notnull=true;default=true;identity=;generated=;collation=
+COLUMN|public.product_retail_prices.price|position=4;type=numeric(10,2);notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.product_retail_prices.product_id|position=2;type=integer;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.product_retail_prices.size_ml|position=3;type=integer;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.products.brand|position=12;type=character varying(150);notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.products.categoryid|position=2;type=integer;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.products.company|position=25;type=character varying(150);notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.products.createdat|position=11;type=timestamp without time zone;notnull=false;default=(CURRENT_TIMESTAMP AT TIME ZONE 'UTC'::text);identity=;generated=;collation=
+COLUMN|public.products.description|position=4;type=text;notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.products.id|position=1;type=integer;notnull=true;default=;identity=d;generated=;collation=
+COLUMN|public.products.imageurl|position=10;type=text;notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.products.is_active|position=26;type=boolean;notnull=true;default=true;identity=;generated=;collation=
+COLUMN|public.products.is_retail_enabled|position=9;type=boolean;notnull=true;default=false;identity=;generated=;collation=
+COLUMN|public.products.name|position=3;type=character varying(255);notnull=true;default=;identity=;generated=;collation=default
+COLUMN|public.products.normalized_name|position=29;type=text;notnull=true;default=normalize_catalog_name((name)::text);identity=;generated=s;collation=default
+COLUMN|public.products.price|position=5;type=numeric(18,2);notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.products.sales_last_updated_at|position=14;type=timestamp without time zone;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.products.saudi_price|position=27;type=numeric(18,2);notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.products.stock_unit|position=7;type=character varying(10);notnull=true;default='Piece'::character varying;identity=;generated=;collation=default
+COLUMN|public.products.stockquantity|position=6;type=integer;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.products.total_sold|position=13;type=integer;notnull=true;default=0;identity=;generated=;collation=
+COLUMN|public.products.volume_ml|position=8;type=integer;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.products.yemeni_price|position=28;type=numeric(18,2);notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.promotion_categories.category_id|position=2;type=integer;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.promotion_categories.created_at|position=3;type=timestamp with time zone;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.promotion_categories.promotion_id|position=1;type=integer;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.promotion_products.created_at|position=3;type=timestamp with time zone;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.promotion_products.product_id|position=2;type=integer;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.promotion_products.promotion_id|position=1;type=integer;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.promotions.banner_image|position=16;type=character varying(1000);notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.promotions.buy_quantity|position=8;type=integer;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.promotions.can_be_combined|position=15;type=boolean;notnull=true;default=false;identity=;generated=;collation=
+COLUMN|public.promotions.created_at|position=17;type=timestamp with time zone;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.promotions.description|position=3;type=text;notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.promotions.discount_value|position=5;type=numeric(12,2);notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.promotions.end_date|position=12;type=timestamp with time zone;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.promotions.free_quantity|position=9;type=integer;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.promotions.id|position=1;type=integer;notnull=true;default=;identity=d;generated=;collation=
+COLUMN|public.promotions.is_active|position=13;type=boolean;notnull=true;default=true;identity=;generated=;collation=
+COLUMN|public.promotions.minimum_amount|position=7;type=numeric(12,2);notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.promotions.offer_price|position=10;type=numeric(12,2);notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.promotions.priority|position=14;type=integer;notnull=true;default=10;identity=;generated=;collation=
+COLUMN|public.promotions.promotion_type|position=4;type=character varying(50);notnull=true;default=;identity=;generated=;collation=default
+COLUMN|public.promotions.spend_discount_type|position=6;type=integer;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.promotions.start_date|position=11;type=timestamp with time zone;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.promotions.target_type|position=19;type=character varying(50);notnull=true;default='All'::character varying;identity=;generated=;collation=default
+COLUMN|public.promotions.title|position=2;type=character varying(255);notnull=true;default=;identity=;generated=;collation=default
+COLUMN|public.promotions.updated_at|position=18;type=timestamp with time zone;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.sale_items.applied_promotion_id|position=11;type=integer;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.sale_items.applied_promotion_title|position=12;type=character varying(255);notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.sale_items.discount|position=9;type=numeric(18,2);notnull=true;default=0.0;identity=;generated=;collation=
+COLUMN|public.sale_items.final_unit_price|position=13;type=numeric(18,2);notnull=true;default=0.0;identity=;generated=;collation=
+COLUMN|public.sale_items.id|position=1;type=integer;notnull=true;default=;identity=d;generated=;collation=
+COLUMN|public.sale_items.manual_discount_amount|position=14;type=numeric(18,2);notnull=true;default=0.0;identity=;generated=;collation=
+COLUMN|public.sale_items.original_unit_price|position=15;type=numeric(18,2);notnull=true;default=0.0;identity=;generated=;collation=
+COLUMN|public.sale_items.product_id|position=3;type=integer;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.sale_items.product_name|position=6;type=character varying(255);notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.sale_items.promotion_discount_amount|position=16;type=numeric(18,2);notnull=true;default=0.0;identity=;generated=;collation=
+COLUMN|public.sale_items.quantity|position=7;type=integer;notnull=true;default=1;identity=;generated=;collation=
+COLUMN|public.sale_items.retail_price_id|position=4;type=integer;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.sale_items.retail_size_ml|position=5;type=integer;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.sale_items.sale_id|position=2;type=integer;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.sale_items.total|position=10;type=numeric(18,2);notnull=true;default=0.0;identity=;generated=;collation=
+COLUMN|public.sale_items.unit_price|position=8;type=numeric(18,2);notnull=true;default=0.0;identity=;generated=;collation=
+COLUMN|public.sale_payments.amount|position=4;type=numeric(18,2);notnull=true;default=0.0;identity=;generated=;collation=
+COLUMN|public.sale_payments.created_at|position=6;type=timestamp without time zone;notnull=true;default=(CURRENT_TIMESTAMP AT TIME ZONE 'UTC'::text);identity=;generated=;collation=
+COLUMN|public.sale_payments.id|position=1;type=integer;notnull=true;default=;identity=d;generated=;collation=
+COLUMN|public.sale_payments.payment_method_id|position=3;type=integer;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.sale_payments.sale_id|position=2;type=integer;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.sale_payments.transaction_reference|position=5;type=character varying(150);notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.sales.completed_at|position=13;type=timestamp without time zone;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.sales.created_at|position=12;type=timestamp without time zone;notnull=true;default=(CURRENT_TIMESTAMP AT TIME ZONE 'UTC'::text);identity=;generated=;collation=
+COLUMN|public.sales.created_by|position=11;type=character varying(150);notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.sales.currency_code|position=19;type=character varying(3);notnull=true;default='YER'::character varying;identity=;generated=;collation=default
+COLUMN|public.sales.customer_name|position=4;type=character varying(150);notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.sales.customer_phone|position=5;type=character varying(50);notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.sales.discount_total|position=7;type=numeric(18,2);notnull=true;default=0.0;identity=;generated=;collation=
+COLUMN|public.sales.draft_revision|position=15;type=bigint;notnull=true;default=0;identity=;generated=;collation=
+COLUMN|public.sales.edit_lock_expires_at|position=18;type=timestamp with time zone;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.sales.edit_locked_by|position=17;type=character varying(256);notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.sales.edit_session_id|position=16;type=uuid;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.sales.final_amount|position=8;type=numeric(18,2);notnull=true;default=0.0;identity=;generated=;collation=
+COLUMN|public.sales.id|position=1;type=integer;notnull=true;default=;identity=d;generated=;collation=
+COLUMN|public.sales.invoice_number|position=3;type=character varying(100);notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.sales.manual_discount_total|position=20;type=numeric(18,2);notnull=true;default=0.0;identity=;generated=;collation=
+COLUMN|public.sales.notes|position=10;type=text;notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.sales.promotion_discount_total|position=21;type=numeric(18,2);notnull=true;default=0.0;identity=;generated=;collation=
+COLUMN|public.sales.promotion_snapshot_json|position=22;type=jsonb;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.sales.sales_day_id|position=2;type=integer;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.sales.status|position=9;type=character varying(50);notnull=true;default='Draft'::character varying;identity=;generated=;collation=default
+COLUMN|public.sales.total_amount|position=6;type=numeric(18,2);notnull=true;default=0.0;identity=;generated=;collation=
+COLUMN|public.sales.updated_at|position=14;type=timestamp without time zone;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.sales_days.closed_at|position=15;type=timestamp without time zone;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.sales_days.closed_by|position=13;type=character varying(150);notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.sales_days.created_at|position=14;type=timestamp without time zone;notnull=true;default=(CURRENT_TIMESTAMP AT TIME ZONE 'UTC'::text);identity=;generated=;collation=
+COLUMN|public.sales_days.created_by|position=12;type=character varying(150);notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.sales_days.date|position=2;type=timestamp without time zone;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.sales_days.id|position=1;type=integer;notnull=true;default=;identity=d;generated=;collation=
+COLUMN|public.sales_days.net_total|position=10;type=numeric(18,2);notnull=true;default=0.0;identity=;generated=;collation=
+COLUMN|public.sales_days.notes|position=11;type=text;notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.sales_days.opening_balance|position=4;type=numeric(18,2);notnull=true;default=0.0;identity=;generated=;collation=
+COLUMN|public.sales_days.status|position=3;type=character varying(50);notnull=true;default='Open'::character varying;identity=;generated=;collation=default
+COLUMN|public.sales_days.total_cash|position=6;type=numeric(18,2);notnull=true;default=0.0;identity=;generated=;collation=
+COLUMN|public.sales_days.total_returns|position=9;type=numeric(18,2);notnull=true;default=0.0;identity=;generated=;collation=
+COLUMN|public.sales_days.total_sales|position=5;type=numeric(18,2);notnull=true;default=0.0;identity=;generated=;collation=
+COLUMN|public.sales_days.total_transfer|position=7;type=numeric(18,2);notnull=true;default=0.0;identity=;generated=;collation=
+COLUMN|public.sales_days.total_wallet|position=8;type=numeric(18,2);notnull=true;default=0.0;identity=;generated=;collation=
+COLUMN|public.securitylogs.action|position=3;type=character varying(255);notnull=true;default=;identity=;generated=;collation=default
+COLUMN|public.securitylogs.createdat|position=7;type=timestamp without time zone;notnull=false;default=CURRENT_TIMESTAMP;identity=;generated=;collation=
+COLUMN|public.securitylogs.deviceinfo|position=5;type=text;notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.securitylogs.id|position=1;type=integer;notnull=true;default=nextval('securitylogs_id_seq'::regclass);identity=;generated=;collation=
+COLUMN|public.securitylogs.ipaddress|position=4;type=character varying(45);notnull=true;default=;identity=;generated=;collation=default
+COLUMN|public.securitylogs.riskscore|position=6;type=integer;notnull=false;default=0;identity=;generated=;collation=
+COLUMN|public.securitylogs.userid|position=2;type=integer;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.site_state_event_receipts.decision|position=5;type=character varying(20);notnull=true;default=;identity=;generated=;collation=default
+COLUMN|public.site_state_event_receipts.deliveryid|position=1;type=uuid;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.site_state_event_receipts.payloadsha256|position=4;type=bytea;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.site_state_event_receipts.recordedatutc|position=6;type=timestamp with time zone;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.site_state_event_receipts.revision|position=3;type=bigint;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.site_state_event_receipts.siteid|position=2;type=integer;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.site_state_sync_checkpoints.consecutivefailures|position=5;type=integer;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.site_state_sync_checkpoints.lastattemptatutc|position=2;type=timestamp with time zone;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.site_state_sync_checkpoints.lastfailurecode|position=6;type=character varying(64);notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.site_state_sync_checkpoints.lastobservedremoterevision|position=4;type=bigint;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.site_state_sync_checkpoints.lastsuccessatutc|position=3;type=timestamp with time zone;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.site_state_sync_checkpoints.siteid|position=1;type=integer;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.site_state_sync_checkpoints.updatedatutc|position=7;type=timestamp with time zone;notnull=true;default=;identity=;generated=;collation=
+COLUMN|public.storesettings.brandsmarquee|position=10;type=text;notnull=false;default=''::text;identity=;generated=;collation=default
+COLUMN|public.storesettings.contactemail|position=3;type=text;notnull=false;default=''::text;identity=;generated=;collation=default
+COLUMN|public.storesettings.currency_code|position=11;type=character varying(3);notnull=true;default='YER'::character varying;identity=;generated=;collation=default
+COLUMN|public.storesettings.featuredcategoryid|position=7;type=integer;notnull=false;default=;identity=;generated=;collation=
+COLUMN|public.storesettings.heromarketingdesc|position=9;type=text;notnull=false;default=''::text;identity=;generated=;collation=default
+COLUMN|public.storesettings.heromarketingtext|position=8;type=text;notnull=false;default=''::text;identity=;generated=;collation=default
+COLUMN|public.storesettings.id|position=1;type=integer;notnull=true;default=nextval('storesettings_id_seq'::regclass);identity=;generated=;collation=
+COLUMN|public.storesettings.instagramlink|position=4;type=text;notnull=false;default=''::text;identity=;generated=;collation=default
+COLUMN|public.storesettings.tiktoklink|position=6;type=text;notnull=false;default=''::text;identity=;generated=;collation=default
+COLUMN|public.storesettings.twitterlink|position=5;type=text;notnull=false;default=''::text;identity=;generated=;collation=default
+COLUMN|public.storesettings.whatsappnumber|position=2;type=text;notnull=false;default=''::text;identity=;generated=;collation=default
+COLUMN|public.users.createdat|position=6;type=timestamp without time zone;notnull=false;default=CURRENT_TIMESTAMP;identity=;generated=;collation=
+COLUMN|public.users.email|position=7;type=character varying(260);notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.users.id|position=1;type=integer;notnull=true;default=nextval('users_id_seq'::regclass);identity=;generated=;collation=
+COLUMN|public.users.name|position=2;type=character varying(255);notnull=true;default=;identity=;generated=;collation=default
+COLUMN|public.users.passwordhash|position=4;type=text;notnull=true;default=;identity=;generated=;collation=default
+COLUMN|public.users.phone|position=3;type=text;notnull=true;default=;identity=;generated=;collation=default
+COLUMN|public.users.role|position=5;type=character varying(50);notnull=true;default='Customer'::character varying;identity=;generated=;collation=default
+COLUMN|public.visits.browser|position=8;type=character varying(30);notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.visits.city|position=6;type=character varying(100);notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.visits.country|position=4;type=character varying(100);notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.visits.device|position=7;type=character varying(20);notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.visits.governorate|position=5;type=character varying(100);notnull=false;default=;identity=;generated=;collation=default
+COLUMN|public.visits.id|position=1;type=bigint;notnull=true;default=nextval('visits_id_seq'::regclass);identity=;generated=;collation=
+COLUMN|public.visits.visitdate|position=2;type=timestamp without time zone;notnull=true;default=(CURRENT_TIMESTAMP AT TIME ZONE 'UTC'::text);identity=;generated=;collation=
+COLUMN|public.visits.visitorname|position=3;type=character varying(100);notnull=false;default=;identity=;generated=;collation=default
+CONSTRAINT|public.DataProtectionKeys.DataProtectionKeys_Id_not_null|type=n;definition=NOT NULL "Id";validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.DataProtectionKeys.PK_DataProtectionKeys|type=p;definition=PRIMARY KEY ("Id");validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.UserSite.AK_UserSite_UserID|type=u;definition=UNIQUE ("UserID");validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.UserSite.UserSite_SearchNameSyncVersion_not_null|type=n;definition=NOT NULL "SearchNameSyncVersion";validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.UserSite.UserSite_UserID_not_null|type=n;definition=NOT NULL "UserID";validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.UserSite.UserSite_id_not_null|type=n;definition=NOT NULL id;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.UserSite.UserSite_pkey|type=p;definition=PRIMARY KEY (id);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.__EFMigrationsHistory.PK___EFMigrationsHistory|type=p;definition=PRIMARY KEY ("MigrationId");validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.__EFMigrationsHistory.__EFMigrationsHistory_MigrationId_not_null|type=n;definition=NOT NULL "MigrationId";validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.__EFMigrationsHistory.__EFMigrationsHistory_ProductVersion_not_null|type=n;definition=NOT NULL "ProductVersion";validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.audit_entries.audit_entries_action_not_null|type=n;definition=NOT NULL action;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.audit_entries.audit_entries_entity_identifier_not_null|type=n;definition=NOT NULL entity_identifier;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.audit_entries.audit_entries_entity_type_not_null|type=n;definition=NOT NULL entity_type;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.audit_entries.audit_entries_id_not_null|type=n;definition=NOT NULL id;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.audit_entries.audit_entries_occurred_at_utc_not_null|type=n;definition=NOT NULL occurred_at_utc;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.audit_entries.audit_entries_outcome_not_null|type=n;definition=NOT NULL outcome;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.audit_entries.audit_entries_pkey|type=p;definition=PRIMARY KEY (id);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.audit_entries.fk_audit_entries_actor|type=f;definition=FOREIGN KEY (actor_user_id) REFERENCES "UserSite"("UserID") ON DELETE SET NULL;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.capability_event_receipts.capability_event_receipts_decision_not_null|type=n;definition=NOT NULL decision;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.capability_event_receipts.capability_event_receipts_deliveryid_not_null|type=n;definition=NOT NULL deliveryid;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.capability_event_receipts.capability_event_receipts_payloadsha256_not_null|type=n;definition=NOT NULL payloadsha256;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.capability_event_receipts.capability_event_receipts_pkey|type=p;definition=PRIMARY KEY (deliveryid);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.capability_event_receipts.capability_event_receipts_recordedatutc_not_null|type=n;definition=NOT NULL recordedatutc;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.capability_event_receipts.capability_event_receipts_revision_not_null|type=n;definition=NOT NULL revision;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.capability_event_receipts.capability_event_receipts_siteid_not_null|type=n;definition=NOT NULL siteid;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.capability_event_receipts.ck_capability_receipts_decision|type=c;definition=CHECK (decision::text = ANY (ARRAY['Applied'::character varying, 'Equal'::character varying, 'Stale'::character varying, 'EqualConflict'::character varying]::text[]));validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.capability_event_receipts.ck_capability_receipts_hash_length|type=c;definition=CHECK (octet_length(payloadsha256) = 32);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.capability_event_receipts.ck_capability_receipts_revision|type=c;definition=CHECK (revision >= 1);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.capability_event_receipts.ck_capability_receipts_site_id|type=c;definition=CHECK (siteid >= 1);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.capability_sync_checkpoints.capability_sync_checkpoints_health_not_null|type=n;definition=NOT NULL health;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.capability_sync_checkpoints.capability_sync_checkpoints_lastattemptatutc_not_null|type=n;definition=NOT NULL lastattemptatutc;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.capability_sync_checkpoints.capability_sync_checkpoints_pkey|type=p;definition=PRIMARY KEY (siteid);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.capability_sync_checkpoints.capability_sync_checkpoints_siteid_not_null|type=n;definition=NOT NULL siteid;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.capability_sync_checkpoints.capability_sync_checkpoints_updatedatutc_not_null|type=n;definition=NOT NULL updatedatutc;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.capability_sync_checkpoints.ck_capability_checkpoint_applied_revision|type=c;definition=CHECK (lastsuccessfullyappliedrevision IS NULL OR lastsuccessfullyappliedrevision >= 1);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.capability_sync_checkpoints.ck_capability_checkpoint_attempted_revision|type=c;definition=CHECK (lastattemptedrevision IS NULL OR lastattemptedrevision >= 1);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.capability_sync_checkpoints.ck_capability_checkpoint_observed_revision|type=c;definition=CHECK (lastobservedremoterevision IS NULL OR lastobservedremoterevision >= 1);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.capability_sync_checkpoints.ck_capability_checkpoint_site_id|type=c;definition=CHECK (siteid >= 1);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.cartitems.cartitems_cartid_not_null|type=n;definition=NOT NULL cartid;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.cartitems.cartitems_id_not_null|type=n;definition=NOT NULL id;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.cartitems.cartitems_pkey|type=p;definition=PRIMARY KEY (id);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.cartitems.cartitems_productid_not_null|type=n;definition=NOT NULL productid;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.cartitems.cartitems_quantity_not_null|type=n;definition=NOT NULL quantity;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.cartitems.ck_cartitems_quantity_nonnegative|type=c;definition=CHECK (quantity >= 0);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.cartitems.fk_cart|type=f;definition=FOREIGN KEY (cartid) REFERENCES carts(id) ON DELETE CASCADE;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.cartitems.fk_cartitems_retail_price|type=f;definition=FOREIGN KEY (retail_price_id) REFERENCES product_retail_prices(id) ON DELETE SET NULL;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.cartitems.fk_product_cart|type=f;definition=FOREIGN KEY (productid) REFERENCES products(id) ON DELETE CASCADE;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.carts.carts_id_not_null|type=n;definition=NOT NULL id;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.carts.carts_pkey|type=p;definition=PRIMARY KEY (id);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.carts.carts_userid_not_null|type=n;definition=NOT NULL userid;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.carts.fk_user_cart|type=f;definition=FOREIGN KEY (userid) REFERENCES "UserSite"("UserID") ON DELETE CASCADE;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.catalog_outbox_events.catalog_outbox_events_attempt_count_not_null|type=n;definition=NOT NULL attempt_count;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.catalog_outbox_events.catalog_outbox_events_created_at_not_null|type=n;definition=NOT NULL created_at;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.catalog_outbox_events.catalog_outbox_events_entity_id_not_null|type=n;definition=NOT NULL entity_id;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.catalog_outbox_events.catalog_outbox_events_entity_type_not_null|type=n;definition=NOT NULL entity_type;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.catalog_outbox_events.catalog_outbox_events_id_not_null|type=n;definition=NOT NULL id;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.catalog_outbox_events.catalog_outbox_events_operation_type_not_null|type=n;definition=NOT NULL operation_type;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.catalog_outbox_events.catalog_outbox_events_pkey|type=p;definition=PRIMARY KEY (id);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.catalog_outbox_events.catalog_outbox_events_status_not_null|type=n;definition=NOT NULL status;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.categories.categories_id_not_null|type=n;definition=NOT NULL id;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.categories.categories_name_not_null|type=n;definition=NOT NULL name;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.categories.categories_normalized_name_not_null|type=n;definition=NOT NULL normalized_name;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.categories.categories_pkey|type=p;definition=PRIMARY KEY (id);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.deliveryorders.FK_deliveryorders_orders_orderid|type=f;definition=FOREIGN KEY (orderid) REFERENCES orders(id) ON DELETE CASCADE;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.deliveryorders.deliveryorders_city_not_null|type=n;definition=NOT NULL city;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.deliveryorders.deliveryorders_district_not_null|type=n;definition=NOT NULL district;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.deliveryorders.deliveryorders_fullname_not_null|type=n;definition=NOT NULL fullname;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.deliveryorders.deliveryorders_governorate_not_null|type=n;definition=NOT NULL governorate;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.deliveryorders.deliveryorders_orderid_not_null|type=n;definition=NOT NULL orderid;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.deliveryorders.deliveryorders_phonenumber_not_null|type=n;definition=NOT NULL phonenumber;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.deliveryorders.deliveryorders_pkey|type=p;definition=PRIMARY KEY (orderid);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.local_capability_snapshots.ck_local_capability_contract_version|type=c;definition=CHECK (contractversion = 1);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.local_capability_snapshots.ck_local_capability_hash_length|type=c;definition=CHECK (octet_length(payloadsha256) = 32);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.local_capability_snapshots.ck_local_capability_revision|type=c;definition=CHECK (revision >= 1);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.local_capability_snapshots.ck_local_capability_site_id|type=c;definition=CHECK (siteid >= 1);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.local_capability_snapshots.local_capability_snapshots_appliedatutc_not_null|type=n;definition=NOT NULL appliedatutc;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.local_capability_snapshots.local_capability_snapshots_catalogversion_not_null|type=n;definition=NOT NULL catalogversion;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.local_capability_snapshots.local_capability_snapshots_contractversion_not_null|type=n;definition=NOT NULL contractversion;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.local_capability_snapshots.local_capability_snapshots_effectiveatutc_not_null|type=n;definition=NOT NULL effectiveatutc;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.local_capability_snapshots.local_capability_snapshots_generatedatutc_not_null|type=n;definition=NOT NULL generatedatutc;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.local_capability_snapshots.local_capability_snapshots_payloadsha256_not_null|type=n;definition=NOT NULL payloadsha256;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.local_capability_snapshots.local_capability_snapshots_pkey|type=p;definition=PRIMARY KEY (siteid);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.local_capability_snapshots.local_capability_snapshots_revision_not_null|type=n;definition=NOT NULL revision;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.local_capability_snapshots.local_capability_snapshots_siteid_not_null|type=n;definition=NOT NULL siteid;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.local_capability_snapshots.local_capability_snapshots_snapshotjson_not_null|type=n;definition=NOT NULL snapshotjson;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.local_site_state_snapshots.ck_local_site_state_contract_version|type=c;definition=CHECK (contractversion = 1);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.local_site_state_snapshots.ck_local_site_state_duration|type=c;definition=CHECK (originaldurationdays > 0);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.local_site_state_snapshots.ck_local_site_state_mode|type=c;definition=CHECK (mode::text = ANY (ARRAY['Online'::character varying, 'Development'::character varying, 'Offline'::character varying]::text[]));validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.local_site_state_snapshots.ck_local_site_state_revision|type=c;definition=CHECK (revision >= 1);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.local_site_state_snapshots.ck_local_site_state_site_id|type=c;definition=CHECK (siteid >= 1);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.local_site_state_snapshots.local_site_state_snapshots_contractversion_not_null|type=n;definition=NOT NULL contractversion;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.local_site_state_snapshots.local_site_state_snapshots_effectiveatutc_not_null|type=n;definition=NOT NULL effectiveatutc;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.local_site_state_snapshots.local_site_state_snapshots_expiresatutc_not_null|type=n;definition=NOT NULL expiresatutc;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.local_site_state_snapshots.local_site_state_snapshots_mode_not_null|type=n;definition=NOT NULL mode;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.local_site_state_snapshots.local_site_state_snapshots_originaldurationdays_not_null|type=n;definition=NOT NULL originaldurationdays;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.local_site_state_snapshots.local_site_state_snapshots_pkey|type=p;definition=PRIMARY KEY (siteid);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.local_site_state_snapshots.local_site_state_snapshots_revision_not_null|type=n;definition=NOT NULL revision;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.local_site_state_snapshots.local_site_state_snapshots_siteid_not_null|type=n;definition=NOT NULL siteid;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.local_site_state_snapshots.local_site_state_snapshots_sitename_not_null|type=n;definition=NOT NULL sitename;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.local_site_state_snapshots.local_site_state_snapshots_siteurl_not_null|type=n;definition=NOT NULL siteurl;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.local_site_state_snapshots.local_site_state_snapshots_startdate_not_null|type=n;definition=NOT NULL startdate;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orderdetails.fk_orderdetails_order|type=f;definition=FOREIGN KEY (orderid) REFERENCES orders(id) ON DELETE CASCADE;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orderdetails.orderdetails_id_not_null|type=n;definition=NOT NULL id;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orderdetails.orderdetails_orderid_not_null|type=n;definition=NOT NULL orderid;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orderdetails.orderdetails_pkey|type=p;definition=PRIMARY KEY (id);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orderitems.ck_orderitems_fulfilled_quantity_range|type=c;definition=CHECK (fulfilled_quantity IS NULL OR fulfilled_quantity >= 0 AND fulfilled_quantity <= quantity);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orderitems.ck_orderitems_quantity_positive|type=c;definition=CHECK (quantity > 0);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orderitems.ck_orderitems_unavailable_quantity_range|type=c;definition=CHECK (unavailable_quantity IS NULL OR unavailable_quantity >= 0 AND unavailable_quantity <= quantity);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orderitems.ck_orderitems_unitprice_nonnegative|type=c;definition=CHECK (unitprice >= 0::numeric);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orderitems.fk_order|type=f;definition=FOREIGN KEY (orderid) REFERENCES orders(id) ON DELETE CASCADE;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orderitems.fk_orderitems_retail_price|type=f;definition=FOREIGN KEY (retail_price_id) REFERENCES product_retail_prices(id) ON DELETE SET NULL;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orderitems.fk_product_order|type=f;definition=FOREIGN KEY (productid) REFERENCES products(id) ON DELETE RESTRICT;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orderitems.orderitems_discount_amount_not_null|type=n;definition=NOT NULL discount_amount;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orderitems.orderitems_final_unit_price_not_null|type=n;definition=NOT NULL final_unit_price;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orderitems.orderitems_free_quantity_not_null|type=n;definition=NOT NULL free_quantity;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orderitems.orderitems_id_not_null|type=n;definition=NOT NULL id;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orderitems.orderitems_orderid_not_null|type=n;definition=NOT NULL orderid;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orderitems.orderitems_original_unit_price_not_null|type=n;definition=NOT NULL original_unit_price;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orderitems.orderitems_pkey|type=p;definition=PRIMARY KEY (id);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orderitems.orderitems_productid_not_null|type=n;definition=NOT NULL productid;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orderitems.orderitems_quantity_not_null|type=n;definition=NOT NULL quantity;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orderitems.orderitems_unitprice_not_null|type=n;definition=NOT NULL unitprice;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orders.ck_orders_dh03_cancelledat|type=c;definition=CHECK ((status::text = 'Cancelled'::text) = (cancelledat IS NOT NULL));validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orders.ck_orders_dh03_conflict|type=c;definition=CHECK (workflowstate::text <> 'ConflictAwaitingDecision'::text OR status::text = 'Pending'::text AND NOT stockdeducted AND paymentstatus::text <> 'Paid'::text AND paymentverifiedat IS NULL AND paymentverifiedbyuserid IS NULL AND finalfulfilledamount IS NULL);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orders.ck_orders_dh03_paid|type=c;definition=CHECK (status::text <> 'Paid'::text OR stockdeducted AND paymentstatus::text = 'Paid'::text AND paymentverifiedat IS NOT NULL AND paymentverifiedbyuserid IS NOT NULL AND paymentreviewedat IS NOT NULL AND paymentreviewedbyuserid = paymentverifiedbyuserid AND finalfulfilledamount IS NOT NULL);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orders.ck_orders_dh03_status|type=c;definition=CHECK (status::text = ANY (ARRAY['Pending'::character varying, 'Paid'::character varying, 'Processed'::character varying, 'Shipped'::character varying, 'Delivered'::character varying, 'Cancelled'::character varying, 'Refunded'::character varying]::text[]));validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orders.ck_orders_dh03_stock_owner|type=c;definition=CHECK (NOT stockdeducted OR (status::text = ANY (ARRAY['Paid'::character varying, 'Processed'::character varying, 'Shipped'::character varying, 'Delivered'::character varying]::text[])));validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orders.ck_orders_finalfulfilledamount_range|type=c;definition=CHECK (finalfulfilledamount IS NULL OR finalfulfilledamount >= 0::numeric AND finalfulfilledamount <= totalamount);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orders.ck_orders_payment_review_pair|type=c;definition=CHECK ((paymentreviewedat IS NULL) = (paymentreviewedbyuserid IS NULL));validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orders.ck_orders_payment_verification_pair|type=c;definition=CHECK ((paymentverifiedat IS NULL) = (paymentverifiedbyuserid IS NULL));validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orders.ck_orders_totalamount_nonnegative|type=c;definition=CHECK (totalamount >= 0::numeric);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orders.ck_orders_workflowstate|type=c;definition=CHECK (workflowstate IS NULL OR (workflowstate::text = ANY (ARRAY['ConflictAwaitingDecision'::character varying, 'ConflictResolvedContinue'::character varying, 'ConflictResolvedCancel'::character varying]::text[])));validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orders.fk_user_order|type=f;definition=FOREIGN KEY (userid) REFERENCES "UserSite"("UserID") ON DELETE CASCADE;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orders.orders_currency_code_not_null|type=n;definition=NOT NULL currency_code;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orders.orders_discount_total_not_null|type=n;definition=NOT NULL discount_total;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orders.orders_id_not_null|type=n;definition=NOT NULL id;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orders.orders_paymentstatus_not_null|type=n;definition=NOT NULL paymentstatus;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orders.orders_pkey|type=p;definition=PRIMARY KEY (id);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orders.orders_spend_amount_discount_not_null|type=n;definition=NOT NULL spend_amount_discount;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orders.orders_status_not_null|type=n;definition=NOT NULL status;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orders.orders_stockdeducted_not_null|type=n;definition=NOT NULL stockdeducted;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orders.orders_totalamount_not_null|type=n;definition=NOT NULL totalamount;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.orders.orders_userid_not_null|type=n;definition=NOT NULL userid;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.paymentmethods.fk_paymentmethods_storesettings|type=f;definition=FOREIGN KEY (storesettingsid) REFERENCES storesettings(id) ON DELETE CASCADE;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.paymentmethods.paymentmethods_accountholdername_not_null|type=n;definition=NOT NULL accountholdername;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.paymentmethods.paymentmethods_accountnumber_not_null|type=n;definition=NOT NULL accountnumber;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.paymentmethods.paymentmethods_id_not_null|type=n;definition=NOT NULL id;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.paymentmethods.paymentmethods_isactive_not_null|type=n;definition=NOT NULL isactive;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.paymentmethods.paymentmethods_name_not_null|type=n;definition=NOT NULL name;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.paymentmethods.paymentmethods_pkey|type=p;definition=PRIMARY KEY (id);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.paymentmethods.paymentmethods_storesettingsid_not_null|type=n;definition=NOT NULL storesettingsid;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.paymentmethods.paymentmethods_type_not_null|type=n;definition=NOT NULL type;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.product_deletion_snapshots.ck_product_deletion_snapshots_expiry|type=c;definition=CHECK (expires_at_utc = (created_at_utc + '24:00:00'::interval));validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.product_deletion_snapshots.ck_product_deletion_snapshots_version|type=c;definition=CHECK (snapshot_version > 0);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.product_deletion_snapshots.product_deletion_snapshots_captured_state_not_null|type=n;definition=NOT NULL captured_state;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.product_deletion_snapshots.product_deletion_snapshots_created_at_utc_not_null|type=n;definition=NOT NULL created_at_utc;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.product_deletion_snapshots.product_deletion_snapshots_deleted_product_id_not_null|type=n;definition=NOT NULL deleted_product_id;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.product_deletion_snapshots.product_deletion_snapshots_expires_at_utc_not_null|type=n;definition=NOT NULL expires_at_utc;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.product_deletion_snapshots.product_deletion_snapshots_id_not_null|type=n;definition=NOT NULL id;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.product_deletion_snapshots.product_deletion_snapshots_pkey|type=p;definition=PRIMARY KEY (id);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.product_deletion_snapshots.product_deletion_snapshots_restoration_state_not_null|type=n;definition=NOT NULL restoration_state;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.product_deletion_snapshots.product_deletion_snapshots_snapshot_version_not_null|type=n;definition=NOT NULL snapshot_version;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.product_images.ck_product_images_display_order|type=c;definition=CHECK (display_order >= 1 AND display_order <= 3);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.product_images.ct_product_images_validate_set|type=t;definition=TRIGGER DEFERRABLE INITIALLY DEFERRED;validated=true;deferrable=true;deferred=true
+CONSTRAINT|public.product_images.fk_product_images_product|type=f;definition=FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.product_images.product_images_display_order_not_null|type=n;definition=NOT NULL display_order;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.product_images.product_images_id_not_null|type=n;definition=NOT NULL id;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.product_images.product_images_image_reference_not_null|type=n;definition=NOT NULL image_reference;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.product_images.product_images_is_primary_not_null|type=n;definition=NOT NULL is_primary;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.product_images.product_images_pkey|type=p;definition=PRIMARY KEY (id);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.product_images.product_images_product_id_not_null|type=n;definition=NOT NULL product_id;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.product_images.ux_product_images_product_display_order|type=u;definition=UNIQUE (product_id, display_order) DEFERRABLE;validated=true;deferrable=true;deferred=false
+CONSTRAINT|public.product_retail_prices.ck_product_retail_prices_price_positive|type=c;definition=CHECK (price > 0::numeric);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.product_retail_prices.ck_product_retail_prices_size_positive|type=c;definition=CHECK (size_ml > 0);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.product_retail_prices.fk_product_retail_prices_product|type=f;definition=FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.product_retail_prices.product_retail_prices_id_not_null|type=n;definition=NOT NULL id;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.product_retail_prices.product_retail_prices_is_active_not_null|type=n;definition=NOT NULL is_active;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.product_retail_prices.product_retail_prices_pkey|type=p;definition=PRIMARY KEY (id);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.product_retail_prices.product_retail_prices_price_not_null|type=n;definition=NOT NULL price;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.product_retail_prices.product_retail_prices_product_id_not_null|type=n;definition=NOT NULL product_id;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.product_retail_prices.product_retail_prices_size_ml_not_null|type=n;definition=NOT NULL size_ml;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.products.ck_products_price_nonnegative|type=c;definition=CHECK (price >= 0::numeric);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.products.ck_products_retail_requires_ml|type=c;definition=CHECK (is_retail_enabled = false OR stock_unit::text = 'Ml'::text AND volume_ml IS NOT NULL AND volume_ml > 0);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.products.ck_products_saudi_price_positive|type=c;definition=CHECK (saudi_price > 0::numeric);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.products.ck_products_stock_unit|type=c;definition=CHECK (stock_unit::text = ANY (ARRAY['Piece'::character varying, 'Ml'::character varying]::text[]));validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.products.ck_products_stockquantity_nonnegative|type=c;definition=CHECK (stockquantity >= 0);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.products.ck_products_volume_for_ml|type=c;definition=CHECK (stock_unit::text = 'Piece'::text AND volume_ml IS NULL OR stock_unit::text = 'Ml'::text AND volume_ml IS NOT NULL AND volume_ml > 0);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.products.ck_products_yemeni_price_positive|type=c;definition=CHECK (yemeni_price > 0::numeric);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.products.ct_products_require_image_set|type=t;definition=TRIGGER DEFERRABLE INITIALLY DEFERRED;validated=true;deferrable=true;deferred=true
+CONSTRAINT|public.products.fk_category|type=f;definition=FOREIGN KEY (categoryid) REFERENCES categories(id) ON DELETE RESTRICT;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.products.products_categoryid_not_null|type=n;definition=NOT NULL categoryid;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.products.products_id_not_null|type=n;definition=NOT NULL id;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.products.products_is_active_not_null|type=n;definition=NOT NULL is_active;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.products.products_is_retail_enabled_not_null|type=n;definition=NOT NULL is_retail_enabled;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.products.products_name_not_null|type=n;definition=NOT NULL name;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.products.products_normalized_name_not_null|type=n;definition=NOT NULL normalized_name;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.products.products_pkey|type=p;definition=PRIMARY KEY (id);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.products.products_price_not_null|type=n;definition=NOT NULL price;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.products.products_saudi_price_not_null|type=n;definition=NOT NULL saudi_price;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.products.products_stock_unit_not_null|type=n;definition=NOT NULL stock_unit;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.products.products_stockquantity_not_null|type=n;definition=NOT NULL stockquantity;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.products.products_total_sold_not_null|type=n;definition=NOT NULL total_sold;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.products.products_yemeni_price_not_null|type=n;definition=NOT NULL yemeni_price;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.promotion_categories.fk_promotion_categories_categories|type=f;definition=FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.promotion_categories.fk_promotion_categories_promotions|type=f;definition=FOREIGN KEY (promotion_id) REFERENCES promotions(id) ON DELETE CASCADE;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.promotion_categories.pk_promotion_categories|type=p;definition=PRIMARY KEY (promotion_id, category_id);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.promotion_categories.promotion_categories_category_id_not_null|type=n;definition=NOT NULL category_id;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.promotion_categories.promotion_categories_created_at_not_null|type=n;definition=NOT NULL created_at;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.promotion_categories.promotion_categories_promotion_id_not_null|type=n;definition=NOT NULL promotion_id;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.promotion_products.fk_promotion_products_products|type=f;definition=FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.promotion_products.fk_promotion_products_promotions|type=f;definition=FOREIGN KEY (promotion_id) REFERENCES promotions(id) ON DELETE CASCADE;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.promotion_products.pk_promotion_products|type=p;definition=PRIMARY KEY (promotion_id, product_id);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.promotion_products.promotion_products_created_at_not_null|type=n;definition=NOT NULL created_at;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.promotion_products.promotion_products_product_id_not_null|type=n;definition=NOT NULL product_id;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.promotion_products.promotion_products_promotion_id_not_null|type=n;definition=NOT NULL promotion_id;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.promotions.promotions_can_be_combined_not_null|type=n;definition=NOT NULL can_be_combined;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.promotions.promotions_created_at_not_null|type=n;definition=NOT NULL created_at;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.promotions.promotions_discount_value_not_null|type=n;definition=NOT NULL discount_value;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.promotions.promotions_end_date_not_null|type=n;definition=NOT NULL end_date;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.promotions.promotions_id_not_null|type=n;definition=NOT NULL id;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.promotions.promotions_is_active_not_null|type=n;definition=NOT NULL is_active;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.promotions.promotions_pkey|type=p;definition=PRIMARY KEY (id);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.promotions.promotions_priority_not_null|type=n;definition=NOT NULL priority;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.promotions.promotions_promotion_type_not_null|type=n;definition=NOT NULL promotion_type;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.promotions.promotions_spend_discount_type_not_null|type=n;definition=NOT NULL spend_discount_type;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.promotions.promotions_start_date_not_null|type=n;definition=NOT NULL start_date;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.promotions.promotions_target_type_not_null|type=n;definition=NOT NULL target_type;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.promotions.promotions_title_not_null|type=n;definition=NOT NULL title;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sale_items.CK_SaleItem_Quantity_Positive|type=c;definition=CHECK (quantity > 0);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sale_items.ck_sale_items_amounts_nonnegative|type=c;definition=CHECK (unit_price >= 0::numeric AND discount >= 0::numeric AND total >= 0::numeric);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sale_items.fk_sale_items_product|type=f;definition=FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE RESTRICT;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sale_items.fk_sale_items_retail_price|type=f;definition=FOREIGN KEY (retail_price_id) REFERENCES product_retail_prices(id) ON DELETE SET NULL;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sale_items.fk_sale_items_sale|type=f;definition=FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE CASCADE;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sale_items.sale_items_discount_not_null|type=n;definition=NOT NULL discount;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sale_items.sale_items_final_unit_price_not_null|type=n;definition=NOT NULL final_unit_price;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sale_items.sale_items_id_not_null|type=n;definition=NOT NULL id;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sale_items.sale_items_manual_discount_amount_not_null|type=n;definition=NOT NULL manual_discount_amount;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sale_items.sale_items_original_unit_price_not_null|type=n;definition=NOT NULL original_unit_price;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sale_items.sale_items_pkey|type=p;definition=PRIMARY KEY (id);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sale_items.sale_items_product_id_not_null|type=n;definition=NOT NULL product_id;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sale_items.sale_items_promotion_discount_amount_not_null|type=n;definition=NOT NULL promotion_discount_amount;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sale_items.sale_items_quantity_not_null|type=n;definition=NOT NULL quantity;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sale_items.sale_items_sale_id_not_null|type=n;definition=NOT NULL sale_id;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sale_items.sale_items_total_not_null|type=n;definition=NOT NULL total;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sale_items.sale_items_unit_price_not_null|type=n;definition=NOT NULL unit_price;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sale_payments.CK_SalePayment_Amount_Positive|type=c;definition=CHECK (amount > 0::numeric);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sale_payments.fk_sale_payments_payment_method|type=f;definition=FOREIGN KEY (payment_method_id) REFERENCES paymentmethods(id) ON DELETE RESTRICT;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sale_payments.fk_sale_payments_sale|type=f;definition=FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE CASCADE;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sale_payments.sale_payments_amount_not_null|type=n;definition=NOT NULL amount;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sale_payments.sale_payments_created_at_not_null|type=n;definition=NOT NULL created_at;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sale_payments.sale_payments_id_not_null|type=n;definition=NOT NULL id;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sale_payments.sale_payments_payment_method_id_not_null|type=n;definition=NOT NULL payment_method_id;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sale_payments.sale_payments_pkey|type=p;definition=PRIMARY KEY (id);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sale_payments.sale_payments_sale_id_not_null|type=n;definition=NOT NULL sale_id;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sales.ck_sales_amounts_nonnegative|type=c;definition=CHECK (total_amount >= 0::numeric AND discount_total >= 0::numeric AND final_amount >= 0::numeric);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sales.fk_sales_sales_day|type=f;definition=FOREIGN KEY (sales_day_id) REFERENCES sales_days(id) ON DELETE RESTRICT;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sales.sales_created_at_not_null|type=n;definition=NOT NULL created_at;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sales.sales_currency_code_not_null|type=n;definition=NOT NULL currency_code;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sales.sales_discount_total_not_null|type=n;definition=NOT NULL discount_total;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sales.sales_draft_revision_not_null|type=n;definition=NOT NULL draft_revision;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sales.sales_final_amount_not_null|type=n;definition=NOT NULL final_amount;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sales.sales_id_not_null|type=n;definition=NOT NULL id;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sales.sales_manual_discount_total_not_null|type=n;definition=NOT NULL manual_discount_total;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sales.sales_pkey|type=p;definition=PRIMARY KEY (id);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sales.sales_promotion_discount_total_not_null|type=n;definition=NOT NULL promotion_discount_total;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sales.sales_sales_day_id_not_null|type=n;definition=NOT NULL sales_day_id;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sales.sales_status_not_null|type=n;definition=NOT NULL status;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sales.sales_total_amount_not_null|type=n;definition=NOT NULL total_amount;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sales_days.ck_sales_days_opening_balance_nonnegative|type=c;definition=CHECK (opening_balance >= 0::numeric);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sales_days.ck_sales_days_totals_nonnegative|type=c;definition=CHECK (total_sales >= 0::numeric AND total_cash >= 0::numeric AND total_transfer >= 0::numeric AND total_wallet >= 0::numeric AND total_returns >= 0::numeric AND net_total >= 0::numeric);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sales_days.sales_days_created_at_not_null|type=n;definition=NOT NULL created_at;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sales_days.sales_days_date_not_null|type=n;definition=NOT NULL date;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sales_days.sales_days_id_not_null|type=n;definition=NOT NULL id;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sales_days.sales_days_net_total_not_null|type=n;definition=NOT NULL net_total;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sales_days.sales_days_opening_balance_not_null|type=n;definition=NOT NULL opening_balance;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sales_days.sales_days_pkey|type=p;definition=PRIMARY KEY (id);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sales_days.sales_days_status_not_null|type=n;definition=NOT NULL status;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sales_days.sales_days_total_cash_not_null|type=n;definition=NOT NULL total_cash;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sales_days.sales_days_total_returns_not_null|type=n;definition=NOT NULL total_returns;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sales_days.sales_days_total_sales_not_null|type=n;definition=NOT NULL total_sales;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sales_days.sales_days_total_transfer_not_null|type=n;definition=NOT NULL total_transfer;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.sales_days.sales_days_total_wallet_not_null|type=n;definition=NOT NULL total_wallet;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.securitylogs.fk_user_logs|type=f;definition=FOREIGN KEY (userid) REFERENCES "UserSite"("UserID") ON DELETE SET NULL;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.securitylogs.securitylogs_action_not_null|type=n;definition=NOT NULL action;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.securitylogs.securitylogs_id_not_null|type=n;definition=NOT NULL id;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.securitylogs.securitylogs_ipaddress_not_null|type=n;definition=NOT NULL ipaddress;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.securitylogs.securitylogs_pkey|type=p;definition=PRIMARY KEY (id);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.site_state_event_receipts.ck_site_state_event_receipts_decision|type=c;definition=CHECK (decision::text = ANY (ARRAY['Applied'::character varying, 'Equal'::character varying, 'EqualConflict'::character varying, 'Stale'::character varying]::text[]));validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.site_state_event_receipts.ck_site_state_event_receipts_hash_length|type=c;definition=CHECK (octet_length(payloadsha256) = 32);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.site_state_event_receipts.ck_site_state_event_receipts_revision|type=c;definition=CHECK (revision >= 1);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.site_state_event_receipts.ck_site_state_event_receipts_site_id|type=c;definition=CHECK (siteid >= 1);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.site_state_event_receipts.site_state_event_receipts_decision_not_null|type=n;definition=NOT NULL decision;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.site_state_event_receipts.site_state_event_receipts_deliveryid_not_null|type=n;definition=NOT NULL deliveryid;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.site_state_event_receipts.site_state_event_receipts_payloadsha256_not_null|type=n;definition=NOT NULL payloadsha256;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.site_state_event_receipts.site_state_event_receipts_pkey|type=p;definition=PRIMARY KEY (deliveryid);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.site_state_event_receipts.site_state_event_receipts_recordedatutc_not_null|type=n;definition=NOT NULL recordedatutc;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.site_state_event_receipts.site_state_event_receipts_revision_not_null|type=n;definition=NOT NULL revision;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.site_state_event_receipts.site_state_event_receipts_siteid_not_null|type=n;definition=NOT NULL siteid;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.site_state_sync_checkpoints.ck_site_state_sync_checkpoints_failures|type=c;definition=CHECK (consecutivefailures >= 0);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.site_state_sync_checkpoints.ck_site_state_sync_checkpoints_remote_revision|type=c;definition=CHECK (lastobservedremoterevision IS NULL OR lastobservedremoterevision >= 1);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.site_state_sync_checkpoints.ck_site_state_sync_checkpoints_site_id|type=c;definition=CHECK (siteid >= 1);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.site_state_sync_checkpoints.site_state_sync_checkpoints_consecutivefailures_not_null|type=n;definition=NOT NULL consecutivefailures;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.site_state_sync_checkpoints.site_state_sync_checkpoints_lastattemptatutc_not_null|type=n;definition=NOT NULL lastattemptatutc;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.site_state_sync_checkpoints.site_state_sync_checkpoints_pkey|type=p;definition=PRIMARY KEY (siteid);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.site_state_sync_checkpoints.site_state_sync_checkpoints_siteid_not_null|type=n;definition=NOT NULL siteid;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.site_state_sync_checkpoints.site_state_sync_checkpoints_updatedatutc_not_null|type=n;definition=NOT NULL updatedatutc;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.storesettings.storesettings_currency_code_not_null|type=n;definition=NOT NULL currency_code;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.storesettings.storesettings_id_not_null|type=n;definition=NOT NULL id;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.storesettings.storesettings_pkey|type=p;definition=PRIMARY KEY (id);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.users.users_id_not_null|type=n;definition=NOT NULL id;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.users.users_name_not_null|type=n;definition=NOT NULL name;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.users.users_passwordhash_not_null|type=n;definition=NOT NULL passwordhash;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.users.users_phone_not_null|type=n;definition=NOT NULL phone;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.users.users_pkey|type=p;definition=PRIMARY KEY (id);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.users.users_role_not_null|type=n;definition=NOT NULL role;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.visits.visits_id_not_null|type=n;definition=NOT NULL id;validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.visits.visits_pkey|type=p;definition=PRIMARY KEY (id);validated=true;deferrable=false;deferred=false
+CONSTRAINT|public.visits.visits_visitdate_not_null|type=n;definition=NOT NULL visitdate;validated=true;deferrable=false;deferred=false
+EXTENSION|pg_trgm|version=1.6;schema=public
+INDEX|public.AK_UserSite_UserID|CREATE UNIQUE INDEX "AK_UserSite_UserID" ON public."UserSite" USING btree ("UserID")
+INDEX|public.IX_cartitems_retail_price_id|CREATE INDEX "IX_cartitems_retail_price_id" ON public.cartitems USING btree (retail_price_id)
+INDEX|public.IX_orderdetails_orderid|CREATE UNIQUE INDEX "IX_orderdetails_orderid" ON public.orderdetails USING btree (orderid)
+INDEX|public.IX_orderitems_retail_price_id|CREATE INDEX "IX_orderitems_retail_price_id" ON public.orderitems USING btree (retail_price_id)
+INDEX|public.IX_orders_userid|CREATE INDEX "IX_orders_userid" ON public.orders USING btree (userid)
+INDEX|public.IX_sale_items_retail_price_id|CREATE INDEX "IX_sale_items_retail_price_id" ON public.sale_items USING btree (retail_price_id)
+INDEX|public.IX_securitylogs_userid|CREATE INDEX "IX_securitylogs_userid" ON public.securitylogs USING btree (userid)
+INDEX|public.PK_DataProtectionKeys|CREATE UNIQUE INDEX "PK_DataProtectionKeys" ON public."DataProtectionKeys" USING btree ("Id")
+INDEX|public.PK___EFMigrationsHistory|CREATE UNIQUE INDEX "PK___EFMigrationsHistory" ON public."__EFMigrationsHistory" USING btree ("MigrationId")
+INDEX|public.UserSite_pkey|CREATE UNIQUE INDEX "UserSite_pkey" ON public."UserSite" USING btree (id)
+INDEX|public.audit_entries_pkey|CREATE UNIQUE INDEX audit_entries_pkey ON public.audit_entries USING btree (id)
+INDEX|public.capability_event_receipts_pkey|CREATE UNIQUE INDEX capability_event_receipts_pkey ON public.capability_event_receipts USING btree (deliveryid)
+INDEX|public.capability_sync_checkpoints_pkey|CREATE UNIQUE INDEX capability_sync_checkpoints_pkey ON public.capability_sync_checkpoints USING btree (siteid)
+INDEX|public.cartitems_pkey|CREATE UNIQUE INDEX cartitems_pkey ON public.cartitems USING btree (id)
+INDEX|public.carts_pkey|CREATE UNIQUE INDEX carts_pkey ON public.carts USING btree (id)
+INDEX|public.catalog_outbox_events_pkey|CREATE UNIQUE INDEX catalog_outbox_events_pkey ON public.catalog_outbox_events USING btree (id)
+INDEX|public.categories_pkey|CREATE UNIQUE INDEX categories_pkey ON public.categories USING btree (id)
+INDEX|public.deliveryorders_pkey|CREATE UNIQUE INDEX deliveryorders_pkey ON public.deliveryorders USING btree (orderid)
+INDEX|public.idx_promotion_categories_category|CREATE INDEX idx_promotion_categories_category ON public.promotion_categories USING btree (category_id)
+INDEX|public.idx_promotion_products_product|CREATE INDEX idx_promotion_products_product ON public.promotion_products USING btree (product_id)
+INDEX|public.idx_promotions_active_dates|CREATE INDEX idx_promotions_active_dates ON public.promotions USING btree (is_active, start_date, end_date)
+INDEX|public.idx_promotions_priority|CREATE INDEX idx_promotions_priority ON public.promotions USING btree (priority, created_at)
+INDEX|public.ix_audit_entries_actor_user_id|CREATE INDEX ix_audit_entries_actor_user_id ON public.audit_entries USING btree (actor_user_id)
+INDEX|public.ix_audit_entries_entity|CREATE INDEX ix_audit_entries_entity ON public.audit_entries USING btree (entity_type, entity_identifier)
+INDEX|public.ix_audit_entries_occurred_at_utc|CREATE INDEX ix_audit_entries_occurred_at_utc ON public.audit_entries USING btree (occurred_at_utc)
+INDEX|public.ix_audit_entries_snapshot_correlation_id|CREATE INDEX ix_audit_entries_snapshot_correlation_id ON public.audit_entries USING btree (snapshot_correlation_id) WHERE (snapshot_correlation_id IS NOT NULL)
+INDEX|public.ix_capability_event_receipts_site_revision|CREATE INDEX ix_capability_event_receipts_site_revision ON public.capability_event_receipts USING btree (siteid, revision)
+INDEX|public.ix_catalog_outbox_events_entity|CREATE INDEX ix_catalog_outbox_events_entity ON public.catalog_outbox_events USING btree (entity_type, entity_id)
+INDEX|public.ix_catalog_outbox_events_status_next_attempt_at|CREATE INDEX ix_catalog_outbox_events_status_next_attempt_at ON public.catalog_outbox_events USING btree (status, next_attempt_at)
+INDEX|public.ix_orders_cancelledat|CREATE INDEX ix_orders_cancelledat ON public.orders USING btree (cancelledat)
+INDEX|public.ix_orders_orderdate|CREATE INDEX ix_orders_orderdate ON public.orders USING btree (orderdate DESC)
+INDEX|public.ix_orders_status_orderdate|CREATE INDEX ix_orders_status_orderdate ON public.orders USING btree (status, orderdate DESC)
+INDEX|public.ix_paymentmethods_storesettingsid|CREATE INDEX ix_paymentmethods_storesettingsid ON public.paymentmethods USING btree (storesettingsid)
+INDEX|public.ix_product_deletion_snapshots_expiry|CREATE INDEX ix_product_deletion_snapshots_expiry ON public.product_deletion_snapshots USING btree (restoration_state, expires_at_utc)
+INDEX|public.ix_product_retail_prices_active_size|CREATE INDEX ix_product_retail_prices_active_size ON public.product_retail_prices USING btree (size_ml) WHERE (is_active AND (size_ml > 0) AND (price > (0)::numeric))
+INDEX|public.ix_products_brand_trgm|CREATE INDEX ix_products_brand_trgm ON public.products USING gin (brand gin_trgm_ops)
+INDEX|public.ix_products_categoryid_createdat|CREATE INDEX ix_products_categoryid_createdat ON public.products USING btree (categoryid, createdat DESC)
+INDEX|public.ix_products_createdat|CREATE INDEX ix_products_createdat ON public.products USING btree (createdat DESC)
+INDEX|public.ix_products_description_trgm|CREATE INDEX ix_products_description_trgm ON public.products USING gin (description gin_trgm_ops)
+INDEX|public.ix_products_name_trgm|CREATE INDEX ix_products_name_trgm ON public.products USING gin (name gin_trgm_ops)
+INDEX|public.ix_products_total_sold|CREATE INDEX ix_products_total_sold ON public.products USING btree (total_sold)
+INDEX|public.ix_sale_items_product_id|CREATE INDEX ix_sale_items_product_id ON public.sale_items USING btree (product_id)
+INDEX|public.ix_sale_items_sale_id|CREATE INDEX ix_sale_items_sale_id ON public.sale_items USING btree (sale_id)
+INDEX|public.ix_sale_payments_payment_method_id|CREATE INDEX ix_sale_payments_payment_method_id ON public.sale_payments USING btree (payment_method_id)
+INDEX|public.ix_sale_payments_sale_id|CREATE INDEX ix_sale_payments_sale_id ON public.sale_payments USING btree (sale_id)
+INDEX|public.ix_sales_completed_effective_date|CREATE INDEX ix_sales_completed_effective_date ON public.sales USING btree (status, COALESCE(completed_at, created_at))
+INDEX|public.ix_sales_invoice_number|CREATE UNIQUE INDEX ix_sales_invoice_number ON public.sales USING btree (invoice_number)
+INDEX|public.ix_sales_sales_day_status|CREATE INDEX ix_sales_sales_day_status ON public.sales USING btree (sales_day_id, status)
+INDEX|public.ix_site_state_event_receipts_site_revision|CREATE INDEX ix_site_state_event_receipts_site_revision ON public.site_state_event_receipts USING btree (siteid, revision)
+INDEX|public.local_capability_snapshots_pkey|CREATE UNIQUE INDEX local_capability_snapshots_pkey ON public.local_capability_snapshots USING btree (siteid)
+INDEX|public.local_site_state_snapshots_pkey|CREATE UNIQUE INDEX local_site_state_snapshots_pkey ON public.local_site_state_snapshots USING btree (siteid)
+INDEX|public.orderdetails_pkey|CREATE UNIQUE INDEX orderdetails_pkey ON public.orderdetails USING btree (id)
+INDEX|public.orderitems_pkey|CREATE UNIQUE INDEX orderitems_pkey ON public.orderitems USING btree (id)
+INDEX|public.orders_pkey|CREATE UNIQUE INDEX orders_pkey ON public.orders USING btree (id)
+INDEX|public.paymentmethods_pkey|CREATE UNIQUE INDEX paymentmethods_pkey ON public.paymentmethods USING btree (id)
+INDEX|public.pk_promotion_categories|CREATE UNIQUE INDEX pk_promotion_categories ON public.promotion_categories USING btree (promotion_id, category_id)
+INDEX|public.pk_promotion_products|CREATE UNIQUE INDEX pk_promotion_products ON public.promotion_products USING btree (promotion_id, product_id)
+INDEX|public.product_deletion_snapshots_pkey|CREATE UNIQUE INDEX product_deletion_snapshots_pkey ON public.product_deletion_snapshots USING btree (id)
+INDEX|public.product_images_pkey|CREATE UNIQUE INDEX product_images_pkey ON public.product_images USING btree (id)
+INDEX|public.product_retail_prices_pkey|CREATE UNIQUE INDEX product_retail_prices_pkey ON public.product_retail_prices USING btree (id)
+INDEX|public.products_pkey|CREATE UNIQUE INDEX products_pkey ON public.products USING btree (id)
+INDEX|public.promotions_pkey|CREATE UNIQUE INDEX promotions_pkey ON public.promotions USING btree (id)
+INDEX|public.sale_items_pkey|CREATE UNIQUE INDEX sale_items_pkey ON public.sale_items USING btree (id)
+INDEX|public.sale_payments_pkey|CREATE UNIQUE INDEX sale_payments_pkey ON public.sale_payments USING btree (id)
+INDEX|public.sales_days_pkey|CREATE UNIQUE INDEX sales_days_pkey ON public.sales_days USING btree (id)
+INDEX|public.sales_pkey|CREATE UNIQUE INDEX sales_pkey ON public.sales USING btree (id)
+INDEX|public.securitylogs_pkey|CREATE UNIQUE INDEX securitylogs_pkey ON public.securitylogs USING btree (id)
+INDEX|public.site_state_event_receipts_pkey|CREATE UNIQUE INDEX site_state_event_receipts_pkey ON public.site_state_event_receipts USING btree (deliveryid)
+INDEX|public.site_state_sync_checkpoints_pkey|CREATE UNIQUE INDEX site_state_sync_checkpoints_pkey ON public.site_state_sync_checkpoints USING btree (siteid)
+INDEX|public.storesettings_pkey|CREATE UNIQUE INDEX storesettings_pkey ON public.storesettings USING btree (id)
+INDEX|public.users_pkey|CREATE UNIQUE INDEX users_pkey ON public.users USING btree (id)
+INDEX|public.ux_cartitems_cart_product_retail|CREATE UNIQUE INDEX ux_cartitems_cart_product_retail ON public.cartitems USING btree (cartid, productid, COALESCE(retail_price_id, 0))
+INDEX|public.ux_carts_userid|CREATE UNIQUE INDEX ux_carts_userid ON public.carts USING btree (userid)
+INDEX|public.ux_categories_normalized_name|CREATE UNIQUE INDEX ux_categories_normalized_name ON public.categories USING btree (normalized_name)
+INDEX|public.ux_product_deletion_snapshots_recoverable_product|CREATE UNIQUE INDEX ux_product_deletion_snapshots_recoverable_product ON public.product_deletion_snapshots USING btree (deleted_product_id) WHERE ((restoration_state)::text = 'Recoverable'::text)
+INDEX|public.ux_product_images_one_primary|CREATE UNIQUE INDEX ux_product_images_one_primary ON public.product_images USING btree (product_id) WHERE is_primary
+INDEX|public.ux_product_images_product_display_order|CREATE UNIQUE INDEX ux_product_images_product_display_order ON public.product_images USING btree (product_id, display_order)
+INDEX|public.ux_product_retail_prices_product_size|CREATE UNIQUE INDEX ux_product_retail_prices_product_size ON public.product_retail_prices USING btree (product_id, size_ml)
+INDEX|public.ux_products_normalized_name|CREATE UNIQUE INDEX ux_products_normalized_name ON public.products USING btree (normalized_name)
+INDEX|public.ux_sales_days_created_by_open|CREATE UNIQUE INDEX ux_sales_days_created_by_open ON public.sales_days USING btree (created_by, status) WHERE ((status)::text = 'Open'::text)
+INDEX|public.ux_users_email|CREATE UNIQUE INDEX ux_users_email ON public.users USING btree (email)
+INDEX|public.ux_users_phone|CREATE UNIQUE INDEX ux_users_phone ON public.users USING btree (phone)
+INDEX|public.visits_pkey|CREATE UNIQUE INDEX visits_pkey ON public.visits USING btree (id)
+ROUTINE|public.assert_product_image_invariants(product_to_check integer)|CREATE OR REPLACE FUNCTION public.assert_product_image_invariants(product_to_check integer)
+ RETURNS void
+ LANGUAGE plpgsql
+AS $function$
+DECLARE
+    image_count integer;
+    primary_count integer;
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM public.products
+        WHERE id = product_to_check)
+    THEN
+        RETURN;
+    END IF;
+
+    SELECT count(*), count(*) FILTER (WHERE is_primary)
+    INTO image_count, primary_count
+    FROM public.product_images
+    WHERE product_id = product_to_check;
+
+    IF image_count < 1 OR image_count > 3 THEN
+        RAISE EXCEPTION
+            'Product % must have between 1 and 3 images; found %',
+            product_to_check,
+            image_count;
+    END IF;
+
+    IF primary_count <> 1 THEN
+        RAISE EXCEPTION
+            'Product % must have exactly one primary image; found %',
+            product_to_check,
+            primary_count;
+    END IF;
+END
+$function$
+
+ROUTINE|public.enforce_product_image_invariants()|CREATE OR REPLACE FUNCTION public.enforce_product_image_invariants()
+ RETURNS trigger
+ LANGUAGE plpgsql
+AS $function$
+BEGIN
+    IF TG_TABLE_NAME = 'products' THEN
+        PERFORM public.assert_product_image_invariants(NEW.id);
+        RETURN NULL;
+    END IF;
+
+    IF TG_OP = 'DELETE' THEN
+        PERFORM public.assert_product_image_invariants(OLD.product_id);
+    ELSIF TG_OP = 'UPDATE' THEN
+        PERFORM public.assert_product_image_invariants(NEW.product_id);
+        IF OLD.product_id IS DISTINCT FROM NEW.product_id THEN
+            PERFORM public.assert_product_image_invariants(OLD.product_id);
+        END IF;
+    ELSE
+        PERFORM public.assert_product_image_invariants(NEW.product_id);
+    END IF;
+
+    RETURN NULL;
+END
+$function$
+
+ROUTINE|public.normalize_catalog_name(input_name text)|CREATE OR REPLACE FUNCTION public.normalize_catalog_name(input_name text)
+ RETURNS text
+ LANGUAGE sql
+ IMMUTABLE PARALLEL SAFE STRICT
+AS $function$
+    SELECT lower(
+        regexp_replace(
+            translate(btrim(input_name), 'أإآى', 'اااي'),
+            '\s+',
+            ' ',
+            'g'));
+$function$
+
+ROUTINE|public.prevent_category_delete()|CREATE OR REPLACE FUNCTION public.prevent_category_delete()
+ RETURNS trigger
+ LANGUAGE plpgsql
+AS $function$
+BEGIN
+    RAISE EXCEPTION 'Category deletion is prohibited';
+END
+$function$
+
+ROUTINE|public.sync_product_legacy_price()|CREATE OR REPLACE FUNCTION public.sync_product_legacy_price()
+ RETURNS trigger
+ LANGUAGE plpgsql
+AS $function$
+BEGIN
+    IF TG_OP = 'INSERT' THEN
+        IF NEW.yemeni_price IS NULL THEN
+            NEW.yemeni_price := NEW.price;
+        ELSE
+            NEW.price := NEW.yemeni_price;
+        END IF;
+    ELSIF NEW.yemeni_price IS DISTINCT FROM OLD.yemeni_price THEN
+        NEW.price := NEW.yemeni_price;
+    ELSIF NEW.price IS DISTINCT FROM OLD.price THEN
+        NEW.yemeni_price := NEW.price;
+    END IF;
+
+    RETURN NEW;
+END
+$function$
+
+SEQUENCE|public.DataProtectionKeys_Id_seq|type=integer;start=1;increment=1;min=1;max=2147483647;cache=1;cycle=false;owned_table=public.DataProtectionKeys;owned_column=Id;dependency=i
+SEQUENCE|public.UserSite_id_seq|type=integer;start=1;increment=1;min=1;max=2147483647;cache=1;cycle=false;owned_table=public.UserSite;owned_column=id;dependency=i
+SEQUENCE|public.audit_entries_id_seq|type=bigint;start=1;increment=1;min=1;max=9223372036854775807;cache=1;cycle=false;owned_table=public.audit_entries;owned_column=id;dependency=i
+SEQUENCE|public.cartitems_id_identity_seq|type=integer;start=1;increment=1;min=1;max=2147483647;cache=1;cycle=false;owned_table=public.cartitems;owned_column=id;dependency=i
+SEQUENCE|public.cartitems_id_seq|type=integer;start=1;increment=1;min=1;max=2147483647;cache=1;cycle=false;owned_table=;owned_column=;dependency=
+SEQUENCE|public.carts_id_identity_seq|type=integer;start=1;increment=1;min=1;max=2147483647;cache=1;cycle=false;owned_table=public.carts;owned_column=id;dependency=i
+SEQUENCE|public.carts_id_seq|type=integer;start=1;increment=1;min=1;max=2147483647;cache=1;cycle=false;owned_table=;owned_column=;dependency=
+SEQUENCE|public.catalog_outbox_events_id_seq|type=bigint;start=1;increment=1;min=1;max=9223372036854775807;cache=1;cycle=false;owned_table=public.catalog_outbox_events;owned_column=id;dependency=i
+SEQUENCE|public.categories_id_identity_seq|type=integer;start=1;increment=1;min=1;max=2147483647;cache=1;cycle=false;owned_table=public.categories;owned_column=id;dependency=i
+SEQUENCE|public.categories_id_seq|type=integer;start=1;increment=1;min=1;max=2147483647;cache=1;cycle=false;owned_table=;owned_column=;dependency=
+SEQUENCE|public.deliveryorders_orderid_seq|type=integer;start=1;increment=1;min=1;max=2147483647;cache=1;cycle=false;owned_table=public.deliveryorders;owned_column=orderid;dependency=a
+SEQUENCE|public.orderdetails_id_seq|type=integer;start=1;increment=1;min=1;max=2147483647;cache=1;cycle=false;owned_table=public.orderdetails;owned_column=id;dependency=i
+SEQUENCE|public.orderitems_id_identity_seq|type=integer;start=1;increment=1;min=1;max=2147483647;cache=1;cycle=false;owned_table=public.orderitems;owned_column=id;dependency=i
+SEQUENCE|public.orderitems_id_seq|type=integer;start=1;increment=1;min=1;max=2147483647;cache=1;cycle=false;owned_table=;owned_column=;dependency=
+SEQUENCE|public.orders_id_identity_seq|type=integer;start=1;increment=1;min=1;max=2147483647;cache=1;cycle=false;owned_table=public.orders;owned_column=id;dependency=i
+SEQUENCE|public.orders_id_seq|type=integer;start=1;increment=1;min=1;max=2147483647;cache=1;cycle=false;owned_table=;owned_column=;dependency=
+SEQUENCE|public.paymentmethods_id_seq|type=integer;start=1;increment=1;min=1;max=2147483647;cache=1;cycle=false;owned_table=public.paymentmethods;owned_column=id;dependency=a
+SEQUENCE|public.product_images_id_seq|type=bigint;start=1;increment=1;min=1;max=9223372036854775807;cache=1;cycle=false;owned_table=public.product_images;owned_column=id;dependency=i
+SEQUENCE|public.product_retail_prices_id_seq|type=integer;start=1;increment=1;min=1;max=2147483647;cache=1;cycle=false;owned_table=public.product_retail_prices;owned_column=id;dependency=i
+SEQUENCE|public.products_id_identity_seq|type=integer;start=1;increment=1;min=1;max=2147483647;cache=1;cycle=false;owned_table=public.products;owned_column=id;dependency=i
+SEQUENCE|public.products_id_seq|type=integer;start=1;increment=1;min=1;max=2147483647;cache=1;cycle=false;owned_table=;owned_column=;dependency=
+SEQUENCE|public.promotions_id_seq|type=integer;start=1;increment=1;min=1;max=2147483647;cache=1;cycle=false;owned_table=public.promotions;owned_column=id;dependency=i
+SEQUENCE|public.sale_items_id_seq|type=integer;start=1;increment=1;min=1;max=2147483647;cache=1;cycle=false;owned_table=public.sale_items;owned_column=id;dependency=i
+SEQUENCE|public.sale_payments_id_seq|type=integer;start=1;increment=1;min=1;max=2147483647;cache=1;cycle=false;owned_table=public.sale_payments;owned_column=id;dependency=i
+SEQUENCE|public.sales_days_id_seq|type=integer;start=1;increment=1;min=1;max=2147483647;cache=1;cycle=false;owned_table=public.sales_days;owned_column=id;dependency=i
+SEQUENCE|public.sales_id_seq|type=integer;start=1;increment=1;min=1;max=2147483647;cache=1;cycle=false;owned_table=public.sales;owned_column=id;dependency=i
+SEQUENCE|public.securitylogs_id_seq|type=integer;start=1;increment=1;min=1;max=2147483647;cache=1;cycle=false;owned_table=public.securitylogs;owned_column=id;dependency=a
+SEQUENCE|public.storesettings_id_seq|type=integer;start=1;increment=1;min=1;max=2147483647;cache=1;cycle=false;owned_table=public.storesettings;owned_column=id;dependency=a
+SEQUENCE|public.users_id_seq|type=integer;start=1;increment=1;min=1;max=2147483647;cache=1;cycle=false;owned_table=public.users;owned_column=id;dependency=a
+SEQUENCE|public.visits_id_seq|type=bigint;start=1;increment=1;min=1;max=9223372036854775807;cache=1;cycle=false;owned_table=public.visits;owned_column=id;dependency=a
+TABLE|public.DataProtectionKeys|kind=r;persistence=p;partition=false;options=
+TABLE|public.UserSite|kind=r;persistence=p;partition=false;options=
+TABLE|public.__EFMigrationsHistory|kind=r;persistence=p;partition=false;options=
+TABLE|public.audit_entries|kind=r;persistence=p;partition=false;options=
+TABLE|public.capability_event_receipts|kind=r;persistence=p;partition=false;options=
+TABLE|public.capability_sync_checkpoints|kind=r;persistence=p;partition=false;options=
+TABLE|public.cartitems|kind=r;persistence=p;partition=false;options=
+TABLE|public.carts|kind=r;persistence=p;partition=false;options=
+TABLE|public.catalog_outbox_events|kind=r;persistence=p;partition=false;options=
+TABLE|public.categories|kind=r;persistence=p;partition=false;options=
+TABLE|public.deliveryorders|kind=r;persistence=p;partition=false;options=
+TABLE|public.local_capability_snapshots|kind=r;persistence=p;partition=false;options=
+TABLE|public.local_site_state_snapshots|kind=r;persistence=p;partition=false;options=
+TABLE|public.orderdetails|kind=r;persistence=p;partition=false;options=
+TABLE|public.orderitems|kind=r;persistence=p;partition=false;options=
+TABLE|public.orders|kind=r;persistence=p;partition=false;options=
+TABLE|public.paymentmethods|kind=r;persistence=p;partition=false;options=
+TABLE|public.product_deletion_snapshots|kind=r;persistence=p;partition=false;options=
+TABLE|public.product_images|kind=r;persistence=p;partition=false;options=
+TABLE|public.product_retail_prices|kind=r;persistence=p;partition=false;options=
+TABLE|public.products|kind=r;persistence=p;partition=false;options=
+TABLE|public.promotion_categories|kind=r;persistence=p;partition=false;options=
+TABLE|public.promotion_products|kind=r;persistence=p;partition=false;options=
+TABLE|public.promotions|kind=r;persistence=p;partition=false;options=
+TABLE|public.sale_items|kind=r;persistence=p;partition=false;options=
+TABLE|public.sale_payments|kind=r;persistence=p;partition=false;options=
+TABLE|public.sales|kind=r;persistence=p;partition=false;options=
+TABLE|public.sales_days|kind=r;persistence=p;partition=false;options=
+TABLE|public.securitylogs|kind=r;persistence=p;partition=false;options=
+TABLE|public.site_state_event_receipts|kind=r;persistence=p;partition=false;options=
+TABLE|public.site_state_sync_checkpoints|kind=r;persistence=p;partition=false;options=
+TABLE|public.storesettings|kind=r;persistence=p;partition=false;options=
+TABLE|public.users|kind=r;persistence=p;partition=false;options=
+TABLE|public.visits|kind=r;persistence=p;partition=false;options=
+TRIGGER|public.categories.tr_categories_prevent_delete|CREATE TRIGGER tr_categories_prevent_delete BEFORE DELETE ON categories FOR EACH ROW EXECUTE FUNCTION prevent_category_delete()
+TRIGGER|public.product_images.ct_product_images_validate_set|CREATE CONSTRAINT TRIGGER ct_product_images_validate_set AFTER INSERT OR DELETE OR UPDATE ON product_images DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION enforce_product_image_invariants()
+TRIGGER|public.products.ct_products_require_image_set|CREATE CONSTRAINT TRIGGER ct_products_require_image_set AFTER INSERT ON products DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION enforce_product_image_invariants()
+TRIGGER|public.products.tr_products_sync_legacy_price|CREATE TRIGGER tr_products_sync_legacy_price BEFORE INSERT OR UPDATE OF price, yemeni_price ON products FOR EACH ROW EXECUTE FUNCTION sync_product_legacy_price()
+ROLLBACK
