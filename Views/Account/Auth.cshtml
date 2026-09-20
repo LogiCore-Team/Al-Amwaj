@@ -1,57 +1,112 @@
 @model AlAmwaj.Controllers.AccountController.LoginModel
 @{
+    Layout = "~/Views/Shared/_AdminAuthLayout.cshtml";
     var returnUrl = ViewData["ReturnUrl"]?.ToString() ?? "/Admin";
     var isAdminSignIn = ViewData["AdminSignIn"] as bool? ?? false;
     ViewData["Title"] = isAdminSignIn ? "تسجيل دخول الإدارة" : "تسجيل الدخول";
+    var iconSprite = Url.Content("~/images/icons/lucide-admin.svg?v=c6698be8f36d");
 }
 
-<section class="mx-auto max-w-md px-4 py-16 sm:px-6" aria-labelledby="auth-title">
-    <div class="rounded-lg border border-slate-200 bg-white p-6 shadow-[0_2px_8px_rgba(10,42,80,0.08)] sm:p-8">
-        <header class="text-center">
-            <p class="text-[13px] font-medium text-[#1B5FA8]">محلات الأمواج</p>
-            <h1 id="auth-title" class="mt-2 text-[28px] font-bold text-[#0A2A50]">
-                @(isAdminSignIn ? "تسجيل دخول الإدارة" : "تسجيل الدخول")
-            </h1>
-            <p class="mt-2 text-sm leading-7 text-[#6B7280]">
-                أدخل رقم الجوال وكلمة المرور للمتابعة.
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/admin-auth.css" asp-append-version="true" />
+}
+
+<section class="admin-auth" aria-labelledby="auth-title">
+    <div class="admin-auth__brand" aria-label="محلات الأمواج">
+        <img src="~/images/al-amwaj-logo.webp" asp-append-version="true" width="72" height="72" alt="" decoding="async" />
+        <div>
+            <strong>محلات الأمواج</strong>
+            <span>@(isAdminSignIn ? "لوحة الإدارة" : "تسجيل الدخول")</span>
+        </div>
+    </div>
+
+    <div class="admin-auth__card">
+        <header class="admin-auth__header">
+            <span class="admin-auth__eyebrow">دخول آمن</span>
+            <h1 id="auth-title">@(isAdminSignIn ? "تسجيل دخول الإدارة" : "تسجيل الدخول")</h1>
+            <p>
+                @(isAdminSignIn
+                    ? "أدخل رقم الجوال وكلمة المرور للمتابعة إلى لوحة الإدارة."
+                    : "أدخل رقم الجوال وكلمة المرور للمتابعة.")
             </p>
         </header>
 
-        <form asp-controller="Account" asp-action="Login" asp-route-returnUrl="@returnUrl" method="post" asp-antiforgery="true" class="mt-8 space-y-5">
-            <div asp-validation-summary="ModelOnly" class="text-sm leading-6 text-[#D93025]" role="alert"></div>
+        <form asp-controller="Account"
+              asp-action="Login"
+              asp-route-returnUrl="@returnUrl"
+              method="post"
+              asp-antiforgery="true"
+              class="admin-auth__form"
+              data-admin-auth-form
+              aria-busy="false">
+            <div asp-validation-summary="ModelOnly"
+                 class="admin-validation-summary"
+                 data-admin-auth-validation-summary
+                 role="alert"
+                 tabindex="-1"></div>
 
-            <div>
-                <label asp-for="Phone" class="mb-2 block text-sm font-semibold text-[#1A1A1A]">رقم الجوال</label>
-                <input asp-for="Phone"
-                       type="tel"
-                       inputmode="tel"
-                       autocomplete="username"
-                       required
-                       autofocus
-                       class="min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-base text-[#1A1A1A] outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2" />
-                <span asp-validation-for="Phone" class="mt-1 block text-sm text-[#D93025]"></span>
+            <div class="admin-field">
+                <label asp-for="Phone" class="admin-field__label">رقم الجوال</label>
+                <div class="admin-auth__input-wrap">
+                    <svg aria-hidden="true" focusable="false">
+                        <use href="@(iconSprite)#smartphone"></use>
+                    </svg>
+                    <input asp-for="Phone"
+                           class="admin-control admin-auth__control"
+                           type="tel"
+                           inputmode="tel"
+                           autocomplete="username"
+                           aria-describedby="Phone-error"
+                           required
+                           autofocus />
+                </div>
+                <span asp-validation-for="Phone" id="Phone-error" class="admin-field__error"></span>
             </div>
 
-            <div>
-                <label asp-for="Password" class="mb-2 block text-sm font-semibold text-[#1A1A1A]">كلمة المرور</label>
-                <input asp-for="Password"
-                       type="password"
-                       autocomplete="current-password"
-                       required
-                       class="min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-base text-[#1A1A1A] outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2" />
-                <span asp-validation-for="Password" class="mt-1 block text-sm text-[#D93025]"></span>
+            <div class="admin-field">
+                <label asp-for="Password" class="admin-field__label">كلمة المرور</label>
+                <div class="admin-auth__input-wrap">
+                    <svg aria-hidden="true" focusable="false">
+                        <use href="@(iconSprite)#lock-keyhole"></use>
+                    </svg>
+                    <input asp-for="Password"
+                           class="admin-control admin-auth__control"
+                           type="password"
+                           autocomplete="current-password"
+                           aria-describedby="Password-error"
+                           required />
+                </div>
+                <span asp-validation-for="Password" id="Password-error" class="admin-field__error"></span>
             </div>
 
-            <label class="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-[#1A1A1A]">
-                <input asp-for="RememberMe"
-                       class="size-5 rounded border-slate-300 text-[#1B5FA8] focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2" />
-                <span>تذكرني لمدة 7 أيام</span>
+            <label class="admin-auth__remember">
+                <input asp-for="RememberMe" />
+                <span>
+                    <strong>تذكرني</strong>
+                    <small>احتفظ بتسجيل الدخول لمدة 7 أيام على هذا الجهاز.</small>
+                </span>
             </label>
 
-            <button type="submit"
-                    class="min-h-11 w-full rounded-lg bg-[#0A2A50] px-5 py-3 text-base font-semibold text-white shadow-[0_2px_8px_rgba(10,42,80,0.08)] transition-transform duration-200 hover:bg-[#1B5FA8] hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
-                تسجيل الدخول
+            <button class="admin-button admin-auth__submit"
+                    type="submit"
+                    data-admin-auth-submit
+                    data-admin-pending-label="جارٍ تسجيل الدخول...">
+                <svg aria-hidden="true" focusable="false">
+                    <use href="@(iconSprite)#log-in"></use>
+                </svg>
+                <span data-admin-auth-submit-label>تسجيل الدخول</span>
             </button>
         </form>
     </div>
+
+    <p class="admin-auth__privacy">
+        <svg aria-hidden="true" focusable="false">
+            <use href="@(iconSprite)#shield-check"></use>
+        </svg>
+        هذه الصفحة مخصصة للمستخدمين المخولين فقط.
+    </p>
 </section>
+
+@section Scripts {
+    <script src="~/js/pages/admin-auth.js" asp-append-version="true" defer></script>
+}

@@ -1,7 +1,6 @@
 @model AlAmwaj.Models.Admin.NewSaleViewModel
 @inject AlAmwaj.Core.Capabilities.ICapabilityEvaluator CapabilityEvaluator
 @{
-    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
     var sale = Model.Sale;
     var openSalesDay = Model.SalesDay;
     var isEdit = Model.IsExistingDraft;

@@ -1,0 +1,112 @@
+@using AlAmwaj.Models.Admin
+@model AdminProductEditorViewModel
+@inject AlAmwaj.Core.Capabilities.ICapabilityEvaluator CapabilityEvaluator
+@{
+    var canManageBrands = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.ProductBrands);
+    var canSellRetail = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.RetailSelling);
+    var categories = ViewBag.Categories ?? ViewBag.Categoryid ?? Enumerable.Empty<object>();
+    var prefix = ViewData.TemplateInfo.HtmlFieldPrefix;
+    var idPrefix = string.IsNullOrEmpty(prefix) ? string.Empty : prefix + "_";
+    var sprite = Url.Content("~/images/icons/lucide-admin.svg?v=c6698be8f36d");
+}
+
+<section class="admin-product-card" aria-labelledby="@(idPrefix)product-details-title">
+    <header class="admin-product-card__header">
+        <h2 id="@(idPrefix)product-details-title">بيانات المنتج</h2>
+        <p>الحقول المعلّمة مطلوبة. السعران مستقلان ولا يتم تحويل أحدهما إلى الآخر.</p>
+    </header>
+    <div class="admin-product-fields">
+        <div class="admin-field">
+            <label asp-for="Name" class="admin-field__label">اسم المنتج *</label>
+            <input asp-for="Name" class="admin-control" required maxlength="255" autocomplete="off" />
+            <span asp-validation-for="Name" class="admin-field__error"></span>
+        </div>
+        <div class="admin-field">
+            <label asp-for="Categoryid" class="admin-field__label">التصنيف *</label>
+            <select asp-for="Categoryid" asp-items="@(new SelectList(categories, "Id", "Name"))" class="admin-control" required>
+                <option value="">اختر التصنيف</option>
+            </select>
+            <span asp-validation-for="Categoryid" class="admin-field__error"></span>
+        </div>
+        <div class="admin-field">
+            <label asp-for="Company" class="admin-field__label">الشركة <span>اختياري</span></label>
+            <input asp-for="Company" class="admin-control" maxlength="150" autocomplete="organization" />
+            <span asp-validation-for="Company" class="admin-field__error"></span>
+        </div>
+        @if (canManageBrands)
+        {
+            <div class="admin-field">
+                <label asp-for="Brand" class="admin-field__label">الماركة <span>اختياري</span></label>
+                <input asp-for="Brand" class="admin-control" maxlength="150" list="@(idPrefix)brands-list" autocomplete="off" />
+                <datalist id="@(idPrefix)brands-list">
+                    @if (ViewBag.Brands is IEnumerable<string> brands) { foreach (var brand in brands) { <option value="@brand"></option> } }
+                </datalist>
+                <span asp-validation-for="Brand" class="admin-field__error"></span>
+            </div>
+        }
+        <div class="admin-field admin-field--wide">
+            <label asp-for="Description" class="admin-field__label">الوصف <span>اختياري</span></label>
+            <textarea asp-for="Description" class="admin-control" rows="5"></textarea>
+            <span asp-validation-for="Description" class="admin-field__error"></span>
+        </div>
+        <div class="admin-field">
+            <label asp-for="YemeniPrice" class="admin-field__label">السعر اليمني *</label>
+            <input asp-for="YemeniPrice" class="admin-control" type="number" min="0.01" max="9999999999999999.99" step="0.01" required inputmode="decimal" />
+            <span asp-validation-for="YemeniPrice" class="admin-field__error"></span>
+        </div>
+        <div class="admin-field">
+            <label asp-for="SaudiPrice" class="admin-field__label">السعر السعودي *</label>
+            <input asp-for="SaudiPrice" class="admin-control" type="number" min="0.01" max="9999999999999999.99" step="0.01" required inputmode="decimal" />
+            <span asp-validation-for="SaudiPrice" class="admin-field__error"></span>
+        </div>
+        <label class="admin-product-toggle admin-field--wide">
+            <input asp-for="IsActive" type="checkbox" />
+            <span><strong>المنتج نشط</strong><small>الحالة مستقلة عن كمية المخزون.</small></span>
+        </label>
+    </div>
+</section>
+
+<section class="admin-product-card" aria-labelledby="@(idPrefix)inventory-title">
+    <header class="admin-product-card__header"><h2 id="@(idPrefix)inventory-title">المخزون والتعبئة</h2></header>
+    <div class="admin-product-fields">
+        <div class="admin-field">
+            <label asp-for="StockUnit" class="admin-field__label">الوحدة *</label>
+            <select asp-for="StockUnit" class="admin-control" required data-stock-unit><option value="Piece">قطعة</option><option value="Ml">مل</option></select>
+            <span asp-validation-for="StockUnit" class="admin-field__error"></span>
+        </div>
+        <div class="admin-field" data-volume-field>
+            <label asp-for="VolumeMl" class="admin-field__label">حجم العبوة (مل)</label>
+            <input asp-for="VolumeMl" class="admin-control" type="number" min="1" max="1000000" data-base-volume />
+            <span asp-validation-for="VolumeMl" class="admin-field__error"></span>
+        </div>
+        <div class="admin-field">
+            <label asp-for="Stockquantity" class="admin-field__label">الكمية *</label>
+            <input asp-for="Stockquantity" class="admin-control" type="number" min="0" max="1000000" required readonly="@(Model is AdminProductEditInputViewModel)" />
+            <span asp-validation-for="Stockquantity" class="admin-field__error"></span>
+            @if (Model is AdminProductEditInputViewModel) { <small>يُعدّل الرصيد من نموذج تسوية المخزون المنفصل.</small> }
+        </div>
+        @if (canSellRetail)
+        {
+            <label class="admin-product-toggle admin-field--wide"><input asp-for="IsRetailEnabled" type="checkbox" data-retail-toggle /><span><strong>تفعيل البيع بالتجزئة</strong></span></label>
+            <div class="admin-retail admin-field--wide" data-retail-prices>
+                <div class="admin-retail__header"><h3>أسعار التجزئة</h3><button type="button" class="admin-button admin-button--secondary" data-add-retail>إضافة سعر</button></div>
+                <div data-retail-list>
+                    @for (var index = 0; index < Model.RetailPrices.Count; index++)
+                    {
+                        var rowName = (string.IsNullOrEmpty(prefix) ? string.Empty : prefix + ".") + $"RetailPrices[{index}]";
+                        <div class="admin-retail__row" data-retail-row role="group" aria-label="سعر التجزئة @(index + 1)">
+                            <input name="@(rowName).Id" value="@Model.RetailPrices[index].Id" type="hidden" data-retail-id />
+                            <label class="admin-field"><span>الحجم (مل)</span><input name="@(rowName).SizeMl" value="@Model.RetailPrices[index].SizeMl" class="admin-control" type="number" min="1" max="1000000" data-retail-size /></label>
+                            <label class="admin-field"><span>السعر</span><input name="@(rowName).Price" value="@Model.RetailPrices[index].Price" class="admin-control" type="number" min="0.01" max="1000000" step="0.01" data-retail-price /></label>
+                            <label class="admin-retail__active"><input name="@(rowName).IsActive" type="checkbox" value="true" checked="@Model.RetailPrices[index].IsActive" data-retail-active /> نشط</label>
+                            <input name="@(rowName).IsActive" type="hidden" value="false" data-retail-active-false />
+                            <button type="button" class="admin-icon-button" data-remove-retail aria-label="إزالة سعر التجزئة @(index + 1)"><svg aria-hidden="true"><use href="@(sprite)#trash-2"></use></svg></button>
+                        </div>
+                    }
+                </div>
+                <span asp-validation-for="RetailPrices" class="admin-field__error"></span>
+                <template data-retail-template><div class="admin-retail__row" data-retail-row><label class="admin-field"><span>الحجم (مل)</span><input class="admin-control" type="number" min="1" max="1000000" data-retail-size /></label><label class="admin-field"><span>السعر</span><input class="admin-control" type="number" min="0.01" max="1000000" step="0.01" data-retail-price /></label><label class="admin-retail__active"><input type="checkbox" value="true" checked data-retail-active /> نشط</label><input type="hidden" value="false" data-retail-active-false /><button type="button" class="admin-icon-button" data-remove-retail aria-label="إزالة سعر التجزئة"><svg aria-hidden="true"><use href="@(sprite)#trash-2"></use></svg></button></div></template>
+            </div>
+        }
+    </div>
+</section>

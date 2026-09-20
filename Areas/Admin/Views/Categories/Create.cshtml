@@ -2,116 +2,137 @@
 @inject AlAmwaj.Core.Capabilities.ICapabilityEvaluator CapabilityEvaluator
 @{
     ViewData["Title"] = "إضافة تصنيف جديد";
-    var hasValidationErrors = ViewData.ModelState.ErrorCount > 0;
+    ViewData["AdminPageTitle"] = "إضافة تصنيف جديد";
+    ViewData["AdminPageDescription"] = "أضف اسماً واضحاً ووصفاً اختيارياً وصورة تساعد على تمييز التصنيف داخل الكتالوج.";
+
     var categoryImagesEnabled = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.CategoryImages);
+    var iconSprite = Url.Content("~/images/icons/lucide-admin.svg?v=c6698be8f36d");
+    var placeholderImage = Url.Content("~/images/placeholder-product.svg");
 }
 
 @section Styles {
-    <link rel="stylesheet" href="~/css/admin/categories.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages/admin-category-create.css" asp-append-version="true" />
 }
 
 @section Breadcrumb {
-    <span>/</span>
+    <span aria-hidden="true">/</span>
     <a asp-action="Index">التصنيفات</a>
-    <span>/</span>
-    <span>إضافة تصنيف</span>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">إضافة تصنيف</span>
 }
 
-<section class="yq-categories-create" aria-labelledby="categoryCreateTitle">
-    <header class="yq-categories-hero yq-categories-create__hero">
-        <div class="yq-categories-hero__content">
-            <span class="yq-categories-eyebrow">إدارة الكتالوج</span>
-            <h2 id="categoryCreateTitle">إضافة تصنيف جديد</h2>
-            <p>أنشئ مجموعة واضحة للمنتجات مع اسم دقيق، وصف يساعد فريق الإدارة، وصورة مناسبة لعرض التصنيف داخل الكتالوج.</p>
-        </div>
+<section class="admin-category-form-page" data-admin-category-page>
+    <partial name="_AdminPageHeader" />
 
-    </header>
+    <form asp-action="Create"
+          method="post"
+          enctype="multipart/form-data"
+          asp-antiforgery="true"
+          class="admin-category-form"
+          data-admin-category-form
+          data-admin-validation-form>
+        <div asp-validation-summary="All"
+             class="admin-validation-summary"
+             data-admin-validation-summary></div>
 
-    <form asp-action="Create" method="post" enctype="multipart/form-data" class="yq-category-form"
-          data-category-action-state="create">
-        @if (hasValidationErrors)
-        {
-            <div asp-validation-summary="All" class="yaqut-alert yaqut-alert--danger yq-category-form__summary" role="alert"></div>
-        }
+        <div class="admin-category-form__layout">
+            <section class="admin-category-form__card" aria-labelledby="category-details-title">
+                <header class="admin-category-form__card-header">
+                    <span class="admin-category-form__card-icon" aria-hidden="true">
+                        <svg focusable="false"><use href="@(iconSprite)#tags"></use></svg>
+                    </span>
+                    <div>
+                        <h2 id="category-details-title">بيانات التصنيف</h2>
+                        <p>الاسم مطلوب، بينما يمكنك ترك الوصف فارغاً.</p>
+                    </div>
+                </header>
 
-        <div class="yq-category-form__layout">
-            <div class="yq-category-form__main">
-                <section class="yq-category-form__section" aria-labelledby="categoryDetailsTitle">
-                    <div class="yq-category-form__section-head">
-                        <span class="yq-category-form__section-icon">
-                            <i class="bi bi-card-text" aria-hidden="true"></i>
-                        </span>
-                        <div>
-                            <h3 id="categoryDetailsTitle">بيانات التصنيف</h3>
-                            <p>استخدم تسمية مختصرة ووصفا واضحا حتى يسهل تنظيم المنتجات وربطها بالتصنيف الصحيح.</p>
-                        </div>
+                <div class="admin-category-form__fields">
+                    <div class="admin-field">
+                        <label asp-for="Name" class="admin-field__label">
+                            اسم التصنيف
+                            <span class="admin-field__required" aria-hidden="true">*</span>
+                        </label>
+                        <input asp-for="Name"
+                               class="admin-control"
+                               type="text"
+                               required
+                               aria-required="true"
+                               autocomplete="off"
+                               aria-describedby="category-name-help category-name-error" />
+                        <p id="category-name-help" class="admin-field__help">استخدم اسماً قصيراً وواضحاً يظهر في لوحة الإدارة والمتجر.</p>
+                        <span asp-validation-for="Name" id="category-name-error" class="admin-field__error"></span>
                     </div>
 
-                    <div class="yq-category-form__fields">
-                        <div class="yaqut-form-group yq-category-field">
-                            <label asp-for="Name" class="yaqut-form-label">اسم التصنيف</label>
-                            <input asp-for="Name" type="text" required class="yaqut-form-input" autocomplete="off" aria-describedby="NameHelp NameValidation" />
-                            <span id="NameHelp" class="yq-category-help">اختر اسما واضحا ومناسبا للظهور في صفحات الإدارة والمتجر.</span>
-                            <span asp-validation-for="Name" id="NameValidation" class="yq-category-validation"></span>
-                        </div>
-
-                        <div class="yaqut-form-group yq-category-field">
-                            <label asp-for="Description" class="yaqut-form-label">الوصف</label>
-                            <textarea asp-for="Description" rows="6" class="yaqut-form-input" aria-describedby="DescriptionHelp DescriptionValidation"></textarea>
-                            <span id="DescriptionHelp" class="yq-category-help">أضف وصفا موجزا لطبيعة المنتجات التي ستندرج تحت هذا التصنيف.</span>
-                            <span asp-validation-for="Description" id="DescriptionValidation" class="yq-category-validation"></span>
-                        </div>
+                    <div class="admin-field">
+                        <label asp-for="Description" class="admin-field__label">الوصف <span class="admin-category-form__optional">اختياري</span></label>
+                        <textarea asp-for="Description"
+                                  class="admin-control"
+                                  rows="6"
+                                  aria-describedby="category-description-help category-description-error"></textarea>
+                        <p id="category-description-help" class="admin-field__help">اكتب وصفاً موجزاً يوضح طبيعة المنتجات التابعة لهذا التصنيف.</p>
+                        <span asp-validation-for="Description" id="category-description-error" class="admin-field__error"></span>
                     </div>
-                </section>
-            </div>
+                </div>
+            </section>
 
             @if (categoryImagesEnabled)
             {
-            <aside class="yq-category-form__media" aria-labelledby="categoryImageTitle">
-                <section class="yq-category-form__section yq-category-form__section--sticky">
-                    <div class="yq-category-form__section-head">
-                        <span class="yq-category-form__section-icon">
-                            <i class="bi bi-image" aria-hidden="true"></i>
+                <aside class="admin-category-form__card admin-category-form__media" aria-labelledby="category-image-title">
+                    <header class="admin-category-form__card-header">
+                        <span class="admin-category-form__card-icon" aria-hidden="true">
+                            <svg focusable="false"><use href="@(iconSprite)#image"></use></svg>
                         </span>
                         <div>
-                            <h3 id="categoryImageTitle">صورة التصنيف</h3>
-                            <p>اختر صورة تساعد فريق الإدارة والعملاء على تمييز المجموعة بسرعة.</p>
+                            <h2 id="category-image-title">صورة التصنيف</h2>
+                            <p>يمكنك إضافة صورة واحدة، أو حفظ التصنيف من دون صورة مخصصة.</p>
                         </div>
+                    </header>
+
+                    <div class="admin-category-form__preview">
+                        <img src="@placeholderImage"
+                             alt="معاينة صورة التصنيف"
+                             width="600"
+                             height="600"
+                             decoding="async"
+                             data-admin-image-preview
+                             data-admin-image-original="@placeholderImage"
+                             data-admin-image-fallback="@placeholderImage" />
                     </div>
 
-                    <div class="yq-category-upload">
-                        <div class="yq-category-upload__preview">
-                            <img id="imagePreview" src="/images/placeholder-product.svg" alt="معاينة صورة التصنيف" />
-                        </div>
-
-                        <div class="yq-category-upload__control">
-                            <label asp-for="ImageFile" class="yq-category-upload__label">
-                                <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>
-                                <span>اختيار صورة</span>
-                            </label>
-                            <input asp-for="ImageFile" type="file" accept="image/*" id="imageInput" data-yaqut-image-input="imagePreview" aria-describedby="ImageFileHelp ImageFileValidation" />
-                            <span id="ImageFileHelp" class="yq-category-help">JPG, PNG, WebP — الحد الأقصى 5MB.</span>
-                            <span asp-validation-for="ImageFile" id="ImageFileValidation" class="yq-category-validation"></span>
-                        </div>
+                    <div class="admin-field">
+                        <label asp-for="ImageFile" class="admin-field__label">اختيار صورة <span class="admin-category-form__optional">اختياري</span></label>
+                        <input asp-for="ImageFile"
+                               class="admin-control admin-category-form__file"
+                               type="file"
+                               accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                               aria-describedby="category-image-help category-image-error"
+                               data-admin-image-input />
+                        <p id="category-image-help" class="admin-field__help">الصيغ المقبولة: JPG أو PNG أو WebP. تُحفظ الصورة بصيغة WebP ضمن 600×600 وبحجم لا يتجاوز 80KB.</p>
+                        <span asp-validation-for="ImageFile" id="category-image-error" class="admin-field__error"></span>
                     </div>
-                </section>
-            </aside>
+                </aside>
             }
         </div>
 
-        <div class="yq-category-form__actions" aria-label="إجراءات إنشاء التصنيف">
-            <a asp-action="Index" class="btn-yaqut-outline">
-                <i class="bi bi-x-lg" aria-hidden="true"></i>
-                <span>إلغاء</span>
-            </a>
-            <button type="submit" class="btn-yaqut-gold" data-category-action-submit disabled>
-                <i class="bi bi-check2-circle" aria-hidden="true"></i>
-                <span>حفظ التصنيف</span>
-            </button>
+        <div class="admin-category-form__actions" aria-label="إجراءات إنشاء التصنيف">
+            <p class="admin-category-form__status" role="status" aria-live="polite" data-admin-form-status></p>
+            <div class="admin-category-form__buttons">
+                <a asp-action="Index" class="admin-button admin-button--secondary">
+                    <svg aria-hidden="true" focusable="false"><use href="@(iconSprite)#x"></use></svg>
+                    <span>إلغاء</span>
+                </a>
+                <button type="submit"
+                        class="admin-button admin-button--primary"
+                        data-admin-pending-label="جارٍ الحفظ...">
+                    <svg aria-hidden="true" focusable="false"><use href="@(iconSprite)#save"></use></svg>
+                    <span data-admin-button-label>حفظ التصنيف</span>
+                </button>
+            </div>
         </div>
     </form>
 </section>
 
 @section Scripts {
-    <script src="~/js/admin/categories/form-action-state.js" asp-append-version="true"></script>
+    <script src="~/js/pages/admin-category-form.js" asp-append-version="true" defer></script>
 }

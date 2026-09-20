@@ -8,7 +8,7 @@
         Uri.TryCreate(productImagePath, UriKind.Absolute, out var productImageUri) &&
         (productImageUri.Scheme == Uri.UriSchemeHttp || productImageUri.Scheme == Uri.UriSchemeHttps);
     var imageUrl = !hasProductImage
-        ? Url.Content("~/images/al-amwaj-logo.webp")
+        ? Url.Content("~/images/al-amwaj-logo.webp?v=2ff4e3f44265")
         : isAbsoluteWebImage || productImagePath!.StartsWith('/')
             ? productImagePath
             : Url.Content("~/" + productImagePath.TrimStart('/'));
@@ -60,6 +60,7 @@
                     <div class="absolute inset-6 rounded-lg border border-white bg-white shadow-[0_2px_8px_rgba(10,42,80,0.08)] sm:inset-8" aria-hidden="true"></div>
                     <img class="absolute h-3/5 w-3/5 object-contain opacity-[0.06]"
                          src="~/images/al-amwaj-logo.webp"
+                         asp-append-version="true"
                          alt=""
                          width="600"
                          height="600"
@@ -70,7 +71,8 @@
                          alt="@imageAlt"
                          width="600"
                          height="600"
-                         loading="lazy"
+                         loading="eager"
+                         fetchpriority="high"
                          decoding="async" />
                 </div>
             </figure>
@@ -107,13 +109,13 @@
                     </section>
                 }
 
-                <p class="mt-8 flex min-h-11 items-center gap-3 rounded-lg border border-[#E3E9EF] bg-[#F6F9FC] px-4 py-2 text-base font-medium @(isAvailable ? "text-[#1E8E3E]" : "text-[#D93025]")">
+                <p class="mt-8 flex min-h-11 items-center gap-3 rounded-lg border px-4 py-2 text-base font-medium @(isAvailable ? "border-[#1E8E3E] bg-[#EAF7EE] text-[#1A1A1A]" : "border-[#E3E9EF] bg-[#F6F9FC] text-[#D93025]")">
                     <span class="h-3 w-3 shrink-0 rounded-full @(isAvailable ? "bg-[#1E8E3E]" : "bg-[#D93025]")" aria-hidden="true"></span>
                     @(isAvailable ? "متوفر للطلب" : "غير متوفر حالياً")
                 </p>
 
                 <button type="button"
-                        class="mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[#0A2A50] px-4 py-3 text-base font-medium text-white shadow-[0_2px_8px_rgba(10,42,80,0.08)] transition-shadow duration-200 hover:bg-[#1B5FA8] hover:shadow-md active:scale-95 data-[cart-feedback-active=true]:bg-[#1E8E3E] data-[cart-feedback-active=true]:hover:bg-[#1E8E3E] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-[#0A2A50] disabled:hover:shadow-[0_2px_8px_rgba(10,42,80,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2 sm:w-auto sm:min-w-48"
+                        class="mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[#0A2A50] px-4 py-3 text-base font-medium text-white shadow-[0_2px_8px_rgba(10,42,80,0.08)] transition-shadow duration-200 hover:bg-[#1B5FA8] hover:shadow-md active:scale-95 data-[cart-feedback-active=true]:bg-[#EAF7EE] data-[cart-feedback-active=true]:text-[#1A1A1A] data-[cart-feedback-active=true]:hover:bg-[#EAF7EE] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-[#0A2A50] disabled:hover:shadow-[0_2px_8px_rgba(10,42,80,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2 sm:w-auto sm:min-w-48"
                         disabled="@(!isAvailable)"
                         aria-disabled="@(!isAvailable ? "true" : "false")"
                         aria-label="@(isAvailable ? $"أضف {Model.Name} إلى الطلب" : $"{Model.Name} غير متوفر حالياً")"
@@ -127,7 +129,7 @@
                               data-add-to-order-label>
                             @(isAvailable ? "أضف إلى الطلب" : "غير متوفر حالياً")
                         </span>
-                        <span class="col-start-1 row-start-1 flex items-center justify-center gap-2 opacity-0 transition-opacity duration-200 motion-reduce:transition-none"
+                        <span class="col-start-1 row-start-1 flex items-center justify-center gap-2 text-[#1A1A1A] opacity-0 transition-opacity duration-200 motion-reduce:transition-none"
                               data-add-to-order-success>
                             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6" />

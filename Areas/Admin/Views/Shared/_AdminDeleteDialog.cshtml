@@ -1,0 +1,79 @@
+@{
+    var dialogId = ViewData["AdminDialogId"]?.ToString() ?? "admin-delete-dialog";
+    var titleId = $"{dialogId}-title";
+    var descriptionId = $"{dialogId}-description";
+    var title = ViewData["AdminDialogTitle"]?.ToString() ?? "تأكيد الإجراء";
+    var description = ViewData["AdminDialogDescription"]?.ToString() ?? "راجع التفاصيل قبل المتابعة.";
+    var confirmLabel = ViewData["AdminDialogConfirmLabel"]?.ToString() ?? "تأكيد";
+    var cancelLabel = ViewData["AdminDialogCancelLabel"]?.ToString() ?? "إلغاء";
+    var actionUrl = ViewData["AdminDialogActionUrl"]?.ToString();
+    var blockedMessage = ViewData["AdminDialogBlockedMessage"]?.ToString();
+    var hiddenFields = ViewData["AdminDialogHiddenFields"] as Microsoft.AspNetCore.Html.IHtmlContent;
+    var entityFieldName = ViewData["AdminDialogEntityFieldName"]?.ToString();
+    var entityFieldValue = ViewData["AdminDialogEntityFieldValue"]?.ToString();
+    var returnUrl = ViewData["AdminDialogReturnUrl"]?.ToString();
+    var canSubmit = !string.IsNullOrWhiteSpace(actionUrl) && string.IsNullOrWhiteSpace(blockedMessage);
+    var iconSprite = Url.Content("~/images/icons/lucide-admin.svg?v=c6698be8f36d");
+}
+
+<dialog id="@dialogId"
+        class="admin-dialog"
+        aria-labelledby="@titleId"
+        aria-describedby="@descriptionId"
+        data-admin-dialog>
+    <form class="admin-dialog__panel"
+          action="@actionUrl"
+          method="post"
+          data-admin-dialog-form
+          aria-busy="false">
+        @Html.AntiForgeryToken()
+        @hiddenFields
+        @if (!string.IsNullOrWhiteSpace(entityFieldName))
+        {
+            <input type="hidden"
+                   name="@entityFieldName"
+                   value="@entityFieldValue"
+                   data-admin-dialog-entity-field />
+        }
+        @if (!string.IsNullOrWhiteSpace(returnUrl))
+        {
+            <input type="hidden" name="returnUrl" value="@returnUrl" />
+        }
+
+        <div class="admin-dialog__heading">
+            <span class="admin-dialog__symbol" aria-hidden="true">
+                <svg focusable="false">
+                    <use href="@(iconSprite)#triangle-alert"></use>
+                </svg>
+            </span>
+            <div>
+                <h2 id="@titleId" class="admin-dialog__title">@title</h2>
+                <p id="@descriptionId" class="admin-dialog__description" data-admin-dialog-description>@description</p>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(blockedMessage))
+        {
+            <p class="admin-dialog__blocked" role="alert">@blockedMessage</p>
+        }
+
+        <div class="admin-dialog__actions">
+            <button class="admin-button admin-button--secondary"
+                    type="button"
+                    data-admin-dialog-close
+                    data-admin-dialog-initial-focus>
+                @cancelLabel
+            </button>
+            <button class="admin-button admin-button--danger"
+                    type="submit"
+                    data-admin-dialog-confirm
+                    data-admin-pending-label="جارٍ التنفيذ..."
+                    disabled="@(!canSubmit)">
+                <svg aria-hidden="true" focusable="false">
+                    <use href="@(iconSprite)#trash-2"></use>
+                </svg>
+                <span data-admin-button-label>@confirmLabel</span>
+            </button>
+        </div>
+    </form>
+</dialog>

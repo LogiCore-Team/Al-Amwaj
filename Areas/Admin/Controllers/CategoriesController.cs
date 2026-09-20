@@ -88,18 +88,32 @@ public class CategoriesController : Controller
             return Forbid();
         }
 
+        AddImageValidationError(categoryVW.ImageFile);
         if (!ModelState.IsValid)
         {
             return View(categoryVW);
         }
 
-        string? imageUrl = await _ImageServes.UploadImage(categoryVW.ImageFile, "categories");
+        string? imageUrl = null;
+        if (categoryVW.ImageFile is { Length: > 0 })
+        {
+            var storedFileName = await _ImageServes.UploadImage(categoryVW.ImageFile, "categories");
+            if (storedFileName == null)
+            {
+                ModelState.AddModelError(
+                    nameof(categoryVW.ImageFile),
+                    "تعذر معالجة الصورة ضمن WebP بحجم 600×600 و80 كيلوبايت كحد أقصى.");
+                return View(categoryVW);
+            }
+
+            imageUrl = GetCategoryImageUrl(storedFileName);
+        }
 
         var model = new Category
         {
             Name = categoryVW.Name,
             Description = categoryVW.Description,
-            Imageurl = imageUrl != null ? GetCategoryImageUrl(imageUrl) : DefaultCategoryImageUrl,
+            Imageurl = imageUrl ?? DefaultCategoryImageUrl,
         };
 
         await _context.Categories.AddAsync(model);
@@ -143,6 +157,7 @@ public class CategoriesController : Controller
             return Forbid();
         }
 
+        AddImageValidationError(categoryVW.ImageFile);
         if (!ModelState.IsValid)
         {
             return View(categoryVW);
@@ -163,8 +178,15 @@ public class CategoriesController : Controller
                     "categories",
                     previousImageUrl ?? string.Empty);
 
-                if (uploadedImageUrl != null)
-                    category.Imageurl = uploadedImageUrl;
+                if (uploadedImageUrl == null)
+                {
+                    ModelState.AddModelError(
+                        nameof(categoryVW.ImageFile),
+                        "تعذر معالجة الصورة ضمن WebP بحجم 600×600 و80 كيلوبايت كحد أقصى.");
+                    return View(categoryVW);
+                }
+
+                category.Imageurl = uploadedImageUrl;
             }
             category.Name = categoryVW.Name;
             category.Description = categoryVW.Description;
@@ -206,43 +228,21 @@ public class CategoriesController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Delete(int id)
+    public IActionResult Delete(int id)
     {
-        if (!IsEnabled(CapabilityFeatureCodes.CategoryDelete))
-        {
-            return Forbid();
-        }
-
-        var category = _context.Categories.FirstOrDefault(c => c.Id == id);
-        if (category != null)
-        {
-            // لا نحذف التصنيف إذا كانت هناك منتجات مرتبطة به
-            var hasProducts = _context.Products.Any(p => p.Categoryid == id);
-            if (hasProducts)
-            {
-                TempData["Error"] = "لا يمكن حذف التصنيف لأنه يحتوي على منتجات";
-                return RedirectToAction(nameof(Index));
-            }
-            var previousImageUrl = category.Imageurl;
-            _context.Categories.Remove(category);
-            await _context.SaveChangesAsync();
-
-            if (!string.Equals(previousImageUrl, DefaultCategoryImageUrl, StringComparison.OrdinalIgnoreCase) &&
-                !string.Equals(previousImageUrl, DefaultCategoryImageUrl.TrimStart('/'), StringComparison.OrdinalIgnoreCase))
-            {
-                _ImageServes.DeleteImage("categories", previousImageUrl);
-            }
-            _invalidationService.InvalidateCatalogMetadata();
-            _invalidationService.InvalidateCategoriesList();
-            _invalidationService.InvalidateHomeShowcase();
-            TempData["Success"] = "تم حذف التصنيف بنجاح.";
-
-        }
-        return RedirectToAction(nameof(Index));
+        // Category deletion is prohibited in V1, independently of capability state.
+        return Forbid();
     }
 
     private bool IsEnabled(string featureCode) => _capabilityEvaluator.IsFeatureEnabled(featureCode);
 
     private static bool HasImageMutation(CategoryVW category) =>
         category.ImageFile is { Length: > 0 };
+
+    private void AddImageValidationError(IFormFile? imageFile)
+    {
+        var validationError = Image.GetValidationError(imageFile);
+        if (validationError != null)
+            ModelState.AddModelError(nameof(CategoryVW.ImageFile), validationError);
+    }
 }

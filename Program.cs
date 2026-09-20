@@ -296,6 +296,9 @@ builder.Services.AddScoped<CategoryServer>();
 builder.Services.Configure<ImageProcessingOptions>(
     builder.Configuration.GetSection(ImageProcessingOptions.SectionName));
 builder.Services.AddScoped<Image>();
+builder.Services.AddScoped<ProductDeletionService>();
+builder.Services.AddScoped<AuditLogReadService>();
+builder.Services.AddHostedService<ProductRetentionBackgroundService>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddLocalSiteRuntimeState();
 builder.Services.AddScoped<ISiteAccessDecisionService, SiteAccessDecisionService>();

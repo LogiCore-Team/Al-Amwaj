@@ -21,18 +21,6 @@
             <span id="storefront-cart-count-label" class="sr-only">عدد العناصر في قائمة الطلبات: 0</span>
         </button>
 
-        <a class="order-2 ms-auto inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg hover:opacity-90 hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2 md:order-3 md:ms-0"
-           asp-controller="Home"
-           asp-action="Index"
-           aria-label="العودة إلى الصفحة الرئيسية">
-            <img class="h-14 w-14 object-contain sm:h-16 sm:w-16"
-                 src="~/images/al-amwaj-logo.webp"
-                 alt="محلات الأمواج لمعدات الاصطياد"
-                 width="600"
-                 height="600"
-                 decoding="async" />
-        </a>
-
         <form class="order-3 flex basis-full items-center gap-2 md:order-2 md:min-w-0 md:flex-1 md:basis-auto"
               method="get"
               asp-controller="Products"
@@ -54,5 +42,18 @@
                 </svg>
             </button>
         </form>
+
+        <a class="order-2 ms-auto inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg hover:opacity-90 hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2 md:order-3 md:ms-0"
+           asp-controller="Home"
+           asp-action="Index"
+           aria-label="العودة إلى الصفحة الرئيسية">
+            <img class="h-14 w-14 object-contain sm:h-16 sm:w-16"
+                 src="~/images/al-amwaj-logo.webp"
+                 asp-append-version="true"
+                 alt="محلات الأمواج لمعدات الاصطياد"
+                 width="600"
+                 height="600"
+                 decoding="async" />
+        </a>
     </div>
 </header>

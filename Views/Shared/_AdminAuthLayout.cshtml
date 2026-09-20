@@ -1,0 +1,28 @@
+@{
+    var pageTitle = ViewData["Title"]?.ToString() ?? "دخول الإدارة";
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0A2A50" />
+    <title>@pageTitle - محلات الأمواج</title>
+    <link rel="icon" type="image/webp" href="~/images/al-amwaj-logo.webp" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/tailwind.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/components/admin-components.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="min-h-screen bg-[#F6F9FC] font-sans text-[#1A1A1A]">
+    <a class="fixed start-4 top-4 z-50 -translate-y-24 rounded-lg bg-[#0A2A50] px-4 py-3 font-semibold text-white opacity-0 shadow-md transition-transform duration-200 focus:translate-y-0 focus:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
+       href="#admin-auth-main">
+        تخطي إلى المحتوى
+    </a>
+
+    <main id="admin-auth-main" class="min-h-screen" tabindex="-1">
+        @RenderBody()
+    </main>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,15 +1,20 @@
-using AlAmwaj.Models;
-
 namespace AlAmwaj.Models.Admin;
 
-public class AdminProductsIndexViewModel
+public sealed class AdminProductsIndexViewModel
 {
-    public PagedResult<Product> Products { get; init; } = new();
-    public IReadOnlyList<Category> Categories { get; init; } = Array.Empty<Category>();
-    public int TotalActiveProducts { get; init; }
-    public int TotalArchivedProducts { get; init; }
-    public int LowStockCount { get; init; }
-    public int OutOfStockCount { get; init; }
+    public PagedResult<AdminProductListItemViewModel> Products { get; init; } = new();
     public string Search { get; init; } = string.Empty;
-    public DateTime? BestSellersLastUpdated { get; init; }
+}
+
+public sealed class AdminProductListItemViewModel
+{
+    public int Id { get; init; }
+    public string Name { get; init; } = string.Empty;
+    public string? Company { get; init; }
+    public string CategoryName { get; init; } = string.Empty;
+    public decimal YemeniPrice { get; init; }
+    public decimal SaudiPrice { get; init; }
+    public int StockQuantity { get; init; }
+    public bool IsActive { get; init; }
+    public string? PrimaryImageReference { get; init; }
 }

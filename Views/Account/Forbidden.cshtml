@@ -1,18 +1,35 @@
 @{
+    Layout = "~/Views/Shared/_AdminAuthLayout.cshtml";
     ViewData["Title"] = "غير مصرح بالدخول";
+    var iconSprite = Url.Content("~/images/icons/lucide-admin.svg?v=c6698be8f36d");
 }
 
-<section class="mx-auto max-w-lg px-4 py-16 text-center sm:px-6" aria-labelledby="forbidden-title">
-    <div class="rounded-lg border border-slate-200 bg-white p-8 shadow-[0_2px_8px_rgba(10,42,80,0.08)]">
-        <p class="text-[13px] font-medium text-[#D93025]">403</p>
-        <h1 id="forbidden-title" class="mt-2 text-[28px] font-bold text-[#0A2A50]">غير مصرح بالدخول</h1>
-        <p class="mt-4 text-base leading-8 text-[#6B7280]">
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/admin-forbidden.css" asp-append-version="true" />
+}
+
+<section class="admin-forbidden" aria-labelledby="forbidden-title" data-admin-forbidden-page>
+    <div class="admin-forbidden__brand" aria-label="محلات الأمواج">
+        <img src="~/images/al-amwaj-logo.webp" asp-append-version="true" width="64" height="64" alt="" decoding="async" />
+        <strong>محلات الأمواج</strong>
+    </div>
+
+    <div class="admin-forbidden__card">
+        <span class="admin-forbidden__icon" aria-hidden="true">
+            <svg focusable="false">
+                <use href="@(iconSprite)#shield-alert"></use>
+            </svg>
+        </span>
+        <p class="admin-forbidden__code">403</p>
+        <h1 id="forbidden-title">غير مصرح بالدخول</h1>
+        <p class="admin-forbidden__message">
             لا يملك هذا الحساب صلاحية الوصول إلى لوحة الإدارة.
         </p>
-        <a asp-controller="Home"
-           asp-action="Index"
-           class="mt-8 inline-flex min-h-11 items-center justify-center rounded-lg bg-[#0A2A50] px-6 py-3 text-base font-semibold text-white shadow-[0_2px_8px_rgba(10,42,80,0.08)] transition-transform duration-200 hover:bg-[#1B5FA8] hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2">
-            العودة إلى المتجر
+        <a asp-controller="Home" asp-action="Index" class="admin-button admin-forbidden__return">
+            <svg aria-hidden="true" focusable="false">
+                <use href="@(iconSprite)#chevron-right"></use>
+            </svg>
+            <span>العودة إلى المتجر</span>
         </a>
     </div>
 </section>

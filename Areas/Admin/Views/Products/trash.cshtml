@@ -1,6 +1,7 @@
 @model AlAmwaj.Models.Admin.AdminProductTrashViewModel
 @using Microsoft.AspNetCore.Mvc.ViewFeatures
 @{
+    Layout = "~/Areas/Admin/Views/Shared/_LegacyAdminLayout.cshtml";
     ViewData["Title"] = "سلة محذوفات المنتجات";
 
     const string fallbackImage = "/images/placeholder-product.svg";

@@ -1,0 +1,47 @@
+@{
+    var pageTitle = ViewData["Title"]?.ToString() ?? "لوحة التحكم";
+    var roleLabel = User.IsInRole("Developer") ? "مطور" : "مدير";
+    var iconSprite = Url.Content("~/images/icons/lucide-admin.svg?v=c6698be8f36d");
+}
+
+<header class="admin-topbar">
+    <div class="admin-topbar__heading">
+        <button class="admin-icon-button admin-topbar__menu" type="button" data-admin-sidebar-open aria-controls="admin-sidebar" aria-expanded="false" aria-label="فتح القائمة">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <use href="@(iconSprite)#menu"></use>
+            </svg>
+        </button>
+        <div>
+            <p class="admin-topbar__eyebrow">محلات الأمواج</p>
+            <p class="admin-topbar__title">@pageTitle</p>
+        </div>
+    </div>
+
+    <div class="admin-user-menu" data-admin-user-menu>
+        <button class="admin-user-menu__trigger" type="button" data-admin-user-trigger aria-haspopup="true" aria-expanded="false">
+            <span class="admin-user-menu__avatar" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                    <use href="@(iconSprite)#user-round"></use>
+                </svg>
+            </span>
+            <span class="admin-user-menu__identity">
+                <strong>@(User.Identity?.Name ?? "المستخدم")</strong>
+                <small>@roleLabel</small>
+            </span>
+            <svg class="admin-user-menu__chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <use href="@(iconSprite)#chevron-down"></use>
+            </svg>
+        </button>
+
+        <div class="admin-user-menu__panel" data-admin-user-panel hidden>
+            <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" asp-antiforgery="true">
+                <button class="admin-user-menu__logout" type="submit">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <use href="@(iconSprite)#log-out"></use>
+                    </svg>
+                    <span>تسجيل الخروج</span>
+                </button>
+            </form>
+        </div>
+    </div>
+</header>

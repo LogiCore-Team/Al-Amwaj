@@ -8,6 +8,6 @@
     font-style: normal;
     font-weight: 200 1000;
     font-display: swap;
-    src: url('../fonts/cairo-variable.ttf') format('truetype');
+    src: url('../fonts/cairo-variable.ttf?v=667c98718239') format('truetype');
   }
 }
