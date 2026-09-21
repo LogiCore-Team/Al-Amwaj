@@ -78,8 +78,8 @@ Legacy `price`, `brand`, `imageurl`, inventory, retail, sales, and timestamp fie
 - Display order check: 1 through 3.
 - Deferrable unique constraint on `(product_id, display_order)` permits transactional reordering of three images.
 - Partial unique index permits at most one primary image.
-- Deferred constraint triggers enforce 1..3 images and exactly one primary image for every retained Product.
-- Deleting the last image or leaving no primary fails at constraint evaluation.
+- The original deferred constraint triggers enforced 1..3 images and exactly one primary image. Additive migration `20260921145325_MakeProductImagesOptional` supersedes that minimum: zero images require zero primaries, while one-to-three images require exactly one primary.
+- Deleting the last image is valid after the additive migration; leaving a non-empty image set without exactly one primary still fails at constraint evaluation.
 - Selecting the first uploaded image as primary remains the future upload/application transaction's responsibility; the database enforces the required resulting state.
 
 ### `product_deletion_snapshots`
@@ -168,7 +168,7 @@ Validation sequence:
 6. Verified three-image transactional reorder through the deferrable order constraint: success.
 7. Verified YER/legacy-price synchronization while SAR remained independent: success.
 8. Verified exact 24-hour snapshot expiry: success.
-9. Verified expected rejection of invalid image sets, multiple primaries, display order outside 1..3, deleting the last image, Category deletion, normalized duplicates, non-positive prices, duplicate recoverable snapshots, and non-24-hour expiry: all passed.
+9. The original migration verification rejected deleting the last image. That historical result is superseded by `20260921145325_MakeProductImagesOptional`; multiple primaries, display order outside 1..3, Category deletion, normalized duplicates, non-positive prices, duplicate recoverable snapshots, and non-24-hour expiry remain invalid.
 10. Verified the existing-data preflight on a second disposable baseline database containing a Product: migration stopped before DDL, retained the Product, created no V1 tables, and inserted no V1 marker.
 
 The resulting V1 manifest contains 877 catalog records. PostgreSQL reports both migrations applied on the successful disposable database.

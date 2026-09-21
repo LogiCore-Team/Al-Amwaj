@@ -30,15 +30,19 @@ var builder = WebApplication.CreateBuilder(args);
 // لان PostgreSQL تطلب منك تدخل zone وهي صارمة وهذا يسبب مشكلة. يقوم هذا الكود باخبارها ان تتجاهله
 AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 
-// Increase request body size limit for file uploads
-// الملفات الي بيتم رفعها تكون اقل من 10 ميقا
+var maximumImageSourceBytes = builder.Configuration.GetValue<long>(
+    $"{ImageProcessingOptions.SectionName}:MaxUploadBytes",
+    5 * 1024 * 1024);
+var maximumProductUploadRequestBytes = checked(maximumImageSourceBytes * 3 + 1024 * 1024);
+
+// Allow three source images plus multipart overhead. Each file is validated independently by the image service.
 builder.Services.Configure<FormOptions>(options =>
 {
-    options.MultipartBodyLengthLimit = 5 * 1024 * 1024; // 5MB
+    options.MultipartBodyLengthLimit = maximumProductUploadRequestBytes;
 });
 builder.WebHost.ConfigureKestrel(options =>
 {
-    options.Limits.MaxRequestBodySize = 10 * 1024 * 1024; // 10MB
+    options.Limits.MaxRequestBodySize = maximumProductUploadRequestBytes;
 });
 
 // Add services to the container.
