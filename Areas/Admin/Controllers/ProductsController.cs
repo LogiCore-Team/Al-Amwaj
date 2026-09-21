@@ -2,12 +2,15 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using AlAmwaj.Core.Capabilities;
 using AlAmwaj.Filters;
 using AlAmwaj.Models;
 using AlAmwaj.Models.Admin;
 using AlAmwaj.Services;
 using AlAmwaj.Services.Caching;
+using Npgsql;
+using System.Security.Claims;
 
 namespace AlAmwaj.Areas.Admin.Controllers;
 
@@ -28,6 +31,7 @@ public class ProductsController : Controller
     private readonly ICacheInvalidationService _invalidationService;
     private readonly ILogger<ProductsController> _logger;
     private readonly ICapabilityEvaluator _capabilityEvaluator;
+    private readonly ProductDeletionService _productDeletionService;
 
     public ProductsController(
         ProductService productService,
@@ -38,7 +42,8 @@ public class ProductsController : Controller
         ProductCatalogService catalogService,
         ICacheInvalidationService invalidationService,
         ILogger<ProductsController> logger,
-        ICapabilityEvaluator capabilityEvaluator)
+        ICapabilityEvaluator capabilityEvaluator,
+        ProductDeletionService productDeletionService)
     {
         _productService = productService;
         _context = context;
@@ -49,6 +54,7 @@ public class ProductsController : Controller
         _invalidationService = invalidationService;
         _logger = logger;
         _capabilityEvaluator = capabilityEvaluator;
+        _productDeletionService = productDeletionService;
     }
 
     public async Task<IActionResult> Index(string? search, int page = 1, int pageSize = 10)
@@ -59,12 +65,7 @@ public class ProductsController : Controller
         if (!IsEnabled(CapabilityFeatureCodes.ProductSearchFilter))
             search = null;
 
-        var activeQuery = _context.Products
-            .AsNoTracking()
-            .Where(p => !(p.Stockquantity == 0 &&
-                (p.Imageurl == DeletedProductImagePath || p.Imageurl == DeletedProductImagePathLegacy)));
-
-        var filteredQuery = activeQuery;
+        var filteredQuery = _context.Products.AsNoTracking();
         if (!string.IsNullOrWhiteSpace(search))
         {
             search = search.Trim();
@@ -75,26 +76,32 @@ public class ProductsController : Controller
                 (p.Category != null && p.Category.Name.Contains(search)));
         }
 
-        var inventorySummary = IsEnabled(CapabilityFeatureCodes.InventoryManagement)
-            ? await GetInventorySummaryAsync()
-            : (Active: 0, Archived: 0, LowStock: 0, OutOfStock: 0);
-
         var model = new AdminProductsIndexViewModel
         {
-            Products = await PagedResult<Product>.CreateAsync(
+            Products = await PagedResult<AdminProductListItemViewModel>.CreateAsync(
                 filteredQuery
-                    .Include(p => p.Category)
                     .OrderByDescending(p => p.Createdat)
-                    .ThenBy(p => p.Name),
+                    .ThenBy(p => p.Name)
+                    .ThenBy(p => p.Id)
+                    .Select(p => new AdminProductListItemViewModel
+                    {
+                        Id = p.Id,
+                        Name = p.Name,
+                        Company = p.Company,
+                        CategoryName = p.Category.Name,
+                        YemeniPrice = p.YemeniPrice,
+                        SaudiPrice = p.SaudiPrice,
+                        StockQuantity = p.Stockquantity,
+                        IsActive = p.IsActive,
+                        PrimaryImageReference = p.ProductImages
+                            .Where(image => image.IsPrimary)
+                            .OrderBy(image => image.DisplayOrder)
+                            .Select(image => image.ImageReference)
+                            .FirstOrDefault()
+                    }),
                 page,
                 pageSize),
-            Categories = await _context.Categories.AsNoTracking().OrderBy(c => c.Name).ToListAsync(),
-            TotalActiveProducts = inventorySummary.Active,
-            TotalArchivedProducts = inventorySummary.Archived,
-            LowStockCount = inventorySummary.LowStock,
-            OutOfStockCount = inventorySummary.OutOfStock,
-            Search = search ?? string.Empty,
-            BestSellersLastUpdated = await _bestSellerService.GetLastRefreshTimeAsync()
+            Search = search ?? string.Empty
         };
 
         return View(model);
@@ -188,9 +195,7 @@ public class ProductsController : Controller
         var productvw = ToProductViewModel(input);
         ValidateRetailPrices(productvw, product: null, modelPrefix: null);
 
-        var imageError = Image.GetValidationError(input.Imagefile);
-        if (imageError != null)
-            ModelState.AddModelError(nameof(AdminProductCreateViewModel.Imagefile), imageError);
+        ValidateImageCount(input.ProductImages, existingCount: 0, nameof(AdminProductCreateViewModel.ProductImages));
 
         if (ModelState.IsValid &&
             !await _context.Categories.AsNoTracking().AnyAsync(category => category.Id == input.Categoryid!.Value))
@@ -202,6 +207,15 @@ public class ProductsController : Controller
             return await CreateValidationViewAsync(input);
 
         NormalizeRetailRows(productvw);
+        var preparedImages = await PrepareImagesAsync(input.ProductImages.NewImages, nameof(AdminProductCreateViewModel.ProductImages));
+        if (!ModelState.IsValid)
+            return await CreateValidationViewAsync(input);
+
+        var imagePlan = BuildImagePlan(input.ProductImages, [], preparedImages.Count, nameof(AdminProductCreateViewModel.ProductImages));
+        if (!ModelState.IsValid || imagePlan == null)
+            return await CreateValidationViewAsync(input);
+
+        var writtenImages = new List<string>();
         try
         {
             ValidateProductConfiguration(productvw, isCreate: true, existingProduct: null);
@@ -223,19 +237,22 @@ public class ProductsController : Controller
                 return await CreateValidationViewAsync(input);
             }
 
-            string? filename = await _imageService.UploadImage(productvw.Imagefile, "products");
             var newProduct = new Product
             {
-                Name = productvw.Name,
-                Description = productvw.Description,
-                Price = productvw.Price,
+                Name = productvw.Name.Trim(),
+                Description = NullIfWhiteSpace(productvw.Description),
+                Price = input.YemeniPrice!.Value,
+                YemeniPrice = input.YemeniPrice.Value,
+                SaudiPrice = input.SaudiPrice!.Value,
+                IsActive = input.IsActive,
                 Stockquantity = stockQuantity,
                 StockUnit = NormalizeStockUnit(productvw.StockUnit),
                 VolumeMl = NormalizeStockUnit(productvw.StockUnit) == "Ml" ? productvw.VolumeMl : null,
                 IsRetailEnabled = NormalizeStockUnit(productvw.StockUnit) == "Ml" && productvw.IsRetailEnabled,
-                Imageurl = filename != null ? "/images/products/" + filename : DeletedProductImagePath,
+                Imageurl = string.Empty,
                 Categoryid = productvw.Categoryid,
-                Brand = productvw.Brand,
+                Brand = NullIfWhiteSpace(productvw.Brand),
+                Company = NullIfWhiteSpace(input.Company),
                 Createdat = DateTime.Now
             };
 
@@ -249,8 +266,30 @@ public class ProductsController : Controller
                 });
             }
 
+            await using var transaction = await _context.Database.BeginTransactionAsync(HttpContext.RequestAborted);
             _context.Products.Add(newProduct);
-            await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync(HttpContext.RequestAborted);
+
+            foreach (var prepared in preparedImages)
+            {
+                await _imageService.SavePreparedProductImageAsync(prepared, HttpContext.RequestAborted);
+                writtenImages.Add(prepared.ImageReference);
+            }
+
+            foreach (var item in imagePlan)
+            {
+                var prepared = preparedImages[item.NewImageIndex!.Value];
+                newProduct.ProductImages.Add(new ProductImage
+                {
+                    ImageReference = prepared.ImageReference,
+                    DisplayOrder = item.DisplayOrder,
+                    IsPrimary = item.IsPrimary
+                });
+            }
+
+            newProduct.Imageurl = imagePlan.Single(item => item.IsPrimary).Reference(preparedImages);
+            await _context.SaveChangesAsync(HttpContext.RequestAborted);
+            await transaction.CommitAsync(HttpContext.RequestAborted);
             _catalogService.InvalidateMetadataCache();
             _invalidationService.InvalidateHomeShowcase();
             TempData["Success"] = "تمت إضافة المنتج بنجاح.";
@@ -262,6 +301,21 @@ public class ProductsController : Controller
             ModelState.AddModelError(nameof(AdminProductCreateViewModel.Stockquantity), "تتجاوز كمية المخزون المحسوبة النطاق الرقمي المدعوم.");
             return await CreateValidationViewAsync(input);
         }
+        catch (DbUpdateException exception) when (IsDuplicateNormalizedName(exception))
+        {
+            CleanupNewImages(writtenImages);
+            _context.ChangeTracker.Clear();
+            ModelState.AddModelError(nameof(AdminProductCreateViewModel.Name), "يوجد منتج آخر بالاسم نفسه.");
+            return await CreateValidationViewAsync(input);
+        }
+        catch (Exception exception)
+        {
+            CleanupNewImages(writtenImages);
+            _context.ChangeTracker.Clear();
+            _logger.LogError(exception, "Atomic product creation failed.");
+            ModelState.AddModelError(string.Empty, "تعذر حفظ المنتج وصوره. لم يتم إنشاء المنتج، ويمكنك المحاولة مرة أخرى.");
+            return await CreateValidationViewAsync(input);
+        }
     }
 
     public async Task<IActionResult> Edit(int id)
@@ -271,6 +325,7 @@ public class ProductsController : Controller
 
         var product = await _context.Products
             .Include(p => p.RetailPrices)
+            .Include(p => p.ProductImages)
             .SingleOrDefaultAsync(p => p.Id == id);
         if (product == null) return NotFound();
 
@@ -282,31 +337,35 @@ public class ProductsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [RequestSizeLimit(10 * 1024 * 1024)]
     public async Task<IActionResult> Edit(
-        [Bind(Prefix = nameof(AdminProductEditViewModel.Product))] ProductVW productVW)
+        [Bind(Prefix = nameof(AdminProductEditViewModel.Product))] AdminProductEditInputViewModel input)
     {
         if (!IsEnabled(CapabilityFeatureCodes.ProductEdit))
             return Forbid();
 
-        if (!IsEnabled(CapabilityFeatureCodes.ProductBrands) && HasBrandMutation(productVW.Brand) ||
-            !IsEnabled(CapabilityFeatureCodes.RetailSelling) && HasRetailMutation(productVW.IsRetailEnabled, productVW.RetailPrices))
+        if (!IsEnabled(CapabilityFeatureCodes.ProductBrands) && HasBrandMutation(input.Brand) ||
+            !IsEnabled(CapabilityFeatureCodes.RetailSelling) && HasRetailMutation(input.IsRetailEnabled, input.RetailPrices))
         {
             return Forbid();
         }
 
         var product = await _context.Products
             .Include(p => p.RetailPrices)
-            .SingleOrDefaultAsync(p => p.Id == productVW.Id);
+            .Include(p => p.ProductImages)
+            .SingleOrDefaultAsync(p => p.Id == input.Id);
         if (product == null) return NotFound();
 
         if (!IsEnabled(CapabilityFeatureCodes.ProductBrands))
-            productVW.Brand = product.Brand;
+            input.Brand = product.Brand;
 
         if (!IsEnabled(CapabilityFeatureCodes.RetailSelling))
         {
-            productVW.IsRetailEnabled = product.IsRetailEnabled;
-            productVW.RetailPrices = ToProductViewModel(product).RetailPrices;
+            input.IsRetailEnabled = product.IsRetailEnabled;
+            input.RetailPrices = ToProductEditorViewModel(product).RetailPrices;
         }
+
+        var productVW = ToProductViewModel(input);
 
         try
         {
@@ -319,9 +378,7 @@ public class ProductsController : Controller
 
         ValidateRetailPrices(productVW, product, nameof(AdminProductEditViewModel.Product));
 
-        var imageError = Image.GetValidationError(productVW.Imagefile);
-        if (imageError != null)
-            ModelState.AddModelError($"{nameof(AdminProductEditViewModel.Product)}.{nameof(ProductVW.Imagefile)}", imageError);
+        ValidateImageCount(input.ProductImages, product.ProductImages.Count, $"{nameof(AdminProductEditViewModel.Product)}.{nameof(input.ProductImages)}");
 
         if (ModelState.IsValid &&
             !await _context.Categories.AsNoTracking().AnyAsync(category => category.Id == productVW.Categoryid))
@@ -330,57 +387,107 @@ public class ProductsController : Controller
         }
 
         if (!ModelState.IsValid)
-            return await EditValidationViewAsync(productVW, product);
+            return await EditValidationViewAsync(input, product);
 
-        string? uploadedImageUrl = null;
-        var previousImageUrl = product.Imageurl;
-        var imageReferenceSaved = false;
+        var imagePrefix = $"{nameof(AdminProductEditViewModel.Product)}.{nameof(input.ProductImages)}";
+        var preparedImages = await PrepareImagesAsync(input.ProductImages.NewImages, imagePrefix);
+        var imagePlan = BuildImagePlan(input.ProductImages, product.ProductImages.ToList(), preparedImages.Count, imagePrefix);
+        if (!ModelState.IsValid || imagePlan == null)
+            return await EditValidationViewAsync(input, product);
+
+        var writtenImages = new List<string>();
+        var removedReferences = new List<string>();
         try
         {
-            string? fileName = productVW.Existingimage;
-            if (productVW.Imagefile != null && productVW.Imagefile.Length > 0)
-            {
-                uploadedImageUrl = await _imageService.UpdateImage(
-                    productVW.Imagefile,
-                    "products",
-                    fileName ?? string.Empty);
-                if (uploadedImageUrl != null)
-                    fileName = uploadedImageUrl;
-            }
-
             var stockUnit = NormalizeStockUnit(productVW.StockUnit);
-            product.Name = productVW.Name;
-            product.Description = productVW.Description;
-            product.Price = productVW.Price;
+            product.Name = productVW.Name.Trim();
+            product.Description = NullIfWhiteSpace(productVW.Description);
+            product.Price = input.YemeniPrice!.Value;
+            product.YemeniPrice = input.YemeniPrice.Value;
+            product.SaudiPrice = input.SaudiPrice!.Value;
+            product.IsActive = input.IsActive;
             product.Categoryid = productVW.Categoryid;
-            product.Brand = productVW.Brand;
+            product.Brand = NullIfWhiteSpace(productVW.Brand);
+            product.Company = NullIfWhiteSpace(input.Company);
             product.StockUnit = stockUnit;
             product.VolumeMl = stockUnit == "Ml" ? productVW.VolumeMl : null;
             product.IsRetailEnabled = stockUnit == "Ml" && productVW.IsRetailEnabled;
 
-            if (fileName == null)
-            {
-                product.Imageurl = DeletedProductImagePath;
-            }
-            else if (fileName.StartsWith("/images/", StringComparison.OrdinalIgnoreCase) || fileName.StartsWith("images/", StringComparison.OrdinalIgnoreCase))
-            {
-                product.Imageurl = fileName;
-            }
-            else
-            {
-                product.Imageurl = "/images/products/" + fileName;
-            }
-
+            await using var transaction = await _context.Database.BeginTransactionAsync(HttpContext.RequestAborted);
+            await _context.Database.ExecuteSqlRawAsync(
+                "SET CONSTRAINTS ux_product_images_product_display_order DEFERRED");
             await SyncRetailPricesAsync(product, productVW);
-            await _context.SaveChangesAsync();
-            imageReferenceSaved = true;
 
-            if (uploadedImageUrl != null &&
-                !string.Equals(previousImageUrl, DeletedProductImagePath, StringComparison.OrdinalIgnoreCase) &&
-                !string.Equals(previousImageUrl, DeletedProductImagePathLegacy, StringComparison.OrdinalIgnoreCase))
+            var currentPrimary = product.ProductImages.Single(image => image.IsPrimary);
+            var requestedPrimary = imagePlan.Single(item => item.IsPrimary);
+            if (requestedPrimary.ExistingImageId != currentPrimary.Id)
+                currentPrimary.IsPrimary = false;
+
+            // Persist core/retail values and, when needed, clear the old primary first.
+            // The filtered one-primary index is not deferrable.
+            await _context.SaveChangesAsync(HttpContext.RequestAborted);
+
+            var retainedIds = imagePlan.Where(item => item.ExistingImageId.HasValue)
+                .Select(item => item.ExistingImageId!.Value).ToHashSet();
+            foreach (var removed in product.ProductImages.Where(image => !retainedIds.Contains(image.Id)).ToList())
             {
-                _imageService.DeleteImage("products", previousImageUrl);
+                removedReferences.Add(removed.ImageReference);
+                _context.ProductImages.Remove(removed);
             }
+            await _context.SaveChangesAsync(HttpContext.RequestAborted);
+
+            foreach (var prepared in preparedImages)
+            {
+                await _imageService.SavePreparedProductImageAsync(prepared, HttpContext.RequestAborted);
+                writtenImages.Add(prepared.ImageReference);
+            }
+
+            var occupiedOrders = product.ProductImages
+                .Where(image => retainedIds.Contains(image.Id))
+                .Select(image => image.DisplayOrder)
+                .ToHashSet();
+            var availableOrders = new Queue<short>(Enumerable.Range(1, 3).Select(value => (short)value)
+                .Where(value => !occupiedOrders.Contains(value)));
+            var newImagesByIndex = new Dictionary<int, ProductImage>();
+            foreach (var item in imagePlan.Where(candidate => candidate.NewImageIndex.HasValue))
+            {
+                var newIndex = item.NewImageIndex!.Value;
+                var image = new ProductImage
+                {
+                    Product = product,
+                    ImageReference = preparedImages[newIndex].ImageReference,
+                    DisplayOrder = availableOrders.Dequeue(),
+                    IsPrimary = false
+                };
+                newImagesByIndex.Add(newIndex, image);
+                _context.ProductImages.Add(image);
+            }
+            await _context.SaveChangesAsync(HttpContext.RequestAborted);
+
+            long ResolveImageId(ProductImagePlanItem item) => item.ExistingImageId ?? newImagesByIndex[item.NewImageIndex!.Value].Id;
+            await using var reorderCommand = ((NpgsqlConnection)_context.Database.GetDbConnection()).CreateCommand();
+            reorderCommand.Transaction = (NpgsqlTransaction)transaction.GetDbTransaction();
+            var orderCases = new List<string>();
+            for (var index = 0; index < imagePlan.Count; index++)
+            {
+                orderCases.Add($"WHEN @image_id_{index} THEN @display_order_{index}");
+                reorderCommand.Parameters.AddWithValue($"image_id_{index}", ResolveImageId(imagePlan[index]));
+                reorderCommand.Parameters.AddWithValue($"display_order_{index}", imagePlan[index].DisplayOrder);
+            }
+            reorderCommand.Parameters.AddWithValue("product_id", product.Id);
+            reorderCommand.CommandText =
+                $"UPDATE product_images SET display_order = CASE id {string.Join(' ', orderCases)} ELSE display_order END WHERE product_id = @product_id";
+            await reorderCommand.ExecuteNonQueryAsync(HttpContext.RequestAborted);
+
+            var requestedPrimaryId = ResolveImageId(requestedPrimary);
+            await _context.Database.ExecuteSqlInterpolatedAsync(
+                $"UPDATE product_images SET is_primary = (id = {requestedPrimaryId}) WHERE product_id = {product.Id}");
+
+            product.Imageurl = requestedPrimary.Reference(preparedImages, product.ProductImages);
+            await _context.SaveChangesAsync(HttpContext.RequestAborted);
+            await transaction.CommitAsync(HttpContext.RequestAborted);
+
+            CleanupNewImages(removedReferences);
 
             _catalogService.InvalidateMetadataCache();
             _invalidationService.InvalidateHomeShowcase();
@@ -389,20 +496,25 @@ public class ProductsController : Controller
         }
         catch (OverflowException exception)
         {
-            _logger.LogWarning(exception, "Rejected update for product {ProductId} because a numeric value overflowed.", productVW.Id);
+            CleanupNewImages(writtenImages);
+            _logger.LogWarning(exception, "Rejected update for product {ProductId} because a numeric value overflowed.", input.Id);
             ModelState.AddModelError(string.Empty, "تتجاوز إحدى القيم الرقمية للمنتج النطاق المدعوم.");
-            return await EditValidationViewAsync(productVW, product);
+            return await ReloadEditValidationViewAsync(input.Id, input);
         }
-        catch (DbUpdateException exception)
+        catch (DbUpdateException exception) when (IsDuplicateNormalizedName(exception))
         {
-            _logger.LogWarning(exception, "Rejected update for product {ProductId} because retail pricing conflicted with persisted constraints.", productVW.Id);
-            ModelState.AddModelError(string.Empty, "تعذر حفظ أسعار التجزئة. تحقق من الأحجام والأسعار ثم أعد المحاولة.");
-            return await EditValidationViewAsync(productVW, product);
+            CleanupNewImages(writtenImages);
+            _context.ChangeTracker.Clear();
+            ModelState.AddModelError($"{nameof(AdminProductEditViewModel.Product)}.{nameof(input.Name)}", "يوجد منتج آخر بالاسم نفسه.");
+            return await ReloadEditValidationViewAsync(input.Id, input);
         }
-        finally
+        catch (Exception exception)
         {
-            if (!imageReferenceSaved && uploadedImageUrl != null)
-                _imageService.DeleteImage("products", uploadedImageUrl);
+            CleanupNewImages(writtenImages);
+            _context.ChangeTracker.Clear();
+            _logger.LogError(exception, "Atomic product update failed for {ProductId}.", input.Id);
+            ModelState.AddModelError(string.Empty, "تعذر حفظ المنتج وصوره. لم تُحفظ التغييرات، ويمكنك المحاولة مرة أخرى.");
+            return await ReloadEditValidationViewAsync(input.Id, input);
         }
     }
 
@@ -446,28 +558,83 @@ public class ProductsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Delete(int id)
+    public async Task<IActionResult> Delete(int id, string? returnUrl)
     {
         if (!IsEnabled(CapabilityFeatureCodes.ProductDelete))
             return Forbid();
 
-        var product = await _productService.GetProductByIdAsync(id);
-        if (product == null) return NotFound();
-
-        var previousImageUrl = product.Imageurl;
-        product.Imageurl = DeletedProductImagePath;
-        product.Stockquantity = 0;
-        await _context.SaveChangesAsync();
-
-        if (!string.Equals(previousImageUrl, DeletedProductImagePath, StringComparison.OrdinalIgnoreCase) &&
-            !string.Equals(previousImageUrl, DeletedProductImagePathLegacy, StringComparison.OrdinalIgnoreCase))
+        var result = await _productDeletionService.DeleteAsync(
+            id,
+            GetActorUserId(),
+            HttpContext.RequestAborted);
+        if (result.Code == ProductDeletionResultCode.ProductNotFound)
         {
-            _imageService.DeleteImage("products", previousImageUrl);
+            TempData["Error"] = "لم يعد المنتج موجوداً. تم تحديث القائمة.";
+            return RedirectToProductList(returnUrl);
         }
-        _catalogService.InvalidateMetadataCache();
-        _invalidationService.InvalidateHomeShowcase();
-        TempData["Success"] = "تم حذف المنتج بنجاح.";
-        return RedirectToAction(nameof(Index));
+
+        if (result.Code == ProductDeletionResultCode.Success)
+        {
+            _catalogService.InvalidateMetadataCache();
+            _invalidationService.InvalidateHomeShowcase();
+            TempData["Success"] = "تم حذف المنتج بأمان، ويمكن استعادته خلال 24 ساعة.";
+            TempData["ProductUndoSnapshotId"] = result.SnapshotId?.ToString("D");
+        }
+        else
+        {
+            TempData["Error"] = result.Code switch
+            {
+                ProductDeletionResultCode.BlockedByOrders => "لا يمكن حذف المنتج لارتباطه بطلبات سابقة.",
+                ProductDeletionResultCode.BlockedBySales => "لا يمكن حذف المنتج لارتباطه بمبيعات سابقة.",
+                ProductDeletionResultCode.AlreadyDeleted => "المنتج محذوف بالفعل.",
+                ProductDeletionResultCode.StorageFailure => "تعذر حفظ صور المنتج للاستعادة. لم يتم حذف المنتج.",
+                ProductDeletionResultCode.SnapshotFailure => "تعذر إنشاء نسخة الاستعادة. لم يتم حذف المنتج.",
+                ProductDeletionResultCode.ConcurrencyFailure => "تغيّرت مراجع المنتج أثناء الحذف. لم يتم حذف المنتج.",
+                _ => "تعذر حذف المنتج بأمان. لم يتم إجراء أي تغيير."
+            };
+        }
+
+        return RedirectToProductList(returnUrl);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Undo(Guid snapshotId, string? returnUrl)
+    {
+        if (!IsEnabled(CapabilityFeatureCodes.ProductDelete))
+            return Forbid();
+
+        var result = await _productDeletionService.UndoAsync(
+            snapshotId,
+            GetActorUserId(),
+            HttpContext.RequestAborted);
+        if (result.Code == ProductUndoResultCode.SnapshotNotFound)
+        {
+            TempData["Error"] = "لم تعد عملية الاستعادة متاحة.";
+            return RedirectToProductList(returnUrl);
+        }
+
+        if (result.Code == ProductUndoResultCode.Success)
+        {
+            _catalogService.InvalidateMetadataCache();
+            _invalidationService.InvalidateHomeShowcase();
+            TempData["Success"] = "تمت استعادة المنتج بنجاح.";
+        }
+        else
+        {
+            TempData["Error"] = result.Code switch
+            {
+                ProductUndoResultCode.AlreadyRestored => "تمت استعادة المنتج مسبقاً.",
+                ProductUndoResultCode.Expired => "انتهت مهلة استعادة المنتج.",
+                ProductUndoResultCode.ProductIdConflict => "تعذر الاستعادة لأن معرّف المنتج مستخدم حالياً.",
+                ProductUndoResultCode.CategoryMissing => "تعذر الاستعادة لأن التصنيف الأصلي غير موجود.",
+                ProductUndoResultCode.RestorationFailed => "تعذر استعادة بيانات المنتج أو صوره كاملة.",
+                ProductUndoResultCode.ConcurrencyFailure => "حدث تعارض أثناء الاستعادة. لم يتم إنشاء منتج جزئي.",
+                _ => "تعذر استعادة المنتج بأمان."
+            };
+        }
+
+        return RedirectToProductList(returnUrl);
     }
 
     private static ProductVW ToProductViewModel(Product product, List<int>? historicallyUsedIds = null) => new()
@@ -496,9 +663,39 @@ public class ProductsController : Controller
             .ToList()
     };
 
+    private static AdminProductEditInputViewModel ToProductEditorViewModel(Product product) => new()
+    {
+        Id = product.Id,
+        Name = product.Name,
+        Company = product.Company,
+        Description = product.Description,
+        YemeniPrice = product.YemeniPrice,
+        SaudiPrice = product.SaudiPrice,
+        IsActive = product.IsActive,
+        Stockquantity = product.Stockquantity,
+        StockUnit = product.StockUnit,
+        VolumeMl = product.VolumeMl,
+        IsRetailEnabled = product.IsRetailEnabled,
+        Categoryid = product.Categoryid,
+        Brand = product.Brand,
+        RetailPrices = product.RetailPrices.OrderBy(price => price.SizeMl).Select(price => new AdminProductCreateRetailPriceInput
+        {
+            Id = price.Id,
+            SizeMl = price.SizeMl,
+            Price = price.Price,
+            IsActive = price.IsActive
+        }).ToList(),
+        ProductImages = new AdminProductImagesInputViewModel
+        {
+            ExistingImages = product.ProductImages.OrderBy(image => image.DisplayOrder)
+                .Select(image => new AdminProductExistingImageViewModel(
+                    image.Id, image.ImageReference, image.DisplayOrder, image.IsPrimary)).ToList()
+        }
+    };
+
     private static AdminProductEditViewModel BuildEditViewModel(
         Product product,
-        ProductVW? submittedProduct = null,
+        AdminProductEditInputViewModel? submittedProduct = null,
         StockAdjustmentViewModel? submittedAdjustment = null,
         List<int>? historicallyUsedIds = null)
     {
@@ -526,7 +723,7 @@ public class ProductsController : Controller
 
         return new AdminProductEditViewModel
         {
-            Product = submittedProduct ?? ToProductViewModel(product, historicallyUsedIds),
+            Product = submittedProduct ?? ToProductEditorViewModel(product),
             StockAdjustment = submittedAdjustment ?? new StockAdjustmentViewModel
             {
                 Id = product.Id,
@@ -549,18 +746,22 @@ public class ProductsController : Controller
             .ToListAsync() : [];
     }
 
-    private static ProductVW ToProductViewModel(AdminProductCreateViewModel input) => new()
+    private IActionResult RedirectToProductList(string? returnUrl) =>
+        !string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl)
+            ? Redirect(returnUrl)
+            : RedirectToAction(nameof(Index));
+
+    private static ProductVW ToProductViewModel(AdminProductEditorViewModel input) => new()
     {
         Categoryid = input.Categoryid.GetValueOrDefault(),
         Name = input.Name ?? string.Empty,
         Description = input.Description,
-        Price = input.Price.GetValueOrDefault(),
+        Price = input.YemeniPrice.GetValueOrDefault(),
         Stockquantity = input.Stockquantity.GetValueOrDefault(),
         StockUnit = input.StockUnit ?? string.Empty,
         VolumeMl = input.VolumeMl,
         IsRetailEnabled = input.IsRetailEnabled,
         Brand = input.Brand,
-        Imagefile = input.Imagefile,
         RetailPrices = input.RetailPrices.Select(price => new ProductRetailPriceInput
         {
             Id = price.Id,
@@ -587,6 +788,17 @@ public class ProductsController : Controller
 
     private async Task<IActionResult> CreateValidationViewAsync(AdminProductCreateViewModel submitted)
     {
+        if (submitted.ProductImages.NewImages.Count > 0)
+        {
+            AddModelErrorIfAbsent(
+                $"{nameof(AdminProductCreateViewModel.ProductImages)}.{nameof(AdminProductImagesInputViewModel.NewImages)}",
+                "أعد اختيار صور المنتج قبل الحفظ لأسباب أمنية في المتصفح.");
+            submitted.ProductImages.NewImages = [];
+            submitted.ProductImages.ImageOrder = null;
+            submitted.ProductImages.PrimaryImageKey = null;
+            ModelState.Remove($"{nameof(AdminProductCreateViewModel.ProductImages)}.{nameof(AdminProductImagesInputViewModel.ImageOrder)}");
+            ModelState.Remove($"{nameof(AdminProductCreateViewModel.ProductImages)}.{nameof(AdminProductImagesInputViewModel.PrimaryImageKey)}");
+        }
         await PopulateCreateOptionsAsync();
         return View("Create", submitted);
     }
@@ -611,17 +823,48 @@ public class ProductsController : Controller
             ModelState.AddModelError(key, message);
     }
 
-    private async Task<IActionResult> EditValidationViewAsync(ProductVW submitted, Product product)
+    private async Task<IActionResult> EditValidationViewAsync(AdminProductEditInputViewModel submitted, Product product)
     {
-        ModelState.Remove($"{nameof(AdminProductEditViewModel.Product)}.{nameof(ProductVW.Stockquantity)}");
-        ModelState.Remove($"{nameof(AdminProductEditViewModel.Product)}.{nameof(ProductVW.Existingimage)}");
         submitted.Stockquantity = product.Stockquantity;
-        submitted.Existingimage = product.Imageurl;
-        var historicallyUsedIds = await GetHistoricallyUsedRetailPriceIdsAsync(product.Id);
-        foreach (var row in submitted.RetailPrices)
-            row.IsHistoricallyUsed = row.Id.HasValue && historicallyUsedIds.Contains(row.Id.Value);
+        var postedKeys = (submitted.ProductImages.ImageOrder ?? string.Empty)
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var postedExistingIds = postedKeys
+            .Where(key => key.StartsWith("existing:", StringComparison.Ordinal) && long.TryParse(key[9..], out _))
+            .Select(key => long.Parse(key[9..]))
+            .ToList();
+        var selectedImages = postedExistingIds.Count > 0
+            ? postedExistingIds.Select(id => product.ProductImages.FirstOrDefault(image => image.Id == id)).OfType<ProductImage>().ToList()
+            : product.ProductImages.OrderBy(image => image.DisplayOrder).ToList();
+        var primaryId = submitted.ProductImages.PrimaryImageKey?.StartsWith("existing:", StringComparison.Ordinal) == true &&
+                        long.TryParse(submitted.ProductImages.PrimaryImageKey[9..], out var parsedPrimaryId)
+            ? parsedPrimaryId
+            : selectedImages.FirstOrDefault(image => image.IsPrimary)?.Id ?? selectedImages.FirstOrDefault()?.Id;
+        submitted.ProductImages.ExistingImages = selectedImages.Select((image, index) =>
+            new AdminProductExistingImageViewModel(image.Id, image.ImageReference, (short)(index + 1), image.Id == primaryId)).ToList();
+        if (submitted.ProductImages.NewImages.Count > 0)
+        {
+            AddModelErrorIfAbsent(
+                $"{nameof(AdminProductEditViewModel.Product)}.{nameof(submitted.ProductImages)}.{nameof(AdminProductImagesInputViewModel.NewImages)}",
+                "أعد اختيار الصور الجديدة قبل الحفظ لأسباب أمنية في المتصفح.");
+            submitted.ProductImages.NewImages = [];
+        }
+        submitted.ProductImages.ImageOrder = string.Join(',', submitted.ProductImages.ExistingImages.Select(image => $"existing:{image.Id}"));
+        submitted.ProductImages.PrimaryImageKey = primaryId.HasValue ? $"existing:{primaryId.Value}" : null;
+        submitted.ProductImages.RetainedImageIds = selectedImages.Select(image => image.Id).ToList();
+        submitted.ProductImages.RemovedImageIds = [];
+        ModelState.Remove($"{nameof(AdminProductEditViewModel.Product)}.{nameof(submitted.ProductImages)}.{nameof(AdminProductImagesInputViewModel.ImageOrder)}");
+        ModelState.Remove($"{nameof(AdminProductEditViewModel.Product)}.{nameof(submitted.ProductImages)}.{nameof(AdminProductImagesInputViewModel.PrimaryImageKey)}");
         await PopulateEditOptionsAsync();
         return View("Edit", BuildEditViewModel(product, submittedProduct: submitted));
+    }
+
+    private async Task<IActionResult> ReloadEditValidationViewAsync(int productId, AdminProductEditInputViewModel submitted)
+    {
+        var product = await _context.Products.AsNoTracking()
+            .Include(candidate => candidate.RetailPrices)
+            .Include(candidate => candidate.ProductImages)
+            .SingleOrDefaultAsync(candidate => candidate.Id == productId);
+        return product == null ? NotFound() : await EditValidationViewAsync(submitted, product);
     }
 
     private async Task<IActionResult> StockValidationViewAsync(StockAdjustmentViewModel submitted)
@@ -629,6 +872,7 @@ public class ProductsController : Controller
         var product = await _context.Products
             .AsNoTracking()
             .Include(candidate => candidate.RetailPrices)
+            .Include(candidate => candidate.ProductImages)
             .SingleOrDefaultAsync(candidate => candidate.Id == submitted.Id);
         if (product == null)
             return NotFound();
@@ -854,6 +1098,9 @@ public class ProductsController : Controller
 
     private bool IsEnabled(string featureCode) => _capabilityEvaluator.IsFeatureEnabled(featureCode);
 
+    private int? GetActorUserId() =>
+        int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId) ? userId : null;
+
     private static bool HasBrandMutation(string? brand) => !string.IsNullOrWhiteSpace(brand);
 
     private static bool HasRetailMutation(bool isRetailEnabled, IEnumerable<ProductRetailPriceInput>? prices) =>
@@ -861,6 +1108,145 @@ public class ProductsController : Controller
 
     private static bool HasRetailMutation(bool isRetailEnabled, IEnumerable<AdminProductCreateRetailPriceInput>? prices) =>
         isRetailEnabled || prices?.Any(price => price.Id.HasValue || price.SizeMl > 0 || price.Price > 0) == true;
+
+    private void ValidateImageCount(AdminProductImagesInputViewModel images, int existingCount, string prefix)
+    {
+        images.NewImages ??= [];
+        images.RetainedImageIds ??= [];
+        images.RemovedImageIds ??= [];
+        var explicitExistingState = images.RetainedImageIds.Count > 0 || images.RemovedImageIds.Count > 0 ||
+                                    !string.IsNullOrWhiteSpace(images.ImageOrder);
+        var retainedCount = explicitExistingState ? images.RetainedImageIds.Distinct().Count() : existingCount;
+        var total = retainedCount + images.NewImages.Count;
+        if (total < 1)
+            AddModelErrorIfAbsent(prefix, "يجب الاحتفاظ بصورة واحدة على الأقل للمنتج.");
+        else if (total > 3)
+            AddModelErrorIfAbsent(prefix, "يمكن إضافة ثلاث صور كحد أقصى للمنتج.");
+    }
+
+    private async Task<List<PreparedProductImage>> PrepareImagesAsync(List<IFormFile> files, string prefix)
+    {
+        var prepared = new List<PreparedProductImage>();
+        for (var index = 0; index < files.Count; index++)
+        {
+            var result = await _imageService.PrepareProductImageAsync(files[index], HttpContext.RequestAborted);
+            if (result.Image == null)
+                AddModelErrorIfAbsent($"{prefix}.{nameof(AdminProductImagesInputViewModel.NewImages)}", result.Error!);
+            else
+                prepared.Add(result.Image);
+        }
+
+        return prepared;
+    }
+
+    private List<ProductImagePlanItem>? BuildImagePlan(
+        AdminProductImagesInputViewModel input,
+        IReadOnlyList<ProductImage> existing,
+        int newImageCount,
+        string prefix)
+    {
+        var existingById = existing.ToDictionary(image => image.Id);
+        var explicitState = input.RetainedImageIds.Count > 0 || input.RemovedImageIds.Count > 0 ||
+                            !string.IsNullOrWhiteSpace(input.ImageOrder);
+        var retainedIds = explicitState
+            ? input.RetainedImageIds.Distinct().ToList()
+            : existing.OrderBy(image => image.DisplayOrder).Select(image => image.Id).ToList();
+
+        if (retainedIds.Any(id => !existingById.ContainsKey(id)) ||
+            input.RemovedImageIds.Any(id => !existingById.ContainsKey(id)) ||
+            retainedIds.Intersect(input.RemovedImageIds).Any())
+        {
+            AddModelErrorIfAbsent(prefix, "تعذر التحقق من الصور الحالية. حدّث الصفحة وحاول مرة أخرى.");
+            return null;
+        }
+
+        var expectedKeys = retainedIds.Select(id => $"existing:{id}")
+            .Concat(Enumerable.Range(0, newImageCount).Select(index => $"new:{index}"))
+            .ToHashSet(StringComparer.Ordinal);
+        var orderedKeys = string.IsNullOrWhiteSpace(input.ImageOrder)
+            ? existing.OrderBy(image => image.DisplayOrder).Where(image => retainedIds.Contains(image.Id))
+                .Select(image => $"existing:{image.Id}")
+                .Concat(Enumerable.Range(0, newImageCount).Select(index => $"new:{index}"))
+                .ToList()
+            : input.ImageOrder.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+
+        if (orderedKeys.Count != expectedKeys.Count || orderedKeys.Distinct(StringComparer.Ordinal).Count() != orderedKeys.Count ||
+            orderedKeys.Any(key => !expectedKeys.Contains(key)))
+        {
+            AddModelErrorIfAbsent(prefix, "ترتيب الصور المرسل غير صالح.");
+            return null;
+        }
+
+        if (orderedKeys.Count is < 1 or > 3)
+        {
+            AddModelErrorIfAbsent(prefix, "يجب أن يحتوي المنتج على صورة واحدة إلى ثلاث صور.");
+            return null;
+        }
+
+        var primaryKey = input.PrimaryImageKey;
+        if (string.IsNullOrWhiteSpace(primaryKey) || !expectedKeys.Contains(primaryKey))
+        {
+            primaryKey = existing.FirstOrDefault(image => image.IsPrimary && retainedIds.Contains(image.Id)) is { } primary
+                ? $"existing:{primary.Id}"
+                : orderedKeys[0];
+        }
+
+        var plan = new List<ProductImagePlanItem>();
+        for (var order = 0; order < orderedKeys.Count; order++)
+        {
+            var key = orderedKeys[order];
+            if (key.StartsWith("existing:", StringComparison.Ordinal) && long.TryParse(key[9..], out var existingId))
+                plan.Add(new ProductImagePlanItem(existingId, null, (short)(order + 1), key == primaryKey));
+            else if (key.StartsWith("new:", StringComparison.Ordinal) && int.TryParse(key[4..], out var newIndex) && newIndex >= 0 && newIndex < newImageCount)
+                plan.Add(new ProductImagePlanItem(null, newIndex, (short)(order + 1), key == primaryKey));
+            else
+            {
+                AddModelErrorIfAbsent(prefix, "بيانات إحدى الصور غير صالحة.");
+                return null;
+            }
+        }
+
+        return plan.Count(item => item.IsPrimary) == 1 ? plan : null;
+    }
+
+    private void CleanupNewImages(IEnumerable<string> references)
+    {
+        foreach (var reference in references)
+        {
+            try
+            {
+                _imageService.DeleteImage("products", reference);
+            }
+            catch (Exception exception)
+            {
+                _logger.LogWarning(exception, "Could not clean up product image {ImageReference}.", reference);
+            }
+        }
+    }
+
+    private static bool IsDuplicateNormalizedName(DbUpdateException exception) =>
+        exception.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation,
+            ConstraintName: "ux_products_normalized_name"
+        };
+
+    private static string? NullIfWhiteSpace(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    private sealed record ProductImagePlanItem(
+        long? ExistingImageId,
+        int? NewImageIndex,
+        short DisplayOrder,
+        bool IsPrimary)
+    {
+        public string Reference(
+            IReadOnlyList<PreparedProductImage> prepared,
+            IEnumerable<ProductImage>? existing = null) =>
+            ExistingImageId.HasValue
+                ? existing!.Single(image => image.Id == ExistingImageId.Value).ImageReference
+                : prepared[NewImageIndex!.Value].ImageReference;
+    }
 
     private async Task<(int Active, int Archived, int LowStock, int OutOfStock)> GetInventorySummaryAsync()
     {

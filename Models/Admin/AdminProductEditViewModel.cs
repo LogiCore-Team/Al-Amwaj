@@ -2,10 +2,16 @@ using System.ComponentModel.DataAnnotations;
 
 namespace AlAmwaj.Models.Admin;
 
+public sealed class AdminProductEditInputViewModel : AdminProductEditorViewModel
+{
+    [Range(1, int.MaxValue)]
+    public int Id { get; set; }
+}
+
 public sealed class AdminProductEditViewModel
 {
     [Required(ErrorMessage = "بيانات المنتج مطلوبة.")]
-    public ProductVW Product { get; set; } = new();
+    public AdminProductEditInputViewModel Product { get; set; } = new();
 
     [Required(ErrorMessage = "بيانات تسوية المخزون مطلوبة.")]
     public StockAdjustmentViewModel StockAdjustment { get; set; } = new();

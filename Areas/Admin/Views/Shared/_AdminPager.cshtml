@@ -4,7 +4,9 @@
     var actionName = ViewData["Action"]?.ToString() ?? ViewContext.RouteData.Values["action"]?.ToString();
     var totalPages = (int)Model.TotalPages;
     var currentPage = (int)Model.CurrentPage;
+    var currentPageSize = (int)Model.PageSize;
     var pageItems = new List<int?>();
+    var iconSprite = Url.Content("~/images/icons/lucide-admin.svg?v=c6698be8f36d");
 
     if (totalPages <= 7)
     {
@@ -54,30 +56,49 @@
         var values = new Dictionary<string, object?>(routeValues)
         {
             ["page"] = page,
-            ["pageSize"] = Model.PageSize
+            ["pageSize"] = currentPageSize
         };
 
         return Url.Action(actionName, values);
     }
 }
 
-@if (Model.TotalItems > Model.PageSize)
+<span hidden
+      data-admin-adaptive-pager
+      data-admin-current-page-size="@currentPageSize"
+      data-admin-mobile-page-size="5"
+      data-admin-desktop-page-size="10"></span>
+
+@if (Model.TotalItems > currentPageSize)
 {
-    <nav class="yq-admin-pager" aria-label="التنقل بين صفحات النتائج">
-        <p class="yq-admin-pager__summary">
-            عرض @Model.FirstItemNumber-@Model.LastItemNumber من @Model.TotalItems
-            <span>صفحة @Model.CurrentPage من @Model.TotalPages</span>
+    <nav class="admin-pager"
+         aria-label="التنقل بين صفحات النتائج">
+        <p class="admin-pager__summary" aria-live="polite">
+            عرض @Model.FirstItemNumber–@Model.LastItemNumber من @Model.TotalItems
+            <span>صفحة @currentPage من @totalPages</span>
         </p>
 
-        <div class="yq-admin-pager__controls">
-            <a href="@PageUrl(Model.CurrentPage - 1)"
-               class="yq-admin-pager__link @(Model.HasPreviousPage ? "" : "is-disabled")"
-               aria-disabled="@(!Model.HasPreviousPage)" tabindex="@(Model.HasPreviousPage ? null : "-1")">
-                <i class="bi bi-chevron-right" aria-hidden="true"></i>
-                <span>السابق</span>
-            </a>
+        <div class="admin-pager__controls">
+            @if (Model.HasPreviousPage)
+            {
+                <a href="@PageUrl(currentPage - 1)" class="admin-pager__link" rel="prev">
+                    <svg aria-hidden="true" focusable="false">
+                        <use href="@(iconSprite)#chevron-right"></use>
+                    </svg>
+                    <span>السابق</span>
+                </a>
+            }
+            else
+            {
+                <span class="admin-pager__link is-disabled" aria-disabled="true">
+                    <svg aria-hidden="true" focusable="false">
+                        <use href="@(iconSprite)#chevron-right"></use>
+                    </svg>
+                    <span>السابق</span>
+                </span>
+            }
 
-            <ol class="yq-admin-pager__pages" aria-label="أرقام الصفحات">
+            <ol class="admin-pager__pages" aria-label="أرقام الصفحات">
                 @foreach (var pageItem in pageItems)
                 {
                     if (pageItem.HasValue)
@@ -85,31 +106,43 @@
                         if (pageItem.Value == currentPage)
                         {
                             <li>
-                                <span class="yq-admin-pager__page is-current" aria-current="page">@pageItem.Value</span>
+                                <span class="admin-pager__page is-current" aria-current="page">@pageItem.Value</span>
                             </li>
                         }
                         else
                         {
                             <li>
-                                <a class="yq-admin-pager__page" href="@PageUrl(pageItem.Value)" aria-label="الانتقال إلى صفحة @pageItem.Value">@pageItem.Value</a>
+                                <a class="admin-pager__page" href="@PageUrl(pageItem.Value)" aria-label="الانتقال إلى صفحة @pageItem.Value">@pageItem.Value</a>
                             </li>
                         }
                     }
                     else
                     {
                         <li>
-                            <span class="yq-admin-pager__ellipsis" aria-hidden="true">...</span>
+                            <span class="admin-pager__ellipsis" aria-hidden="true">…</span>
                         </li>
                     }
                 }
             </ol>
 
-            <a href="@PageUrl(Model.CurrentPage + 1)"
-               class="yq-admin-pager__link @(Model.HasNextPage ? "" : "is-disabled")"
-               aria-disabled="@(!Model.HasNextPage)" tabindex="@(Model.HasNextPage ? null : "-1")">
-                <span>التالي</span>
-                <i class="bi bi-chevron-left" aria-hidden="true"></i>
-            </a>
+            @if (Model.HasNextPage)
+            {
+                <a href="@PageUrl(currentPage + 1)" class="admin-pager__link" rel="next">
+                    <span>التالي</span>
+                    <svg aria-hidden="true" focusable="false">
+                        <use href="@(iconSprite)#chevron-left"></use>
+                    </svg>
+                </a>
+            }
+            else
+            {
+                <span class="admin-pager__link is-disabled" aria-disabled="true">
+                    <span>التالي</span>
+                    <svg aria-hidden="true" focusable="false">
+                        <use href="@(iconSprite)#chevron-left"></use>
+                    </svg>
+                </span>
+            }
         </div>
     </nav>
 }

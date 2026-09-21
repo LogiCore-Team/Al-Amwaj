@@ -1,0 +1,6 @@
+tables=0
+columns=0
+functions=0
+triggers=0
+indexes=0
+constraints=0

@@ -1,0 +1,22 @@
+@{
+    var title = ViewData["AdminPageTitle"]?.ToString() ?? ViewData["Title"]?.ToString() ?? "لوحة الإدارة";
+    var description = ViewData["AdminPageDescription"]?.ToString();
+    var actions = ViewData["AdminPageHeaderActions"] as Microsoft.AspNetCore.Html.IHtmlContent;
+}
+
+<header class="admin-page-header">
+    <div class="admin-page-header__copy">
+        <h1 class="admin-page-header__title">@title</h1>
+        @if (!string.IsNullOrWhiteSpace(description))
+        {
+            <p class="admin-page-header__description">@description</p>
+        }
+    </div>
+
+    @if (actions is not null)
+    {
+        <div class="admin-page-header__actions">
+            @actions
+        </div>
+    }
+</header>

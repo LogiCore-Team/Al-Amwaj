@@ -1,0 +1,2 @@
+20260919112909_StoreSchemaBaseline
+Pending status not shown. Unable to determine which migrations have been applied. This can happen when your project uses a version of Entity Framework Core lower than 5.0.0 or when an error occurs while accessing the database.

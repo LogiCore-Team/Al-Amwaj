@@ -1,0 +1,95 @@
+@{
+    var successMessage = TempData["Success"]?.ToString() ?? TempData["SuccessMessage"]?.ToString();
+    var errorMessage = TempData["Error"]?.ToString() ?? TempData["ErrorMessage"]?.ToString();
+    var actionContent = ViewData["AdminFeedbackAction"] as Microsoft.AspNetCore.Html.IHtmlContent;
+    var actionUrl = ViewData["AdminFeedbackActionUrl"]?.ToString();
+    var actionLabel = ViewData["AdminFeedbackActionLabel"]?.ToString();
+    var actionFieldName = ViewData["AdminFeedbackActionFieldName"]?.ToString();
+    var actionFieldValue = ViewData["AdminFeedbackActionFieldValue"]?.ToString();
+    var actionReturnUrl = ViewData["AdminFeedbackActionReturnUrl"]?.ToString();
+    var actionPendingLabel = ViewData["AdminFeedbackActionPendingLabel"]?.ToString() ?? "جارٍ التنفيذ...";
+    var hasFormAction = !string.IsNullOrWhiteSpace(actionUrl) &&
+        !string.IsNullOrWhiteSpace(actionLabel) &&
+        !string.IsNullOrWhiteSpace(actionFieldName) &&
+        !string.IsNullOrWhiteSpace(actionFieldValue);
+    var timeout = ViewData["AdminFeedbackTimeout"] is int timeoutValue && timeoutValue > 0
+        ? timeoutValue
+        : (int?)null;
+    var iconSprite = Url.Content("~/images/icons/lucide-admin.svg?v=c6698be8f36d");
+}
+
+@if (!string.IsNullOrWhiteSpace(successMessage) || !string.IsNullOrWhiteSpace(errorMessage))
+{
+    <section class="admin-feedback-region" aria-label="رسائل النظام">
+        @if (!string.IsNullOrWhiteSpace(successMessage))
+        {
+            <div class="admin-feedback admin-feedback--success"
+                 role="status"
+                 aria-live="polite"
+                 aria-atomic="true"
+                 data-admin-feedback
+                 data-admin-feedback-timeout="@timeout">
+                <svg class="admin-feedback__icon" aria-hidden="true" focusable="false">
+                    <use href="@(iconSprite)#circle-check"></use>
+                </svg>
+                <p class="admin-feedback__message">@successMessage</p>
+                @if (actionContent is not null)
+                {
+                    <div class="admin-feedback__action">@actionContent</div>
+                }
+                else if (hasFormAction)
+                {
+                    <form class="admin-feedback__action"
+                          action="@actionUrl"
+                          method="post"
+                          data-admin-feedback-action-form
+                          aria-busy="false">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="@actionFieldName" value="@actionFieldValue" />
+                        @if (!string.IsNullOrWhiteSpace(actionReturnUrl))
+                        {
+                            <input type="hidden" name="returnUrl" value="@actionReturnUrl" />
+                        }
+                        <button class="admin-button admin-button--quiet"
+                                type="submit"
+                                data-admin-feedback-action-submit
+                                data-admin-pending-label="@actionPendingLabel">
+                            <span data-admin-button-label>@actionLabel</span>
+                        </button>
+                    </form>
+                }
+                <button class="admin-icon-button admin-feedback__dismiss"
+                        type="button"
+                        data-admin-feedback-dismiss
+                        aria-label="إغلاق رسالة النجاح"
+                        title="إغلاق">
+                    <svg aria-hidden="true" focusable="false">
+                        <use href="@(iconSprite)#x"></use>
+                    </svg>
+                </button>
+            </div>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(errorMessage))
+        {
+            <div class="admin-feedback admin-feedback--error"
+                 role="alert"
+                 aria-atomic="true"
+                 data-admin-feedback>
+                <svg class="admin-feedback__icon" aria-hidden="true" focusable="false">
+                    <use href="@(iconSprite)#circle-alert"></use>
+                </svg>
+                <p class="admin-feedback__message">@errorMessage</p>
+                <button class="admin-icon-button admin-feedback__dismiss"
+                        type="button"
+                        data-admin-feedback-dismiss
+                        aria-label="إغلاق رسالة الخطأ"
+                        title="إغلاق">
+                    <svg aria-hidden="true" focusable="false">
+                        <use href="@(iconSprite)#x"></use>
+                    </svg>
+                </button>
+            </div>
+        }
+    </section>
+}

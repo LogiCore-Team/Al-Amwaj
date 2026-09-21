@@ -10,12 +10,17 @@
     <link rel="stylesheet" href="~/css/tailwind.css" asp-append-version="true" />
 </head>
 <body class="min-h-screen bg-[#F6F9FC] font-sans text-[#1A1A1A]">
-    <main id="main-content" class="min-h-screen">
+    <a class="fixed start-4 top-4 z-50 -translate-y-24 rounded-lg bg-[#0A2A50] px-4 py-3 font-semibold text-white opacity-0 shadow-md transition-transform duration-200 focus:translate-y-0 focus:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
+       href="#main-content">
+        تخطي إلى المحتوى
+    </a>
+    <main id="main-content" class="min-h-screen" tabindex="-1">
         <div class="mx-auto flex min-h-screen max-w-7xl items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
             <div class="w-full max-w-2xl">
                 <div class="mb-6 flex justify-center">
                     <img class="h-24 w-24 object-contain"
                          src="~/images/al-amwaj-logo.webp"
+                         asp-append-version="true"
                          alt="محلات الأمواج"
                          width="600"
                          height="600"

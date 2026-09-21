@@ -1,0 +1,321 @@
+.admin-products {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.admin-products__heading {
+    position: relative;
+}
+
+.admin-products__heading.has-action .admin-page-header {
+    padding-inline-end: 11rem;
+}
+
+.admin-products__create {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+}
+
+.admin-products__panel {
+    padding: 1.5rem;
+    border: 1px solid #E3E9EF;
+    border-radius: 0.5rem;
+    background: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(10, 42, 80, 0.08);
+}
+
+.admin-products__panel-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-block-end: 1.5rem;
+}
+
+.admin-products__eyebrow,
+.admin-products__result-count {
+    margin: 0;
+    color: #6B7280;
+    font-size: 0.8125rem;
+    line-height: 1.7;
+}
+
+.admin-products__eyebrow {
+    color: #1B5FA8;
+    font-weight: 700;
+}
+
+.admin-products__panel-header h2 {
+    margin-block: 0.25rem;
+    color: #0A2A50;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.admin-products__search {
+    display: grid;
+    gap: 0.5rem;
+    inline-size: min(100%, 34rem);
+}
+
+.admin-products__search > label {
+    color: #1A1A1A;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.admin-products__search-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.admin-products__search-field {
+    position: relative;
+    flex: 1 1 16rem;
+}
+
+.admin-products__search-field svg {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 0.75rem;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    color: #6B7280;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.admin-products__search-field .admin-control {
+    padding-inline-start: 2.5rem;
+}
+
+.admin-products__table {
+    min-inline-size: 64rem;
+}
+
+.admin-products__identity {
+    display: flex;
+    min-inline-size: 14rem;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.admin-products__identity img {
+    inline-size: 4rem;
+    block-size: 4rem;
+    flex: 0 0 auto;
+    border: 1px solid #E3E9EF;
+    border-radius: 0.5rem;
+    background: #F6F9FC;
+    object-fit: contain;
+}
+
+.admin-products__identity img.is-fallback {
+    padding: 0.75rem;
+    opacity: 0.75;
+}
+
+.admin-products__identity div {
+    display: grid;
+    min-inline-size: 0;
+    gap: 0.2rem;
+}
+
+.admin-products__identity strong {
+    color: #1A1A1A;
+    line-height: 1.5;
+}
+
+.admin-products__identity span,
+.admin-products__identity small,
+.admin-products__category {
+    color: #6B7280;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+}
+
+.admin-products__price {
+    color: #0A2A50;
+    font-size: 0.9375rem;
+    white-space: nowrap;
+}
+
+.admin-products__stock {
+    color: #1A1A1A;
+    font-weight: 600;
+}
+
+.admin-products__stock.is-empty {
+    color: #D93025;
+}
+
+.admin-products__action {
+    display: inline-flex;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #E3E9EF;
+    border-radius: 0.5rem;
+    background: #FFFFFF;
+    font: inherit;
+    box-shadow: 0 2px 8px rgba(10, 42, 80, 0.08);
+    transition: transform 200ms ease, opacity 200ms ease;
+}
+
+.admin-products__action svg {
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.admin-products__action--edit {
+    color: #1B5FA8;
+}
+
+.admin-products__action--edit:hover {
+    border-color: #1B5FA8;
+    box-shadow: 0 8px 18px rgba(10, 42, 80, 0.14);
+}
+
+.admin-products__action--delete {
+    color: #D93025;
+}
+
+.admin-products__action--delete:hover {
+    border-color: #D93025;
+    box-shadow: 0 8px 18px rgba(217, 48, 37, 0.14);
+}
+
+.admin-products__action:active {
+    transform: scale(0.95);
+}
+
+.admin-products__action:focus-visible {
+    outline: 2px solid #1B5FA8;
+    outline-offset: 2px;
+}
+
+.admin-products__action:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.admin-products__visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.admin-products__empty {
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
+    padding: 3rem 1.5rem;
+    text-align: center;
+}
+
+.admin-products__empty-icon {
+    display: inline-flex;
+    inline-size: 4rem;
+    block-size: 4rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.75rem;
+    background: #F6F9FC;
+    color: #1B5FA8;
+    box-shadow: 0 2px 8px rgba(10, 42, 80, 0.08);
+}
+
+.admin-products__empty-icon svg {
+    inline-size: 2rem;
+    block-size: 2rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.admin-products__empty h2 {
+    margin: 0;
+    color: #0A2A50;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.admin-products__empty p {
+    max-inline-size: 34rem;
+    margin: 0;
+    color: #6B7280;
+    line-height: 1.8;
+}
+
+@media (max-width: 767.98px) {
+    .admin-products__heading.has-action .admin-page-header {
+        padding-inline-end: 0;
+        margin-block-end: 1rem;
+    }
+
+    .admin-products__create {
+        position: static;
+        inline-size: 100%;
+    }
+
+    .admin-products__panel {
+        padding: 1rem;
+    }
+
+    .admin-products__panel-header,
+    .admin-products__search-controls {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .admin-products__search {
+        inline-size: 100%;
+    }
+
+    .admin-products__search-field {
+        flex-basis: auto;
+    }
+
+    .admin-products__table {
+        min-inline-size: 0;
+    }
+
+    .admin-products__table td {
+        grid-template-columns: minmax(7rem, 38%) minmax(0, 1fr);
+    }
+
+    .admin-products__identity {
+        min-inline-size: 0;
+    }
+
+    .admin-products__identity img {
+        inline-size: 3.5rem;
+        block-size: 3.5rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-products__action {
+        transition: none;
+    }
+}

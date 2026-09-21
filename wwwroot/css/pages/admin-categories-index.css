@@ -1,0 +1,312 @@
+.admin-categories {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.admin-categories__heading {
+    position: relative;
+}
+
+.admin-categories__heading.has-action .admin-page-header {
+    padding-inline-end: 12rem;
+}
+
+.admin-categories__create {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+}
+
+.admin-categories__summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.admin-categories__stat {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.5rem;
+    border: 1px solid #E3E9EF;
+    border-radius: 0.5rem;
+    background: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(10, 42, 80, 0.08);
+}
+
+.admin-categories__stat-icon {
+    display: inline-flex;
+    inline-size: 3rem;
+    block-size: 3rem;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    background: #F6F9FC;
+    color: #1B5FA8;
+}
+
+.admin-categories__stat-icon svg,
+.admin-categories__edit svg,
+.admin-categories__image-placeholder svg,
+.admin-categories__empty-icon svg {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.admin-categories__stat p {
+    margin: 0;
+    color: #6B7280;
+    font-size: 0.8125rem;
+    font-weight: 500;
+}
+
+.admin-categories__stat strong {
+    display: block;
+    margin-block-start: 0.25rem;
+    color: #0A2A50;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.admin-categories__panel {
+    padding: 1.5rem;
+    border: 1px solid #E3E9EF;
+    border-radius: 0.5rem;
+    background: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(10, 42, 80, 0.08);
+}
+
+.admin-categories__panel-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-block-end: 1.5rem;
+}
+
+.admin-categories__eyebrow {
+    margin: 0;
+    color: #1B5FA8;
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.admin-categories__panel-header h2 {
+    margin-block: 0.25rem 0;
+    color: #0A2A50;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.admin-categories__panel-header > p {
+    margin: 0;
+    color: #6B7280;
+    font-size: 0.8125rem;
+}
+
+.admin-categories__table {
+    table-layout: fixed;
+}
+
+.admin-categories__table th:first-child {
+    inline-size: 30%;
+}
+
+.admin-categories__table th:nth-child(2) {
+    inline-size: 42%;
+}
+
+.admin-categories__table th:nth-child(3) {
+    inline-size: 18%;
+}
+
+.admin-categories__table th:nth-child(4) {
+    inline-size: 4.5rem;
+}
+
+.admin-categories__identity {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-inline-size: 0;
+}
+
+.admin-categories__identity img,
+.admin-categories__image-placeholder {
+    inline-size: 4rem;
+    block-size: 4rem;
+    flex: 0 0 auto;
+    border-radius: 0.5rem;
+}
+
+.admin-categories__identity img {
+    border: 1px solid #E3E9EF;
+    background: #F6F9FC;
+    object-fit: cover;
+}
+
+.admin-categories__image-placeholder {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #F6F9FC;
+    color: #6B7280;
+}
+
+.admin-categories__identity > div {
+    min-inline-size: 0;
+}
+
+.admin-categories__identity strong {
+    display: block;
+    color: #0A2A50;
+    overflow-wrap: anywhere;
+}
+
+.admin-categories__identity small {
+    display: block;
+    margin-block-start: 0.25rem;
+    color: #6B7280;
+    font-size: 0.75rem;
+}
+
+.admin-categories__description {
+    margin: 0;
+    color: #1A1A1A;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.admin-categories__muted {
+    color: #6B7280;
+    font-size: 0.875rem;
+}
+
+.admin-categories__edit {
+    display: inline-flex;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #E3E9EF;
+    border-radius: 0.5rem;
+    background: #FFFFFF;
+    color: #1B5FA8;
+    box-shadow: 0 2px 8px rgba(10, 42, 80, 0.08);
+    transition: transform 200ms ease, opacity 200ms ease;
+}
+
+.admin-categories__edit:hover {
+    border-color: #1B5FA8;
+    box-shadow: 0 8px 18px rgba(10, 42, 80, 0.14);
+}
+
+.admin-categories__edit:active {
+    transform: scale(0.95);
+}
+
+.admin-categories__edit:focus-visible {
+    outline: 2px solid #1B5FA8;
+    outline-offset: 2px;
+}
+
+.admin-categories__visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.admin-categories__empty {
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
+    padding: 3rem 1.5rem;
+    border: 1px dashed #E3E9EF;
+    border-radius: 0.5rem;
+    background: #F6F9FC;
+    text-align: center;
+}
+
+.admin-categories__empty-icon {
+    display: inline-flex;
+    inline-size: 4rem;
+    block-size: 4rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.75rem;
+    background: #FFFFFF;
+    color: #1B5FA8;
+    box-shadow: 0 2px 8px rgba(10, 42, 80, 0.08);
+}
+
+.admin-categories__empty h2 {
+    margin: 0;
+    color: #0A2A50;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.admin-categories__empty p {
+    max-inline-size: 32rem;
+    margin: 0;
+    color: #6B7280;
+    line-height: 1.8;
+}
+
+.admin-categories__empty .admin-button {
+    margin-block-start: 0.5rem;
+}
+
+@media (max-width: 767.98px) {
+    .admin-categories__heading.has-action .admin-page-header {
+        padding-inline-end: 0;
+        margin-block-end: 1rem;
+    }
+
+    .admin-categories__create {
+        position: static;
+        inline-size: 100%;
+    }
+
+    .admin-categories__summary {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-categories__panel {
+        padding: 1rem;
+    }
+
+    .admin-categories__panel-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .admin-categories__table {
+        table-layout: auto;
+    }
+
+    .admin-categories__table td {
+        grid-template-columns: minmax(7rem, 38%) minmax(0, 1fr);
+    }
+
+    .admin-categories__identity img,
+    .admin-categories__image-placeholder {
+        inline-size: 3.5rem;
+        block-size: 3.5rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-categories__edit {
+        transition: none;
+    }
+}

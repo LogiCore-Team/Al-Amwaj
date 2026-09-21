@@ -16,6 +16,7 @@
     var PHONE_COPY_VALUE = '+967777050905';
     var WHATSAPP_BASE_URL = 'https://wa.me/' + WHATSAPP_NUMBER;
     var MAX_PRACTICAL_WHATSAPP_URL_LENGTH = 8000;
+    var PRODUCT_NAME_BATCH_SIZE = 6;
     var persistentStorageAvailable = true;
     var currentCart = createEmptyCart();
     var buttonFeedbackTimers = new window.WeakMap();
@@ -23,6 +24,7 @@
     var counterFeedbackVersion = 0;
     var toastController = null;
     var cartDialogController = null;
+    var productNameRefreshPromise = null;
     var reducedMotion = typeof window.matchMedia === 'function'
         ? window.matchMedia('(prefers-reduced-motion: reduce)')
         : { matches: false };
@@ -217,6 +219,102 @@
         }
 
         return cloneCart(currentCart);
+    }
+
+    function getProductNameRefreshUrl() {
+        var layer = document.querySelector('[data-cart-layer]');
+        return layer ? layer.getAttribute('data-cart-product-refresh-url') || '' : '';
+    }
+
+    function fetchCurrentProductNames(endpoint, productIds) {
+        var url;
+
+        try {
+            url = new window.URL(endpoint, document.baseURI);
+        } catch (error) {
+            return window.Promise.reject(error);
+        }
+
+        productIds.forEach(function (productId) {
+            url.searchParams.append('ids', String(productId));
+        });
+
+        return window.fetch(url.toString(), {
+            method: 'GET',
+            credentials: 'same-origin',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        }).then(function (response) {
+            if (!response.ok) throw new Error('Product name refresh failed.');
+            return response.text();
+        }).then(function (markup) {
+            var parsedDocument = new window.DOMParser().parseFromString(markup, 'text/html');
+            var names = Object.create(null);
+
+            parsedDocument.querySelectorAll('[data-current-product-id][data-current-product-name]').forEach(function (element) {
+                var productId = Number(element.getAttribute('data-current-product-id'));
+                var name = normalizeName(element.getAttribute('data-current-product-name') || '');
+
+                if (Number.isInteger(productId) && productId > 0 && name) {
+                    names[productId] = name;
+                }
+            });
+
+            return names;
+        });
+    }
+
+    function refreshProductNames() {
+        if (productNameRefreshPromise) return productNameRefreshPromise;
+
+        var endpoint = getProductNameRefreshUrl();
+        var cart = readCart();
+        if (!endpoint || !cart.items.length || typeof window.fetch !== 'function' || typeof window.DOMParser !== 'function') {
+            return window.Promise.resolve(cloneCart(cart));
+        }
+
+        var batches = [];
+        for (var index = 0; index < cart.items.length; index += PRODUCT_NAME_BATCH_SIZE) {
+            batches.push(cart.items.slice(index, index + PRODUCT_NAME_BATCH_SIZE).map(function (item) {
+                return item.productId;
+            }));
+        }
+
+        productNameRefreshPromise = window.Promise.all(batches.map(function (batch) {
+            return fetchCurrentProductNames(endpoint, batch);
+        })).then(function (batchResults) {
+            var currentNames = Object.create(null);
+            batchResults.forEach(function (batchNames) {
+                Object.keys(batchNames).forEach(function (productId) {
+                    currentNames[productId] = batchNames[productId];
+                });
+            });
+
+            var latestCart = readCart();
+            var changed = false;
+            latestCart.items.forEach(function (item) {
+                var currentName = currentNames[item.productId];
+                if (currentName && item.name !== currentName) {
+                    item.name = currentName;
+                    changed = true;
+                }
+            });
+
+            if (!changed) return cloneCart(latestCart);
+
+            var savedCart = saveCart(latestCart);
+            dispatchCartChanged(savedCart, 'product-name');
+            return cloneCart(savedCart);
+        }).catch(function () {
+            return cloneCart(readCart());
+        }).then(function (result) {
+            productNameRefreshPromise = null;
+            return result;
+        }, function (error) {
+            productNameRefreshPromise = null;
+            throw error;
+        });
+
+        return productNameRefreshPromise;
     }
 
     function getTotalQuantity(cart) {
@@ -852,6 +950,7 @@
             }
 
             render(readCart());
+            refreshProductNames();
             resetClearConfirmation(false);
             layer.hidden = false;
             setBackgroundInert(true);
@@ -1054,6 +1153,7 @@
             }
 
             existingItem.quantity += 1;
+            existingItem.name = name;
         } else {
             var item = {
                 productId: product.productId,
@@ -1191,11 +1291,13 @@
         currentCart = parseStoredCart(event.newValue);
         updateCounter(currentCart);
         dispatchCartChanged(currentCart, 'storage');
+        refreshProductNames();
     }
 
     function refresh() {
         var cart = readCart();
         updateCounter(cart);
+        refreshProductNames();
         return cloneCart(cart);
     }
 
@@ -1203,6 +1305,7 @@
     updateCounter(currentCart);
     toastController = createToastController();
     cartDialogController = createCartDialogController();
+    refreshProductNames();
 
     document.addEventListener('click', handleAddToOrder);
     window.addEventListener('storage', handleStorageChange);

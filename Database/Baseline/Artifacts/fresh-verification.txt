@@ -1,0 +1,88 @@
+Pager usage is off.
+BEGIN
+ public_table_count 
+--------------------
+                 31
+(1 row)
+
+      table_name       
+-----------------------
+ catalog_outbox_events
+ promotion_categories
+ promotion_products
+ promotions
+(4 rows)
+
+ child_table  |    conname    |                               definition                                | convalidated 
+--------------+---------------+-------------------------------------------------------------------------+--------------
+ carts        | fk_user_cart  | FOREIGN KEY (userid) REFERENCES "UserSite"("UserID") ON DELETE CASCADE  | t
+ securitylogs | fk_user_logs  | FOREIGN KEY (userid) REFERENCES "UserSite"("UserID") ON DELETE SET NULL | t
+ orders       | fk_user_order | FOREIGN KEY (userid) REFERENCES "UserSite"("UserID") ON DELETE CASCADE  | t
+(3 rows)
+
+         table_name          |                conname                 |     definition      | convalidated 
+-----------------------------+----------------------------------------+---------------------+--------------
+ local_site_state_snapshots  | ck_local_site_state_site_id            | CHECK (siteid >= 1) | t
+ site_state_event_receipts   | ck_site_state_event_receipts_site_id   | CHECK (siteid >= 1) | t
+ site_state_sync_checkpoints | ck_site_state_sync_checkpoints_site_id | CHECK (siteid >= 1) | t
+(3 rows)
+
+   table_name   | column_name |               default_expression                | sequence_dependency |       sequence_name        
+----------------+-------------+-------------------------------------------------+---------------------+----------------------------
+ deliveryorders | orderid     | nextval('deliveryorders_orderid_seq'::regclass) | a                   | deliveryorders_orderid_seq
+ paymentmethods | id          | nextval('paymentmethods_id_seq'::regclass)      | a                   | paymentmethods_id_seq
+ securitylogs   | id          | nextval('securitylogs_id_seq'::regclass)        | a                   | securitylogs_id_seq
+ storesettings  | id          | nextval('storesettings_id_seq'::regclass)       | a                   | storesettings_id_seq
+ users          | id          | nextval('users_id_seq'::regclass)               | a                   | users_id_seq
+ visits         | id          | nextval('visits_id_seq'::regclass)              | a                   | visits_id_seq
+(6 rows)
+
+       sequence_name        | owned_table | owned_column | dependency_type 
+----------------------------+-------------+--------------+-----------------
+ cartitems_id_identity_seq  | cartitems   | id           | i
+ cartitems_id_seq           |             |              | 
+ carts_id_identity_seq      | carts       | id           | i
+ carts_id_seq               |             |              | 
+ categories_id_identity_seq | categories  | id           | i
+ categories_id_seq          |             |              | 
+ orderitems_id_identity_seq | orderitems  | id           | i
+ orderitems_id_seq          |             |              | 
+ orders_id_identity_seq     | orders      | id           | i
+ orders_id_seq              |             |              | 
+ products_id_identity_seq   | products    | id           | i
+ products_id_seq            |             |              | 
+(12 rows)
+
+             indexname             |                                                                indexdef                                                                
+-----------------------------------+----------------------------------------------------------------------------------------------------------------------------------------
+ ix_sales_completed_effective_date | CREATE INDEX ix_sales_completed_effective_date ON public.sales USING btree (status, COALESCE(completed_at, created_at))
+ ux_cartitems_cart_product_retail  | CREATE UNIQUE INDEX ux_cartitems_cart_product_retail ON public.cartitems USING btree (cartid, productid, COALESCE(retail_price_id, 0))
+(2 rows)
+
+ extname | extversion 
+---------+------------
+ pg_trgm | 1.6
+(1 row)
+
+            MigrationId             | ProductVersion 
+------------------------------------+----------------
+ 20260919112909_StoreSchemaBaseline | 9.0.0
+(1 row)
+
+ forbidden_v1_table_count 
+--------------------------
+                        0
+(1 row)
+
+ forbidden_v1_column_count 
+---------------------------
+                         0
+(1 row)
+
+      table_name       | column_name 
+-----------------------+-------------
+ product_retail_prices | is_active
+ promotions            | is_active
+(2 rows)
+
+ROLLBACK

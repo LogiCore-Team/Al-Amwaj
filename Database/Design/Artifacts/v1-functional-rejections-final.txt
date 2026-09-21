@@ -1,0 +1,4 @@
+product_requires_image|PASS|exit=3|matched=must have between 1 and 3 images
+exactly_one_primary|PASS|exit=3|matched=must have exactly one primary image
+category_delete_prohibited|PASS|exit=3|matched=Category deletion is prohibited
+snapshot_exactly_24h|PASS|exit=3|matched=ck_product_deletion_snapshots_expiry

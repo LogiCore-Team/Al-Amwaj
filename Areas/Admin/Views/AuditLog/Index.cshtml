@@ -1,0 +1,197 @@
+@model AlAmwaj.Models.Admin.AdminAuditLogViewModel
+@using Microsoft.AspNetCore.Mvc.ViewFeatures
+@{
+    ViewData["Title"] = "سجل التدقيق";
+    ViewData["AdminPageTitle"] = "سجل التدقيق";
+    ViewData["AdminPageDescription"] = "سجل قراءة فقط لعمليات حذف المنتجات واستعادتها ضمن فترة الاحتفاظ المعتمدة.";
+    var iconSprite = Url.Content("~/images/icons/lucide-admin.svg?v=c6698be8f36d");
+    var pagerViewData = new ViewDataDictionary(ViewData)
+    {
+        ["RouteValues"] = new Dictionary<string, object?>
+        {
+            ["from"] = Model.Filters.From?.ToString("yyyy-MM-dd"),
+            ["to"] = Model.Filters.To?.ToString("yyyy-MM-dd"),
+            ["actorUserId"] = Model.Filters.ActorUserId,
+            ["action"] = Model.Filters.Action,
+            ["entityId"] = Model.Filters.EntityId,
+            ["outcome"] = Model.Filters.Outcome
+        },
+        ["Action"] = "Index"
+    };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/admin-audit-log.css" asp-append-version="true" />
+}
+
+@section Breadcrumb {
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">سجل التدقيق</span>
+}
+
+<section class="admin-audit" aria-labelledby="audit-results-title">
+    <partial name="_AdminPageHeader" />
+
+    <form class="admin-audit__filters" method="get" aria-label="تصفية سجل التدقيق">
+        <input type="hidden" name="pageSize" value="@Model.Entries.PageSize" />
+
+        <div class="admin-field">
+            <label class="admin-field__label" for="audit-from">من تاريخ</label>
+            <input class="admin-control" id="audit-from" name="from" type="date" value="@(Model.Filters.From?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="admin-field">
+            <label class="admin-field__label" for="audit-to">إلى تاريخ</label>
+            <input class="admin-control" id="audit-to" name="to" type="date" value="@(Model.Filters.To?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="admin-field">
+            <label class="admin-field__label" for="audit-action">العملية</label>
+            <select class="admin-control" id="audit-action" name="action">
+                <option value="">جميع العمليات</option>
+                @foreach (var option in Model.ActionOptions)
+                {
+                    <option value="@option.Value" selected="@(Model.Filters.Action == option.Value)">@option.Label</option>
+                }
+            </select>
+        </div>
+        <div class="admin-field">
+            <label class="admin-field__label" for="audit-outcome">النتيجة</label>
+            <select class="admin-control" id="audit-outcome" name="outcome">
+                <option value="">جميع النتائج</option>
+                @foreach (var option in Model.OutcomeOptions)
+                {
+                    <option value="@option.Value" selected="@(Model.Filters.Outcome == option.Value)">@option.Label</option>
+                }
+            </select>
+        </div>
+        <div class="admin-field">
+            <label class="admin-field__label" for="audit-actor">معرّف المنفذ</label>
+            <input class="admin-control" id="audit-actor" name="actorUserId" type="number" min="1" value="@Model.Filters.ActorUserId" inputmode="numeric" />
+        </div>
+        <div class="admin-field">
+            <label class="admin-field__label" for="audit-entity">معرّف المنتج أو التصنيف</label>
+            <input class="admin-control" id="audit-entity" name="entityId" type="number" min="1" value="@Model.Filters.EntityId" inputmode="numeric" />
+        </div>
+
+        <div class="admin-audit__filter-actions">
+            <button class="admin-button admin-button--primary" type="submit">
+                <svg aria-hidden="true" focusable="false"><use href="@(iconSprite)#filter"></use></svg>
+                <span>تطبيق التصفية</span>
+            </button>
+            @if (Model.HasActiveFilters)
+            {
+                <a class="admin-button admin-button--secondary" asp-action="Index" asp-route-pageSize="@Model.Entries.PageSize">مسح التصفية</a>
+            }
+        </div>
+    </form>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div asp-validation-summary="ModelOnly" class="admin-validation-summary" tabindex="-1"></div>
+    }
+
+    <section class="admin-audit__panel" aria-labelledby="audit-results-title">
+        <header class="admin-audit__panel-header">
+            <div>
+                <p class="admin-audit__eyebrow">السجل المعتمد</p>
+                <h2 id="audit-results-title">عمليات الحذف والاستعادة</h2>
+            </div>
+            <span class="admin-badge admin-badge--neutral">@Model.Entries.TotalItems سجل</span>
+        </header>
+
+        @if (Model.Entries.Items.Count > 0)
+        {
+            <div class="admin-table-wrap">
+                <table class="admin-table admin-audit__table">
+                    <thead>
+                        <tr>
+                            <th scope="col">الوقت</th>
+                            <th scope="col">المنفذ</th>
+                            <th scope="col">العملية</th>
+                            <th scope="col">العنصر</th>
+                            <th scope="col">النتيجة</th>
+                            <th scope="col">التفاصيل</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var entry in Model.Entries.Items)
+                        {
+                            <tr>
+                                <td data-label="الوقت">
+                                    <time datetime="@entry.OccurredAt.ToString("O")">
+                                        @entry.OccurredAt.ToString("yyyy/MM/dd HH:mm")
+                                    </time>
+                                    <small>توقيت عدن</small>
+                                </td>
+                                <td data-label="المنفذ">
+                                    <strong>@entry.ActorDisplay</strong>
+                                    @if (entry.ActorUserId.HasValue)
+                                    {
+                                        <small>مستخدم @entry.ActorUserId.Value</small>
+                                    }
+                                </td>
+                                <td data-label="العملية">
+                                    <strong>@entry.ActionLabel</strong>
+                                    <code dir="ltr">@entry.ActionCode</code>
+                                </td>
+                                <td data-label="العنصر">
+                                    <strong>@entry.EntityLabel</strong>
+                                    <small>@(entry.EntityId.HasValue ? $"رقم {entry.EntityId.Value}" : "معرّف غير متاح")</small>
+                                </td>
+                                <td data-label="النتيجة">
+                                    <span class="admin-badge admin-badge--@entry.OutcomeTone">@entry.OutcomeLabel</span>
+                                    <code dir="ltr">@entry.OutcomeCode</code>
+                                </td>
+                                <td data-label="التفاصيل">
+                                    @if (entry.ContextItems.Count > 0 || entry.SnapshotCorrelationId.HasValue)
+                                    {
+                                        <details class="admin-audit__details">
+                                            <summary>عرض التفاصيل</summary>
+                                            <dl>
+                                                @foreach (var item in entry.ContextItems)
+                                                {
+                                                    <div><dt>@item.Label</dt><dd>@item.Value</dd></div>
+                                                }
+                                                @if (entry.SnapshotCorrelationId.HasValue)
+                                                {
+                                                    <div>
+                                                        <dt>مرجع العملية</dt>
+                                                        <dd><code dir="ltr">@entry.SnapshotCorrelationId.Value.ToString("D")</code></dd>
+                                                    </div>
+                                                }
+                                            </dl>
+                                        </details>
+                                    }
+                                    else
+                                    {
+                                        <span class="admin-audit__no-details">لا توجد تفاصيل إضافية</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @await Html.PartialAsync("_AdminPager", Model.Entries, pagerViewData)
+        }
+        else
+        {
+            <div class="admin-audit__empty" role="status">
+                <span class="admin-audit__empty-icon" aria-hidden="true">
+                    <svg focusable="false"><use href="@(iconSprite)#shield-check"></use></svg>
+                </span>
+                @if (Model.HasActiveFilters)
+                {
+                    <h2>لا توجد سجلات مطابقة</h2>
+                    <p>لم نعثر على عمليات تدقيق تطابق التصفية المحددة.</p>
+                    <a class="admin-button admin-button--secondary" asp-action="Index" asp-route-pageSize="@Model.Entries.PageSize">عرض جميع السجلات</a>
+                }
+                else
+                {
+                    <h2>لا توجد عمليات تدقيق بعد</h2>
+                    <p>ستظهر هنا عمليات حذف المنتجات واستعادتها عند تسجيلها.</p>
+                }
+            </div>
+        }
+    </section>
+</section>

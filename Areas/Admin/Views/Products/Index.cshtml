@@ -3,263 +3,302 @@
 @inject AlAmwaj.Core.Capabilities.ICapabilityEvaluator CapabilityEvaluator
 @{
     ViewData["Title"] = "إدارة المنتجات";
+    ViewData["AdminPageTitle"] = "المنتجات";
+    ViewData["AdminPageDescription"] = "ابحث في كتالوج المنتجات وراجع الأسعار والمخزون وحالة العرض.";
 
-    const string fallbackImage = "/images/placeholder-product.svg";
-
-    var activeProducts = Model.Products.Items;
-    var categories = Model.Categories;
+    var products = Model.Products.Items;
     var canCreate = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.ProductCreate);
     var canEdit = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.ProductEdit);
     var canDelete = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.ProductDelete);
-    var canManageBrands = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.ProductBrands);
     var canSearch = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.ProductSearchFilter);
     var canManageInventory = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.InventoryManagement);
+    var iconSprite = Url.Content("~/images/icons/lucide-admin.svg?v=c6698be8f36d");
+    var fallbackImage = Url.Content("~/images/placeholder-product.svg");
+    var hasSearch = !string.IsNullOrWhiteSpace(Model.Search);
+    var currentListUrl = $"{Context.Request.PathBase}{Context.Request.Path}{Context.Request.QueryString}";
+
+    if (Guid.TryParse(TempData["ProductUndoSnapshotId"]?.ToString(), out var undoSnapshotId))
+    {
+        ViewData["AdminFeedbackActionUrl"] = Url.Action("Undo", "Products", new { area = "Admin" });
+        ViewData["AdminFeedbackActionLabel"] = "تراجع عن الحذف";
+        ViewData["AdminFeedbackActionFieldName"] = "snapshotId";
+        ViewData["AdminFeedbackActionFieldValue"] = undoSnapshotId.ToString("D");
+        ViewData["AdminFeedbackActionReturnUrl"] = currentListUrl;
+        ViewData["AdminFeedbackActionPendingLabel"] = "جارٍ الاستعادة...";
+    }
     var pagerViewData = new ViewDataDictionary(ViewData)
     {
         ["RouteValues"] = new Dictionary<string, object?> { ["search"] = Model.Search },
         ["Action"] = "Index"
     };
+    var deleteDialogViewData = new ViewDataDictionary(ViewData)
+    {
+        ["AdminDialogId"] = "product-delete-dialog",
+        ["AdminDialogTitle"] = "حذف المنتج",
+        ["AdminDialogDescription"] = "هل تريد حذف هذا المنتج؟ يمكنك التراجع عن الحذف خلال 24 ساعة.",
+        ["AdminDialogConfirmLabel"] = "حذف المنتج",
+        ["AdminDialogCancelLabel"] = "إلغاء",
+        ["AdminDialogActionUrl"] = Url.Action("Delete", "Products", new { area = "Admin" }),
+        ["AdminDialogEntityFieldName"] = "id",
+        ["AdminDialogEntityFieldValue"] = string.Empty,
+        ["AdminDialogReturnUrl"] = currentListUrl
+    };
+
+    string ResolveImageUrl(string? imageReference)
+    {
+        if (string.IsNullOrWhiteSpace(imageReference))
+        {
+            return fallbackImage;
+        }
+
+        var reference = imageReference.Trim().Replace('\\', '/');
+        if (reference.StartsWith("/images/", StringComparison.OrdinalIgnoreCase))
+        {
+            return reference;
+        }
+
+        if (reference.StartsWith("images/", StringComparison.OrdinalIgnoreCase))
+        {
+            return "/" + reference;
+        }
+
+        var fileName = System.IO.Path.GetFileName(reference);
+        return string.IsNullOrWhiteSpace(fileName)
+            ? fallbackImage
+            : Url.Content("~/images/products/" + fileName);
+    }
+
+    string FormatPrice(decimal price) => price.ToString("#,##0.##", System.Globalization.CultureInfo.InvariantCulture);
 }
 
 @section Styles {
-    <link rel="stylesheet" href="~/css/admin/products.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages/admin-products-index.css" asp-append-version="true" />
 }
 
 @section Breadcrumb {
-    <span>/</span>
-    <span>المنتجات</span>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">المنتجات</span>
 }
 
-<section class="yq-products-admin" aria-labelledby="productsIndexTitle">
-    <header class="yq-products-hero">
-        <div class="yq-products-hero__content">
-            <span class="yq-products-eyebrow">إدارة الكتالوج</span>
-            <h2 id="productsIndexTitle">المنتجات</h2>
-            <p>راجع بيانات المنتجات، المخزون، التصنيفات، والأسعار من شاشة واحدة مصممة لإدارة يومية أسرع.</p>
-        </div>
+<section class="admin-products" data-admin-products-page data-fallback-image="@fallbackImage">
+    <div class="admin-products__heading @(canCreate ? "has-action" : null)">
+        <partial name="_AdminPageHeader" />
 
-        <div class="yq-products-hero__actions" aria-label="إجراءات المنتجات">
-            @if (canEdit)
-            {
-            <form asp-action="RefreshBestSellers" method="post" class="d-inline" onsubmit="var btn = this.querySelector('button'); btn.disabled = true; btn.innerHTML = '<i class=\'bi bi-arrow-repeat spin\'></i> جاري التحديث...';">
-                @Html.AntiForgeryToken()
-                <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
-                <button type="submit" class="btn-yaqut-outline" title="تحديث إحصائيات المبيعات التراكمية (آخر 60 يوماً)">
-                    <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
-                    <span>تحديث الأكثر مبيعًا</span>
-                </button>
-            </form>
-            }
-            @if (canDelete)
-            {
-            <a asp-action="trash" class="btn-yaqut-outline">
-                <i class="bi bi-trash" aria-hidden="true"></i>
-                <span>سلة المحذوفات</span>
-            </a>
-            }
-            @if (canCreate)
-            {
-            <a asp-action="Create" class="btn-yaqut-gold">
-                <i class="bi bi-plus-lg" aria-hidden="true"></i>
+        @if (canCreate)
+        {
+            <a asp-action="Create" class="admin-button admin-button--primary admin-products__create">
+                <svg aria-hidden="true" focusable="false">
+                    <use href="@(iconSprite)#plus"></use>
+                </svg>
                 <span>إضافة منتج</span>
             </a>
-            }
-        </div>
-    </header>
+        }
+    </div>
 
-    @if (Model.BestSellersLastUpdated.HasValue)
-    {
-        <div class="text-muted small mb-3 d-flex align-items-center gap-1">
-            <i class="bi bi-clock-history"></i>
-            <span>آخر تحديث لقائمة الأكثر مبيعاً: <strong>@Model.BestSellersLastUpdated.Value.ToString("dd/MM/yyyy HH:mm")</strong></span>
-        </div>
-    }
+    <section class="admin-products__panel" aria-labelledby="products-list-title">
+        <header class="admin-products__panel-header">
+            <div>
+                <p class="admin-products__eyebrow">قائمة الكتالوج</p>
+                <h2 id="products-list-title">جميع المنتجات</h2>
+                <p class="admin-products__result-count">
+                    @if (hasSearch)
+                    {
+                        <span>تم العثور على @Model.Products.TotalItems نتيجة لعبارة «@Model.Search».</span>
+                    }
+                    else
+                    {
+                        <span>إجمالي المنتجات: @Model.Products.TotalItems</span>
+                    }
+                </p>
+            </div>
 
-    <partial name="_YaqutOperationDialog" />
-
-    @if (canManageInventory)
-    {
-    <section class="yq-products-summary" aria-label="ملخص المنتجات">
-        <article class="yq-products-stat yq-products-stat--success">
-            <span class="yq-products-stat__icon"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
-            <div>
-                <p>المنتجات النشطة</p>
-                <strong>@Model.TotalActiveProducts</strong>
-            </div>
-        </article>
-        <article class="yq-products-stat">
-            <span class="yq-products-stat__icon"><i class="bi bi-tags" aria-hidden="true"></i></span>
-            <div>
-                <p>التصنيفات</p>
-                <strong>@categories.Count</strong>
-            </div>
-        </article>
-        <article class="yq-products-stat yq-products-stat--warning">
-            <span class="yq-products-stat__icon"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></span>
-            <div>
-                <p>مخزون منخفض</p>
-                <strong>@Model.LowStockCount</strong>
-            </div>
-        </article>
-        <article class="yq-products-stat yq-products-stat--danger">
-            <span class="yq-products-stat__icon"><i class="bi bi-slash-circle" aria-hidden="true"></i></span>
-            <div>
-                <p>نفد المخزون</p>
-                <strong>@Model.OutOfStockCount</strong>
-            </div>
-        </article>
-    </section>
-    }
-
-    <section class="yq-products-panel" aria-labelledby="productsTableTitle">
-        <div class="yq-products-panel__header">
-            <div>
-                <span class="yq-products-eyebrow">قائمة الإدارة</span>
-                <h3 id="productsTableTitle">جميع المنتجات النشطة</h3>
-            </div>
             @if (canSearch)
             {
-            <form method="get" class="yq-admin-list-search" role="search" aria-label="البحث في المنتجات">
-                <input type="hidden" name="pageSize" value="@Model.Products.PageSize" />
-                <label class="visually-hidden" for="productsSearch">البحث في المنتجات</label>
-                <input id="productsSearch" type="search" name="search" value="@Model.Search" placeholder="بحث باسم المنتج أو التصنيف" />
-                <button type="submit" class="btn-yaqut-outline">
-                    <i class="bi bi-search" aria-hidden="true"></i>
-                    <span>بحث</span>
-                </button>
-            </form>
+                <form method="get" class="admin-products__search" role="search" aria-label="البحث في المنتجات">
+                    <input type="hidden" name="pageSize" value="@Model.Products.PageSize" />
+                    <label for="products-search">البحث في المنتجات</label>
+                    <div class="admin-products__search-controls">
+                        <div class="admin-products__search-field">
+                            <svg aria-hidden="true" focusable="false">
+                                <use href="@(iconSprite)#search"></use>
+                            </svg>
+                            <input id="products-search"
+                                   class="admin-control"
+                                   type="search"
+                                   name="search"
+                                   value="@Model.Search"
+                                   maxlength="200"
+                                   placeholder="اسم المنتج أو الوصف"
+                                   autocomplete="off" />
+                        </div>
+                        <button type="submit" class="admin-button admin-button--secondary">بحث</button>
+                        @if (hasSearch)
+                        {
+                            <a asp-action="Index"
+                               asp-route-pageSize="@Model.Products.PageSize"
+                               class="admin-button admin-button--quiet">مسح البحث</a>
+                        }
+                    </div>
+                </form>
             }
-            }
-        </div>
+        </header>
 
-        @if (activeProducts.Any())
+        @if (products.Any())
         {
-            <div class="yq-products-table-wrap">
-                <table class="yq-products-table">
+            <div class="admin-table-wrap">
+                <table class="admin-table admin-products__table">
                     <thead>
                         <tr>
                             <th scope="col">المنتج</th>
                             <th scope="col">التصنيف</th>
-                            @if (canManageBrands) { <th scope="col">الشركة</th> }
-                            <th scope="col">السعر</th>
-                            @if (canManageInventory) { <th scope="col">المخزون</th> }
-                            <th scope="col">المبيعات (60 يوم)</th>
+                            <th scope="col">السعر اليمني</th>
+                            <th scope="col">السعر السعودي</th>
+                            @if (canManageInventory)
+                            {
+                                <th scope="col">المخزون</th>
+                            }
                             <th scope="col">الحالة</th>
-                            <th scope="col">الإجراءات</th>
+                            @if (canEdit || canDelete)
+                            {
+                                <th scope="col"><span class="admin-products__visually-hidden">الإجراءات</span></th>
+                            }
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var p in activeProducts)
+                        @foreach (var product in products)
                         {
-                            var imageUrl = string.IsNullOrWhiteSpace(p.Imageurl) ? fallbackImage : p.Imageurl;
-                            var isMlStock = string.Equals(p.StockUnit, "Ml", StringComparison.OrdinalIgnoreCase) && p.VolumeMl is > 0;
-                            var availableUnits = isMlStock ? p.Stockquantity / (decimal)p.VolumeMl!.Value : p.Stockquantity;
-                            var stockDisplayValue = availableUnits % 1 == 0 ? availableUnits.ToString("N0") : availableUnits.ToString("N2");
-                            var stockDisplayText = isMlStock ? $"{stockDisplayValue} عبوة" : $"{stockDisplayValue} وحدة";
-                            var lowStockLimit = isMlStock ? 5 : 5;
-                            var stockClass = p.Stockquantity <= 0
-                                ? "yq-products-badge--danger"
-                                : availableUnits < lowStockLimit
-                                    ? "yq-products-badge--warning"
-                                    : "yq-products-badge--success";
-                            var stockLabel = p.Stockquantity <= 0
-                                ? "نفد المخزون"
-                                : availableUnits < lowStockLimit
-                                    ? "مخزون منخفض"
-                                    : "متوفر";
+                            var imageUrl = ResolveImageUrl(product.PrimaryImageReference);
+                            var hasPrimaryImage = !string.IsNullOrWhiteSpace(product.PrimaryImageReference);
 
                             <tr>
                                 <td data-label="المنتج">
-                                    <div class="yq-products-item">
-                                        <img src="@imageUrl" alt="@p.Name" class="yq-products-item__image yaqut-card-img"
-                                             width="64" height="64" loading="lazy" decoding="async" data-yaqut-fallback="@fallbackImage" />
-                                        <div class="yq-products-item__meta">
-                                            <strong>@p.Name</strong>
-                                            <span>#@p.Id</span>
+                                    <div class="admin-products__identity">
+                                        <img src="@imageUrl"
+                                             alt="@(hasPrimaryImage ? product.Name : $"صورة بديلة لمنتج {product.Name}")"
+                                             width="64"
+                                             height="64"
+                                             loading="lazy"
+                                             decoding="async"
+                                             data-admin-product-image />
+                                        <div>
+                                            <strong>@product.Name</strong>
+                                            @if (!string.IsNullOrWhiteSpace(product.Company))
+                                            {
+                                                <span>@product.Company</span>
+                                            }
+                                            <small>رقم المنتج: @product.Id</small>
                                         </div>
                                     </div>
                                 </td>
                                 <td data-label="التصنيف">
-                                    <span class="yq-products-category">@(p.Category?.Name ?? "-")</span>
+                                    <span class="admin-products__category">@product.CategoryName</span>
                                 </td>
-                                @if (canManageBrands)
-                                {
-                                <td data-label="الشركة">
-                                    <span class="yq-products-brand">@(p.Brand ?? "-")</span>
+                                <td data-label="السعر اليمني">
+                                    <strong class="admin-products__price"><bdi>@FormatPrice(product.YemeniPrice)</bdi> ر.ي</strong>
                                 </td>
-                                }
-                                <td data-label="السعر">
-                                    <div class="yq-products-price">
-                                        <strong>@(p.Price.ToYaqutPrice())</strong>
-                                    </div>
+                                <td data-label="السعر السعودي">
+                                    <strong class="admin-products__price"><bdi>@FormatPrice(product.SaudiPrice)</bdi> ر.س</strong>
                                 </td>
                                 @if (canManageInventory)
                                 {
-                                <td data-label="المخزون">
-                                    <div class="yq-products-stock">
-                                        <span class="yq-products-badge @stockClass">@stockLabel</span>
-                                        <small>@stockDisplayText</small>
-                                    </div>
-                                </td>
+                                    <td data-label="المخزون">
+                                        <span class="admin-products__stock @(product.StockQuantity <= 0 ? "is-empty" : null)">
+                                            @product.StockQuantity
+                                        </span>
+                                    </td>
                                 }
-                                <td data-label="المبيعات (60 يوم)">
-                                    <span class="yq-products-badge @(p.TotalSold > 0 ? "yq-products-badge--warning" : "yq-products-badge--neutral")" title="إجمالي الوحدات المباعة خلال آخر 60 يوماً">
-                                        <i class="bi bi-fire"></i><strong>@p.TotalSold</strong> وحدة
-                                    </span>
-                                </td>
                                 <td data-label="الحالة">
-                                    <span class="yq-products-badge yq-products-badge--active">نشط</span>
+                                    @if (product.IsActive)
+                                    {
+                                        <span class="admin-badge admin-badge--success">نشط</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="admin-badge admin-badge--neutral">غير نشط</span>
+                                    }
                                 </td>
-                                <td data-label="الإجراءات">
-                                    <div class="yq-products-actions">
-                                        @if (canEdit)
-                                        {
-                                        <a asp-action="Edit" asp-route-id="@p.Id" class="yq-products-action yq-products-action--edit" aria-label="تعديل @p.Name" title="تعديل">
-                                            <i class="bi bi-pencil-square" aria-hidden="true"></i>
-                                            <span>تعديل</span>
-                                        </a>
-                                        }
-                                        @if (canDelete)
-                                        {
-                                        <form asp-action="Delete" asp-route-id="@p.Id" method="post" data-yaqut-confirm="هل أنت متأكد من حذف المنتج @p.Name؟">
-                                            <button type="submit" class="yq-products-action yq-products-action--delete" aria-label="حذف @p.Name" title="حذف">
-                                                <i class="bi bi-trash3" aria-hidden="true"></i>
-                                                <span>حذف</span>
-                                            </button>
-                                        </form>
-                                        }
-                                    </div>
-                                </td>
+                                @if (canEdit || canDelete)
+                                {
+                                    <td data-label="الإجراءات">
+                                        <div class="admin-table__actions">
+                                            @if (canEdit)
+                                            {
+                                                <a asp-action="Edit"
+                                                   asp-route-id="@product.Id"
+                                                   class="admin-products__action admin-products__action--edit"
+                                                   aria-label="تعديل المنتج @product.Name"
+                                                   title="تعديل المنتج">
+                                                    <svg aria-hidden="true" focusable="false">
+                                                        <use href="@(iconSprite)#pencil"></use>
+                                                    </svg>
+                                                </a>
+                                            }
+                                            @if (canDelete)
+                                            {
+                                                <button type="button"
+                                                        class="admin-products__action admin-products__action--delete"
+                                                        aria-label="حذف المنتج @product.Name"
+                                                        title="حذف المنتج"
+                                                        data-admin-dialog-open="product-delete-dialog"
+                                                        data-admin-product-delete
+                                                        data-product-id="@product.Id"
+                                                        data-product-name="@product.Name">
+                                                    <svg aria-hidden="true" focusable="false">
+                                                        <use href="@(iconSprite)#trash-2"></use>
+                                                    </svg>
+                                                </button>
+                                            }
+                                        </div>
+                                    </td>
+                                }
                             </tr>
                         }
                     </tbody>
                 </table>
             </div>
+
             @await Html.PartialAsync("_AdminPager", Model.Products, pagerViewData)
         }
         else
         {
-            <div class="yq-products-empty" role="status">
-                <i class="bi bi-box-seam" aria-hidden="true"></i>
-                <h3>لا توجد منتجات نشطة</h3>
-                <p>ابدأ بإضافة منتج جديد أو راجع سلة المحذوفات لتعديل المنتجات غير المعروضة وإعادة نشرها.</p>
-                <div class="yq-products-empty__actions">
+            <div class="admin-products__empty" role="status">
+                <span class="admin-products__empty-icon" aria-hidden="true">
+                    <svg focusable="false">
+                        <use href="@(iconSprite)#package"></use>
+                    </svg>
+                </span>
+                @if (hasSearch)
+                {
+                    <h2>لا توجد نتائج مطابقة</h2>
+                    <p>لم نعثر على منتجات تطابق «@Model.Search». جرّب عبارة بحث أخرى.</p>
+                    <a asp-action="Index"
+                       asp-route-pageSize="@Model.Products.PageSize"
+                       class="admin-button admin-button--secondary">عرض جميع المنتجات</a>
+                }
+                else
+                {
+                    <h2>لا توجد منتجات بعد</h2>
+                    <p>ستظهر المنتجات هنا بعد إضافتها إلى الكتالوج.</p>
                     @if (canCreate)
                     {
-                    <a asp-action="Create" class="btn-yaqut-gold">
-                        <i class="bi bi-plus-lg" aria-hidden="true"></i>
-                        <span>إضافة منتج</span>
-                    </a>
+                        <a asp-action="Create" class="admin-button admin-button--primary">
+                            <svg aria-hidden="true" focusable="false">
+                                <use href="@(iconSprite)#plus"></use>
+                            </svg>
+                            <span>إضافة أول منتج</span>
+                        </a>
                     }
-                    @if (canDelete)
-                    {
-                    <a asp-action="trash" class="btn-yaqut-outline">
-                        <i class="bi bi-trash" aria-hidden="true"></i>
-                        <span>سلة المحذوفات</span>
-                    </a>
-                    }
-                </div>
+                }
             </div>
         }
     </section>
 </section>
+
+@if (canDelete)
+{
+    @await Html.PartialAsync("_AdminDeleteDialog", null, deleteDialogViewData)
+}
+
+@section Scripts {
+    <script src="~/js/pages/admin-products-index.js" asp-append-version="true" defer></script>
+}

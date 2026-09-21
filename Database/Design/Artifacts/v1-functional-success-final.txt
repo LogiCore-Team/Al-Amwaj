@@ -1,0 +1,27 @@
+BEGIN
+INSERT 0 1
+INSERT 0 1
+INSERT 0 3
+SET CONSTRAINTS
+SET CONSTRAINTS
+UPDATE 3
+UPDATE 1
+UPDATE 1
+SET CONSTRAINTS
+ ?column?  |          string_agg          
+-----------+------------------------------
+ reordered | c:1:false,a:2:false,b:3:true
+(1 row)
+
+     ?column?      | price  | yemeni_price | saudi_price 
+-------------------+--------+--------------+-------------
+ legacy_price_sync | 100.00 |       100.00 |        2.00
+(1 row)
+
+INSERT 0 1
+   ?column?   | ?column? 
+--------------+----------
+ snapshot_24h | 1 day
+(1 row)
+
+ROLLBACK

@@ -1,0 +1,191 @@
+@inject AlAmwaj.Core.Capabilities.ICapabilityEvaluator CapabilityEvaluator
+@inject AlAmwaj.Services.Integration.ISiteAccessDecisionService SiteDecisionService
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+
+    bool IsActive(string controller, string? action = null) =>
+        string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase) &&
+        (string.IsNullOrWhiteSpace(action) || string.Equals(currentAction, action, StringComparison.OrdinalIgnoreCase));
+
+    var dashboardEnabled = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.StoreDashboard);
+    var productViewEnabled = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.ProductView);
+    var categoryViewEnabled = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.CategoryView);
+    var orderManagementEnabled = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.OrderManagement);
+    var posCashierEnabled = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.PosCashier);
+    var posReportsEnabled = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.PosReports);
+    var userManagementEnabled = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.StoreUserEmployeeManagement);
+    var settingsEnabled = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.StoreSettings);
+    var auditLogEnabled = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.StoreAuditLog);
+    var storefrontDecision = await SiteDecisionService.DecideAsync(AlAmwaj.Integration.SiteState.SiteAccessSurface.Storefront, User);
+    var iconSprite = Url.Content("~/images/icons/lucide-admin.svg?v=c6698be8f36d");
+}
+
+<aside class="admin-sidebar" id="admin-sidebar" data-admin-sidebar aria-label="القائمة الجانبية للإدارة" aria-hidden="false">
+    <div class="admin-sidebar__header">
+        @if (dashboardEnabled)
+        {
+            <a class="admin-brand" asp-area="Admin" asp-controller="Dashboard" asp-action="Index" aria-label="لوحة إدارة محلات الأمواج">
+                <img class="admin-brand__logo" src="~/images/al-amwaj-logo.webp" asp-append-version="true" alt="" width="48" height="48" decoding="async" />
+                <span class="admin-brand__text">
+                    <strong>محلات الأمواج</strong>
+                    <small>لوحة الإدارة</small>
+                </span>
+            </a>
+        }
+        else
+        {
+            <span class="admin-brand" aria-label="لوحة إدارة محلات الأمواج">
+                <img class="admin-brand__logo" src="~/images/al-amwaj-logo.webp" asp-append-version="true" alt="" width="48" height="48" decoding="async" />
+                <span class="admin-brand__text">
+                    <strong>محلات الأمواج</strong>
+                    <small>لوحة الإدارة</small>
+                </span>
+            </span>
+        }
+
+        <button class="admin-icon-button admin-sidebar__collapse" type="button" data-admin-sidebar-collapse aria-expanded="true" aria-controls="admin-sidebar" aria-label="طي القائمة الجانبية" title="طي القائمة الجانبية">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <use href="@(iconSprite)#chevron-left"></use>
+            </svg>
+        </button>
+    </div>
+
+    <nav class="admin-navigation" aria-label="التنقل في لوحة الإدارة">
+        @if (dashboardEnabled)
+        {
+            <a class="admin-navigation__link @(IsActive("Dashboard") ? "is-active" : null)"
+               asp-area="Admin" asp-controller="Dashboard" asp-action="Index"
+               aria-current="@(IsActive("Dashboard") ? "page" : null)">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <use href="@(iconSprite)#layout-dashboard"></use>
+                </svg>
+                <span data-admin-nav-label>لوحة التحكم</span>
+            </a>
+        }
+
+        @if (productViewEnabled || categoryViewEnabled || auditLogEnabled)
+        {
+            <p class="admin-navigation__group" data-admin-nav-label>الكتالوج</p>
+        }
+        @if (productViewEnabled)
+        {
+            <a class="admin-navigation__link @(IsActive("Products") ? "is-active" : null)"
+               asp-area="Admin" asp-controller="Products" asp-action="Index"
+               aria-current="@(IsActive("Products") ? "page" : null)">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <use href="@(iconSprite)#package"></use>
+                </svg>
+                <span data-admin-nav-label>المنتجات</span>
+            </a>
+        }
+        @if (categoryViewEnabled)
+        {
+            <a class="admin-navigation__link @(IsActive("Categories") ? "is-active" : null)"
+               asp-area="Admin" asp-controller="Categories" asp-action="Index"
+               aria-current="@(IsActive("Categories") ? "page" : null)">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <use href="@(iconSprite)#tags"></use>
+                </svg>
+                <span data-admin-nav-label>التصنيفات</span>
+            </a>
+        }
+        @if (auditLogEnabled)
+        {
+            <a class="admin-navigation__link @(IsActive("AuditLog") ? "is-active" : null)"
+               asp-area="Admin" asp-controller="AuditLog" asp-action="Index"
+               aria-current="@(IsActive("AuditLog") ? "page" : null)">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <use href="@(iconSprite)#shield-check"></use>
+                </svg>
+                <span data-admin-nav-label>سجل التدقيق</span>
+            </a>
+        }
+
+        @if (orderManagementEnabled || posCashierEnabled || posReportsEnabled)
+        {
+            <p class="admin-navigation__group" data-admin-nav-label>المبيعات</p>
+        }
+        @if (orderManagementEnabled)
+        {
+            <a class="admin-navigation__link @(IsActive("Orders") ? "is-active" : null)"
+               asp-area="Admin" asp-controller="Orders" asp-action="Index"
+               aria-current="@(IsActive("Orders") ? "page" : null)">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <use href="@(iconSprite)#receipt-text"></use>
+                </svg>
+                <span data-admin-nav-label>الطلبات</span>
+            </a>
+        }
+        @if (posCashierEnabled)
+        {
+            <a class="admin-navigation__link @(IsActive("QuickSales") && !IsActive("QuickSales", "Reports") ? "is-active" : null)"
+               asp-area="Admin" asp-controller="QuickSales" asp-action="Index"
+               aria-current="@(IsActive("QuickSales") && !IsActive("QuickSales", "Reports") ? "page" : null)">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <use href="@(iconSprite)#zap"></use>
+                </svg>
+                <span data-admin-nav-label>البيع السريع</span>
+            </a>
+        }
+        @if (posReportsEnabled)
+        {
+            <a class="admin-navigation__link @(IsActive("QuickSales", "Reports") ? "is-active" : null)"
+               asp-area="Admin" asp-controller="QuickSales" asp-action="Reports"
+               aria-current="@(IsActive("QuickSales", "Reports") ? "page" : null)">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <use href="@(iconSprite)#chart-line"></use>
+                </svg>
+                <span data-admin-nav-label>تقارير المبيعات</span>
+            </a>
+        }
+
+        @if (userManagementEnabled || settingsEnabled)
+        {
+            <p class="admin-navigation__group" data-admin-nav-label>النظام</p>
+        }
+        @if (userManagementEnabled)
+        {
+            <a class="admin-navigation__link @(IsActive("Users") ? "is-active" : null)"
+               asp-area="Admin" asp-controller="Users" asp-action="Index"
+               aria-current="@(IsActive("Users") ? "page" : null)">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <use href="@(iconSprite)#users"></use>
+                </svg>
+                <span data-admin-nav-label>المستخدمون</span>
+            </a>
+        }
+        @if (settingsEnabled)
+        {
+            <a class="admin-navigation__link @(IsActive("Settings") ? "is-active" : null)"
+               asp-area="Admin" asp-controller="Settings" asp-action="Index"
+               aria-current="@(IsActive("Settings") ? "page" : null)">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <use href="@(iconSprite)#settings"></use>
+                </svg>
+                <span data-admin-nav-label>الإعدادات</span>
+            </a>
+        }
+    </nav>
+
+    <div class="admin-sidebar__footer">
+        @if (storefrontDecision.IsAllowed)
+        {
+            <a class="admin-navigation__link" asp-area="" asp-controller="Home" asp-action="Index">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <use href="@(iconSprite)#house"></use>
+                </svg>
+                <span data-admin-nav-label>عرض المتجر</span>
+            </a>
+        }
+        else
+        {
+            <span class="admin-navigation__link is-disabled" aria-disabled="true">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <use href="@(iconSprite)#house"></use>
+                </svg>
+                <span data-admin-nav-label>المتجر غير متاح</span>
+            </span>
+        }
+    </div>
+</aside>

@@ -1,0 +1,76 @@
+BEGIN
+31
+catalog_outbox_events
+promotion_categories
+promotion_products
+promotions
+carts|fk_user_cart|FOREIGN KEY (userid) REFERENCES "UserSite"("UserID") ON DELETE CASCADE|t
+securitylogs|fk_user_logs|FOREIGN KEY (userid) REFERENCES "UserSite"("UserID") ON DELETE SET NULL|t
+orders|fk_user_order|FOREIGN KEY (userid) REFERENCES "UserSite"("UserID") ON DELETE CASCADE|t
+local_site_state_snapshots|ck_local_site_state_site_id|CHECK (siteid >= 1)|t
+site_state_event_receipts|ck_site_state_event_receipts_site_id|CHECK (siteid >= 1)|t
+site_state_sync_checkpoints|ck_site_state_sync_checkpoints_site_id|CHECK (siteid >= 1)|t
+deliveryorders|orderid|nextval('deliveryorders_orderid_seq'::regclass)|a|deliveryorders_orderid_seq
+paymentmethods|id|nextval('paymentmethods_id_seq'::regclass)|a|paymentmethods_id_seq
+securitylogs|id|nextval('securitylogs_id_seq'::regclass)|a|securitylogs_id_seq
+storesettings|id|nextval('storesettings_id_seq'::regclass)|a|storesettings_id_seq
+users|id|nextval('users_id_seq'::regclass)|a|users_id_seq
+visits|id|nextval('visits_id_seq'::regclass)|a|visits_id_seq
+cartitems_id_identity_seq|cartitems|id|i
+cartitems_id_seq|||
+carts_id_identity_seq|carts|id|i
+carts_id_seq|||
+categories_id_identity_seq|categories|id|i
+categories_id_seq|||
+orderitems_id_identity_seq|orderitems|id|i
+orderitems_id_seq|||
+orders_id_identity_seq|orders|id|i
+orders_id_seq|||
+products_id_identity_seq|products|id|i
+products_id_seq|||
+ix_sales_completed_effective_date|CREATE INDEX ix_sales_completed_effective_date ON public.sales USING btree (status, COALESCE(completed_at, created_at))
+ux_cartitems_cart_product_retail|CREATE UNIQUE INDEX ux_cartitems_cart_product_retail ON public.cartitems USING btree (cartid, productid, COALESCE(retail_price_id, 0))
+pg_trgm|1.6
+20260728100505_AddPaymentMethodsAndStoreSettings|9.0.0
+20260728102108_RemoveShippingColumnsFromStoreSettings|9.0.0
+20260729073816_AddOrderDetailsTable|9.0.0
+20260731220152_BaselineAndUpdates|9.0.0
+20260731221007_BaselineAndUpdates2|9.0.0
+20260802192155_StoreSettingsDatabaseSync|9.0.0
+20260803105052_UpdateModels|9.0.0
+20260803210356_SyncDatabaseChanges|9.0.0
+20260804090000_RestoreStorefrontSettingsColumns|9.0.0
+20260808154038_Group3StructuralIntegrity|9.0.0
+20260808155546_Group3IdentityColumns|9.0.0
+20260808160820_OrderStockDeductionState|9.0.0
+20260808184947_Group4CartStability|9.0.0
+20260809164627_AddQuickSalesSystem|9.0.0
+20260810081715_UpdateModels_Anas|9.0.0
+20260810212637_AddRetailSalesSupport|9.0.0
+20260813192933_SyncModelChanges|9.0.0
+20260816082757_AddDataProtectionKeys|9.0.0
+20260816135606_AddStockAndPriceCheckConstraints|9.0.0
+20260817072334_AddPartialUniqueIndexToSalesDays|9.0.0
+20260818225847_AddPosDraftConcurrency|9.0.0
+20260825072413_UpdateUserSiteIdentityAndRole|9.0.0
+20260826061646_NormalizeEventTimeDefaults|9.0.0
+20260826083642_DH03InventoryConflictWorkflow|9.0.0
+20260826170129_AddSearchNameToUserSite|9.0.0
+20260828124144_DH03CorrectOrderWorkflow|9.0.0
+20260828195019_DH03CustomerConflictOwnership|9.0.0
+20260901070000_AddProductBestSellerTracking|9.0.0
+20260901122213_AddAdminNoteToOrders|9.0.0
+20260903164333_Phase1StoreDatabaseIndexes|9.0.0
+20260903205328_AddCatalogOutboxEvents|9.0.0
+20260907071920_YAGOT01LocalStateFoundation|9.0.0
+20260907180257_YAGOT03SiteStateSyncCheckpoint|9.0.0
+20260909054954_Phase7StoreDatabaseOptimizations|9.0.0
+20260912074114_Phase3ACapabilitySnapshotFoundation|9.0.0
+20260915201932_AddOffersAndCurrencySystem|9.0.0
+20260917071735_AddTargetTypeToPromotions|9.0.0
+20260919112909_StoreSchemaBaseline|9.0.0
+0
+0
+product_retail_prices|is_active
+promotions|is_active
+ROLLBACK

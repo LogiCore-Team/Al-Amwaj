@@ -8,6 +8,10 @@ namespace AlAmwaj.Services;
 
 public sealed class Image
 {
+    public const long ProductMaximumInputBytes = 80 * 1024;
+    public const int ProductMaximumDimension = 600;
+    public const long CategoryMaximumOutputBytes = 80 * 1024;
+    public const int CategoryMaximumDimension = 600;
     private static readonly HashSet<string> UploadExtensions =
         new(StringComparer.OrdinalIgnoreCase) { ".jpg", ".jpeg", ".png", ".webp" };
 
@@ -19,6 +23,7 @@ public sealed class Image
 
     private const long MaxFileSize = 5 * 1024 * 1024;
     private readonly string _imagesRoot;
+    private readonly string _productQuarantineRoot;
     private readonly ImageProcessingOptions _options;
     private readonly ILogger<Image>? _logger;
 
@@ -28,6 +33,7 @@ public sealed class Image
         ILogger<Image>? logger = null)
     {
         _imagesRoot = Path.Combine(environment.ContentRootPath, "App_Data", "images");
+        _productQuarantineRoot = Path.Combine(environment.ContentRootPath, "App_Data", "image-quarantine", "products");
         _options = options?.Value ?? new ImageProcessingOptions();
         _logger = logger;
     }
@@ -76,6 +82,17 @@ public sealed class Image
                 return null;
             }
 
+            if (codec.Info.Width <= 0 || codec.Info.Height <= 0 ||
+                codec.Info.Width > 12000 || codec.Info.Height > 12000 ||
+                (long)codec.Info.Width * codec.Info.Height > 40_000_000)
+            {
+                _logger?.LogWarning(
+                    "Upload rejected: decoded dimensions {Width}x{Height} are unsafe.",
+                    codec.Info.Width,
+                    codec.Info.Height);
+                return null;
+            }
+
             // 3. Decode bitmap safely
             using var originalBitmap = SKBitmap.Decode(skData);
             if (originalBitmap == null || originalBitmap.Width <= 0 || originalBitmap.Height <= 0)
@@ -85,7 +102,12 @@ public sealed class Image
             }
 
             // 4. Resolve dimension limits
-            var limit = ResolveDimensionLimit(subFolder);
+            var configuredLimit = ResolveDimensionLimit(subFolder);
+            var limit = subFolder.Equals("categories", StringComparison.OrdinalIgnoreCase)
+                ? new ImageDimensionLimit(
+                    Math.Min(configuredLimit.MaxWidth, CategoryMaximumDimension),
+                    Math.Min(configuredLimit.MaxHeight, CategoryMaximumDimension))
+                : configuredLimit;
 
             // 5. Proportional dimension calculation:
             // - Preserves aspect ratio
@@ -114,18 +136,42 @@ public sealed class Image
                     // Preserve color type and alpha transparency channel
                     var resizeInfo = new SKImageInfo(targetWidth, targetHeight, originalBitmap.ColorType, originalBitmap.AlphaType);
                     resizedBitmap = originalBitmap.Resize(resizeInfo, SKFilterQuality.High);
-                    if (resizedBitmap != null)
+                    if (resizedBitmap == null)
                     {
-                        toEncode = resizedBitmap;
+                        _logger?.LogWarning("Upload rejected: image resize operation failed.");
+                        return null;
                     }
+
+                    toEncode = resizedBitmap;
                 }
 
-                // 6. Encode to WebP preserving transparency and high visual fidelity
+                // 6. Encode to WebP. Category output must satisfy the binding 80KB budget.
                 using var skImage = SKImage.FromBitmap(toEncode);
-                using var encodedData = skImage.Encode(SKEncodedImageFormat.Webp, _options.WebpQuality);
-                if (encodedData == null || encodedData.IsEmpty)
+                byte[]? encodedBytes = null;
+                if (subFolder.Equals("categories", StringComparison.OrdinalIgnoreCase))
                 {
-                    _logger?.LogError("Failed to encode image to WebP format.");
+                    for (var quality = Math.Min(_options.WebpQuality, 82); quality >= 42; quality -= 8)
+                    {
+                        using var candidate = skImage.Encode(SKEncodedImageFormat.Webp, quality);
+                        if (candidate == null || candidate.IsEmpty || candidate.Size > CategoryMaximumOutputBytes)
+                            continue;
+
+                        encodedBytes = candidate.ToArray();
+                        break;
+                    }
+                }
+                else
+                {
+                    using var candidate = skImage.Encode(SKEncodedImageFormat.Webp, _options.WebpQuality);
+                    if (candidate != null && !candidate.IsEmpty)
+                        encodedBytes = candidate.ToArray();
+                }
+
+                if (encodedBytes == null)
+                {
+                    _logger?.LogWarning(
+                        "Image encoding failed or could not satisfy the output budget for {SubFolder}.",
+                        subFolder);
                     return null;
                 }
 
@@ -137,12 +183,12 @@ public sealed class Image
                     filePath, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81_920,
                     FileOptions.Asynchronous | FileOptions.SequentialScan))
                 {
-                    encodedData.SaveTo(fileStream);
+                    await fileStream.WriteAsync(encodedBytes);
                 }
 
                 _logger?.LogInformation(
                     "Image optimized: {FileName} ({OriginalW}x{OriginalH} -> {TargetW}x{TargetH}, {OriginalBytes}B -> {OptimizedBytes}B)",
-                    uniqueFileName, originalBitmap.Width, originalBitmap.Height, targetWidth, targetHeight, imageFile.Length, encodedData.Size);
+                    uniqueFileName, originalBitmap.Width, originalBitmap.Height, targetWidth, targetHeight, imageFile.Length, encodedBytes.Length);
 
                 return uniqueFileName;
             }
@@ -156,6 +202,95 @@ public sealed class Image
             _logger?.LogError(ex, "Unexpected error occurred while optimizing uploaded image for {SubFolder}.", subFolder);
             return null;
         }
+    }
+
+    public async Task<ProductImagePreparationResult> PrepareProductImageAsync(
+        IFormFile? imageFile,
+        CancellationToken cancellationToken = default)
+    {
+        if (imageFile == null || imageFile.Length == 0)
+            return ProductImagePreparationResult.Failure("اختر صورة للمنتج.");
+
+        if (imageFile.Length > ProductMaximumInputBytes)
+            return ProductImagePreparationResult.Failure("يجب ألا يتجاوز حجم ملف الصورة 80 كيلوبايت.");
+
+        if (!UploadExtensions.Contains(Path.GetExtension(imageFile.FileName)))
+            return ProductImagePreparationResult.Failure("صيغة الصورة غير مدعومة. استخدم JPG أو PNG أو WebP.");
+
+        try
+        {
+            await using var input = imageFile.OpenReadStream();
+            using var buffer = new MemoryStream();
+            await input.CopyToAsync(buffer, cancellationToken);
+            using var source = SKData.CreateCopy(buffer.ToArray());
+            using var codec = SKCodec.Create(source);
+            if (codec == null || codec.EncodedFormat is not (
+                    SKEncodedImageFormat.Jpeg or SKEncodedImageFormat.Png or SKEncodedImageFormat.Webp))
+            {
+                return ProductImagePreparationResult.Failure("محتوى الملف ليس صورة صالحة بصيغة مدعومة.");
+            }
+
+            if (codec.Info.Width <= 0 || codec.Info.Height <= 0 ||
+                codec.Info.Width > 12000 || codec.Info.Height > 12000 ||
+                (long)codec.Info.Width * codec.Info.Height > 40_000_000)
+            {
+                return ProductImagePreparationResult.Failure("أبعاد الصورة غير آمنة للمعالجة.");
+            }
+
+            using var original = SKBitmap.Decode(source);
+            if (original == null || original.Width <= 0 || original.Height <= 0)
+            {
+                return ProductImagePreparationResult.Failure("تعذر قراءة الصورة أو أن أبعادها غير آمنة.");
+            }
+
+            var ratio = Math.Min(1f, Math.Min(
+                (float)ProductMaximumDimension / original.Width,
+                (float)ProductMaximumDimension / original.Height));
+            var width = Math.Max(1, (int)Math.Round(original.Width * ratio));
+            var height = Math.Max(1, (int)Math.Round(original.Height * ratio));
+            using var resized = width == original.Width && height == original.Height
+                ? null
+                : original.Resize(new SKImageInfo(width, height, original.ColorType, original.AlphaType), SKFilterQuality.High);
+            if ((width != original.Width || height != original.Height) && resized == null)
+                return ProductImagePreparationResult.Failure("تعذر تغيير أبعاد الصورة بأمان.");
+
+            var bitmap = resized ?? original;
+            using var rendered = SKImage.FromBitmap(bitmap);
+
+            for (var quality = Math.Min(_options.WebpQuality, 82); quality >= 42; quality -= 8)
+            {
+                using var encoded = rendered.Encode(SKEncodedImageFormat.Webp, quality);
+                if (encoded == null || encoded.IsEmpty)
+                    continue;
+
+                if (encoded.Size <= ProductMaximumInputBytes)
+                {
+                    var fileName = $"{Guid.NewGuid():N}.webp";
+                    return ProductImagePreparationResult.Success(
+                        new PreparedProductImage(fileName, encoded.ToArray()));
+                }
+            }
+
+            return ProductImagePreparationResult.Failure("تعذر ضغط الصورة إلى 80 كيلوبايت مع الحفاظ على جودة مقبولة.");
+        }
+        catch (Exception exception)
+        {
+            _logger?.LogWarning(exception, "Product image preparation failed for {FileName}.", imageFile.FileName);
+            return ProductImagePreparationResult.Failure("تعذر معالجة الصورة. تحقق من الملف وحاول مرة أخرى.");
+        }
+    }
+
+    public async Task SavePreparedProductImageAsync(
+        PreparedProductImage image,
+        CancellationToken cancellationToken = default)
+    {
+        var directory = GetImageDirectory("products");
+        Directory.CreateDirectory(directory);
+        var filePath = Path.Combine(directory, image.FileName);
+        await using var output = new FileStream(
+            filePath, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81_920,
+            FileOptions.Asynchronous | FileOptions.SequentialScan);
+        await output.WriteAsync(image.Content, cancellationToken);
     }
 
     private ImageDimensionLimit ResolveDimensionLimit(string subFolder)
@@ -203,6 +338,96 @@ public sealed class Image
 
         File.Delete(filePath);
         return true;
+    }
+
+    public ProductImageStorageResult QuarantineProductImages(Guid snapshotId, IEnumerable<string> imageReferences)
+    {
+        var files = ResolveProductFiles(imageReferences, GetImageDirectory("products"));
+        if (files.Error != null)
+            return ProductImageStorageResult.Failure(files.Error);
+
+        var destination = GetProductQuarantineDirectory(snapshotId);
+        if (Directory.Exists(destination))
+            return ProductImageStorageResult.Failure("A quarantine set already exists for this snapshot.");
+
+        var moved = new List<(string Source, string Destination)>();
+        try
+        {
+            Directory.CreateDirectory(destination);
+            foreach (var file in files.Files)
+            {
+                var target = Path.Combine(destination, Path.GetFileName(file));
+                File.Move(file, target);
+                moved.Add((file, target));
+            }
+
+            return ProductImageStorageResult.Success;
+        }
+        catch (Exception exception)
+        {
+            RollBackMoves(moved);
+            TryDeleteEmptyDirectory(destination);
+            _logger?.LogError(exception, "Failed to quarantine Product images for snapshot {SnapshotId}.", snapshotId);
+            return ProductImageStorageResult.Failure("Product image quarantine failed.");
+        }
+    }
+
+    public ProductImageStorageResult RestoreQuarantinedProductImages(Guid snapshotId, IEnumerable<string> imageReferences)
+    {
+        var source = GetProductQuarantineDirectory(snapshotId);
+        var files = ResolveProductFiles(imageReferences, source);
+        if (files.Error != null)
+            return ProductImageStorageResult.Failure(files.Error);
+
+        var activeDirectory = GetImageDirectory("products");
+        Directory.CreateDirectory(activeDirectory);
+        if (files.Files.Any(file => File.Exists(Path.Combine(activeDirectory, Path.GetFileName(file)))))
+            return ProductImageStorageResult.Failure("An active Product image already uses a required file name.");
+
+        var moved = new List<(string Source, string Destination)>();
+        try
+        {
+            foreach (var file in files.Files)
+            {
+                var target = Path.Combine(activeDirectory, Path.GetFileName(file));
+                File.Move(file, target);
+                moved.Add((file, target));
+            }
+
+            TryDeleteEmptyDirectory(source);
+            return ProductImageStorageResult.Success;
+        }
+        catch (Exception exception)
+        {
+            RollBackMoves(moved);
+            _logger?.LogError(exception, "Failed to restore Product images for snapshot {SnapshotId}.", snapshotId);
+            return ProductImageStorageResult.Failure("Product image restoration failed.");
+        }
+    }
+
+    public bool ProductQuarantineContains(Guid snapshotId, IEnumerable<string> imageReferences) =>
+        ResolveProductFiles(imageReferences, GetProductQuarantineDirectory(snapshotId)).Error == null;
+
+    public ProductImageStorageResult RollBackProductQuarantine(Guid snapshotId, IEnumerable<string> imageReferences) =>
+        RestoreQuarantinedProductImages(snapshotId, imageReferences);
+
+    public ProductImageStorageResult RequarantineRestoredProductImages(Guid snapshotId, IEnumerable<string> imageReferences) =>
+        QuarantineProductImages(snapshotId, imageReferences);
+
+    public bool DeleteProductQuarantine(Guid snapshotId)
+    {
+        var directory = GetProductQuarantineDirectory(snapshotId);
+        try
+        {
+            if (Directory.Exists(directory))
+                Directory.Delete(directory, recursive: true);
+            return true;
+        }
+        catch (Exception exception)
+        {
+            _logger?.LogWarning(exception, "Failed to delete Product quarantine for snapshot {SnapshotId}.", snapshotId);
+            return false;
+        }
     }
 
     public bool TryOpenImage(
@@ -256,6 +481,62 @@ public sealed class Image
         return Path.Combine(_imagesRoot, subFolder.ToLowerInvariant());
     }
 
+    private string GetProductQuarantineDirectory(Guid snapshotId) =>
+        Path.Combine(_productQuarantineRoot, snapshotId.ToString("N"));
+
+    private (IReadOnlyList<string> Files, string? Error) ResolveProductFiles(
+        IEnumerable<string> imageReferences,
+        string directory)
+    {
+        var references = imageReferences.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        if (references.Count is < 1 or > 3)
+            return ([], "A Product must have between one and three image files.");
+
+        var files = new List<string>();
+        foreach (var reference in references)
+        {
+            var fileName = ExtractSafeFileName(reference);
+            if (fileName == null)
+                return ([], "A Product image reference is unsafe.");
+
+            var path = Path.Combine(directory, fileName);
+            if (!File.Exists(path))
+                return ([], "A required Product image file is missing.");
+            files.Add(path);
+        }
+
+        return (files, null);
+    }
+
+    private static void RollBackMoves(IEnumerable<(string Source, string Destination)> moves)
+    {
+        foreach (var move in moves.Reverse())
+        {
+            try
+            {
+                if (File.Exists(move.Destination) && !File.Exists(move.Source))
+                    File.Move(move.Destination, move.Source);
+            }
+            catch
+            {
+                // The caller receives failure and logs the primary exception. Best-effort compensation continues.
+            }
+        }
+    }
+
+    private static void TryDeleteEmptyDirectory(string directory)
+    {
+        try
+        {
+            if (Directory.Exists(directory) && !Directory.EnumerateFileSystemEntries(directory).Any())
+                Directory.Delete(directory);
+        }
+        catch
+        {
+            // An empty quarantine directory is harmless and can be removed by retention cleanup.
+        }
+    }
+
     private static string? ExtractSafeFileName(string? storedReference)
     {
         if (string.IsNullOrWhiteSpace(storedReference))
@@ -286,4 +567,21 @@ public sealed class Image
             ".webp" => "image/webp",
             _ => "application/octet-stream"
         };
+}
+
+public sealed record PreparedProductImage(string FileName, byte[] Content)
+{
+    public string ImageReference => $"/images/products/{FileName}";
+}
+
+public sealed record ProductImagePreparationResult(PreparedProductImage? Image, string? Error)
+{
+    public static ProductImagePreparationResult Success(PreparedProductImage image) => new(image, null);
+    public static ProductImagePreparationResult Failure(string error) => new(null, error);
+}
+
+public sealed record ProductImageStorageResult(bool Succeeded, string? Error)
+{
+    public static ProductImageStorageResult Success { get; } = new(true, null);
+    public static ProductImageStorageResult Failure(string error) => new(false, error);
 }

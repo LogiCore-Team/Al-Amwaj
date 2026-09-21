@@ -1,0 +1,13 @@
+v1_tables=3
+v1_columns=6
+v1_functions=5
+v1_triggers=4
+v1_indexes=10
+required_fks=3
+siteid_gte1=3
+pg_trgm=1
+legacy_tables=5
+public_sequences=30
+normalization=abc ? ? ? ?|??????
+forbidden_order_sale_columns=0
+COMMIT

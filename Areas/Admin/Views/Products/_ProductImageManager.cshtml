@@ -1,0 +1,41 @@
+@using AlAmwaj.Models.Admin
+@model AdminProductImagesInputViewModel
+@{
+    var sprite = Url.Content("~/images/icons/lucide-admin.svg?v=c6698be8f36d");
+    var prefix = ViewData.TemplateInfo.HtmlFieldPrefix;
+    var existingImages = Model.ExistingImages.OrderBy(image => image.DisplayOrder).ToList();
+}
+<section class="admin-product-card admin-image-manager" data-product-images data-field-prefix="@prefix" aria-labelledby="product-images-title">
+    <header class="admin-product-card__header"><h2 id="product-images-title">صور المنتج</h2><p>صورة واحدة إلى ثلاث صور. JPG أو PNG أو WebP، بحد أقصى 80KB للصورة.</p></header>
+    <div asp-validation-for="NewImages" class="admin-field__error" data-image-server-error></div>
+    <div class="admin-image-manager__list" data-image-list>
+        @for (var imageIndex = 0; imageIndex < existingImages.Count; imageIndex++)
+        {
+            var image = existingImages[imageIndex];
+            var position = imageIndex + 1;
+            var positionLabel = $"الصورة {position} من {existingImages.Count}";
+            <article class="admin-image-item" data-image-item data-image-kind="existing" data-image-id="@image.Id" data-image-primary="@image.IsPrimary.ToString().ToLowerInvariant()">
+                <div class="admin-image-item__preview"><img src="@image.ImageReference" alt="صورة المنتج، @positionLabel" width="600" height="600" loading="lazy" decoding="async" /></div>
+                <div class="admin-image-item__badge" data-primary-badge @(image.IsPrimary ? null : "hidden")>الصورة الرئيسية</div>
+                <div class="admin-image-item__controls">
+                    <button type="button" class="admin-icon-button" data-make-primary aria-label="تعيين @positionLabel كصورة رئيسية"><svg aria-hidden="true"><use href="@(sprite)#star"></use></svg></button>
+                    <button type="button" class="admin-icon-button" data-move-before aria-label="تحريك @positionLabel إلى موضع سابق"><svg aria-hidden="true"><use href="@(sprite)#arrow-up"></use></svg></button>
+                    <button type="button" class="admin-icon-button" data-move-after aria-label="تحريك @positionLabel إلى موضع لاحق"><svg aria-hidden="true"><use href="@(sprite)#arrow-down"></use></svg></button>
+                    <button type="button" class="admin-icon-button admin-icon-button--danger" data-remove-image aria-label="إزالة @positionLabel"><svg aria-hidden="true"><use href="@(sprite)#trash-2"></use></svg></button>
+                </div>
+            </article>
+        }
+    </div>
+    <label class="admin-image-manager__upload admin-button admin-button--secondary">
+        <svg aria-hidden="true"><use href="@(sprite)#upload"></use></svg><span>إضافة صور</span>
+        <input asp-for="NewImages" type="file" multiple accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" data-image-input />
+    </label>
+    <p class="admin-field__help">سيحوّل الخادم الصور المقبولة إلى WebP ضمن 600×600 كحد أقصى.</p>
+    <p class="admin-field__error" role="alert" aria-live="polite" data-image-error></p>
+    <div data-retained-fields></div><div data-removed-fields></div>
+    <input asp-for="ImageOrder" type="hidden" data-image-order />
+    <input asp-for="PrimaryImageKey" type="hidden" data-primary-key />
+    <template data-image-template>
+        <article class="admin-image-item" data-image-item data-image-kind="new"><div class="admin-image-item__preview"><img alt="معاينة صورة جديدة" width="600" height="600" loading="lazy" decoding="async" /></div><div class="admin-image-item__badge" data-primary-badge hidden>الصورة الرئيسية</div><div class="admin-image-item__controls"><button type="button" class="admin-icon-button" data-make-primary aria-label="تعيين كصورة رئيسية"><svg aria-hidden="true"><use href="@(sprite)#star"></use></svg></button><button type="button" class="admin-icon-button" data-move-before aria-label="تحريك الصورة إلى موضع سابق"><svg aria-hidden="true"><use href="@(sprite)#arrow-up"></use></svg></button><button type="button" class="admin-icon-button" data-move-after aria-label="تحريك الصورة إلى موضع لاحق"><svg aria-hidden="true"><use href="@(sprite)#arrow-down"></use></svg></button><button type="button" class="admin-icon-button admin-icon-button--danger" data-remove-image aria-label="إزالة الصورة"><svg aria-hidden="true"><use href="@(sprite)#trash-2"></use></svg></button></div></article>
+    </template>
+</section>
