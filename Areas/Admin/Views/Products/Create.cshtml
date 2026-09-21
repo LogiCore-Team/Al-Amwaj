@@ -25,7 +25,7 @@
         <div class="admin-product-form__layout">
             <div class="admin-product-form__main">
                 <partial name="_ProductEditor" model="Model" />
-                @{ var imageData = new Microsoft.AspNetCore.Mvc.ViewFeatures.ViewDataDictionary<AdminProductImagesInputViewModel>(ViewData); imageData.TemplateInfo.HtmlFieldPrefix = "ProductImages"; }
+                @{ var imageData = new Microsoft.AspNetCore.Mvc.ViewFeatures.ViewDataDictionary<AdminProductImagesInputViewModel>(ViewData, Model.ProductImages); imageData.TemplateInfo.HtmlFieldPrefix = "ProductImages"; }
                 <partial name="_ProductImageManager" model="Model.ProductImages" view-data="imageData" />
             </div>
             <partial name="_ProductPreview" model="Model" />

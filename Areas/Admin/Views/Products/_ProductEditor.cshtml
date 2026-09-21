@@ -4,7 +4,8 @@
 @{
     var canManageBrands = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.ProductBrands);
     var canSellRetail = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.RetailSelling);
-    var categories = ViewBag.Categories ?? ViewBag.Categoryid ?? Enumerable.Empty<object>();
+    var categoryList = ViewBag.Categoryid as IEnumerable<SelectListItem>
+        ?? new SelectList(ViewBag.Categories ?? Enumerable.Empty<object>(), "Id", "Name");
     var prefix = ViewData.TemplateInfo.HtmlFieldPrefix;
     var idPrefix = string.IsNullOrEmpty(prefix) ? string.Empty : prefix + "_";
     var sprite = Url.Content("~/images/icons/lucide-admin.svg?v=c6698be8f36d");
@@ -23,7 +24,7 @@
         </div>
         <div class="admin-field">
             <label asp-for="Categoryid" class="admin-field__label">التصنيف *</label>
-            <select asp-for="Categoryid" asp-items="@(new SelectList(categories, "Id", "Name"))" class="admin-control" required>
+            <select asp-for="Categoryid" asp-items="categoryList" class="admin-control" required>
                 <option value="">اختر التصنيف</option>
             </select>
             <span asp-validation-for="Categoryid" class="admin-field__error"></span>
