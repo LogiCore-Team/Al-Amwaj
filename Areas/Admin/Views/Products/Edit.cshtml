@@ -6,9 +6,9 @@
     ViewData["AdminPageTitle"] = "تعديل المنتج";
     ViewData["AdminPageDescription"] = "حدّث البيانات والصور مع بقاء هوية المنتج وسجلّه كما هما.";
     var canManageInventory = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.InventoryManagement);
-    var productData = new Microsoft.AspNetCore.Mvc.ViewFeatures.ViewDataDictionary<AdminProductEditorViewModel>(ViewData);
+    var productData = new Microsoft.AspNetCore.Mvc.ViewFeatures.ViewDataDictionary<AdminProductEditorViewModel>(ViewData, Model.Product);
     productData.TemplateInfo.HtmlFieldPrefix = "Product";
-    var imageData = new Microsoft.AspNetCore.Mvc.ViewFeatures.ViewDataDictionary<AdminProductImagesInputViewModel>(ViewData);
+    var imageData = new Microsoft.AspNetCore.Mvc.ViewFeatures.ViewDataDictionary<AdminProductImagesInputViewModel>(ViewData, Model.Product.ProductImages);
     imageData.TemplateInfo.HtmlFieldPrefix = "Product.ProductImages";
 }
 
