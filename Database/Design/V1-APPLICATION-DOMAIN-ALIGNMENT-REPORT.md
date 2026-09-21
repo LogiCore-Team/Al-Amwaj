@@ -46,7 +46,7 @@ Legacy compatibility properties remain intact, including `Price`, stock, retail,
 - `DisplayOrder` as `short` / PostgreSQL `smallint`
 - `IsPrimary` as `boolean`
 
-EF maps the Product relationship with `ON DELETE CASCADE`, the 1..3 display-order check, Product/display-order uniqueness, and the filtered unique primary-image index. The deployed deferred constraint triggers enforce 1..3 images and exactly one primary image for a valid persisted Product aggregate.
+EF maps the Product relationship with `ON DELETE CASCADE`, the 1..3 display-order check, Product/display-order uniqueness, and the filtered unique primary-image index. Migration `20260921145325_MakeProductImagesOptional` updates the deferred aggregate rule to allow zero images with zero primaries, or one-to-three images with exactly one primary.
 
 The “first uploaded image becomes primary” rule belongs to the later upload/workflow implementation. It was intentionally not implemented here because this phase prohibits upload, CRUD, and service behavior. The domain model exposes `IsPrimary` and `DisplayOrder` so that the approved later workflow can implement primary selection and reordering without a schema change.
 

@@ -1,8 +1,7 @@
 (function () {
     "use strict";
 
-    var allowedTypes = ["image/jpeg", "image/png", "image/webp"];
-    var maximumBytes = 80 * 1024;
+    var allowedExtensions = ["jpg", "jpeg", "png", "webp"];
 
     function hidden(name, value) {
         var input = document.createElement("input");
@@ -22,7 +21,8 @@
         var retainedFields = manager.querySelector("[data-retained-fields]");
         var removedFields = manager.querySelector("[data-removed-fields]");
         var prefix = manager.dataset.fieldPrefix;
-        var removedIds = [];
+        var maximumSourceBytes = Number(manager.dataset.maxSourceBytes);
+        var removedIds = Array.prototype.map.call(removedFields.querySelectorAll("input"), function (field) { return field.value; });
         var nextNewId = 0;
         var items = Array.prototype.map.call(list.querySelectorAll("[data-image-item]"), function (element) {
             return { element: element, kind: "existing", id: element.dataset.imageId, primary: element.dataset.imagePrimary === "true", url: null, file: null, clientId: null };
@@ -42,6 +42,7 @@
         }
 
         function synchronize() {
+            if (items.length && !items.some(function (item) { return item.primary; })) items[0].primary = true;
             var transfer = new DataTransfer();
             var newIndex = 0;
             var keys = [];
@@ -71,7 +72,7 @@
                 updateAccessibleNames(item, index, items.length);
                 item.element.querySelector("[data-move-before]").disabled = index === 0;
                 item.element.querySelector("[data-move-after]").disabled = index === items.length - 1;
-                item.element.querySelector("[data-remove-image]").disabled = items.length <= 1;
+                item.element.querySelector("[data-remove-image]").disabled = false;
             });
             var preview = document.querySelector("[data-product-primary-preview]");
             var primary = items.find(function (item) { return item.primary; });
@@ -93,8 +94,12 @@
             var files = Array.prototype.slice.call(input.files || []);
             for (var index = 0; index < files.length; index += 1) {
                 if (items.length >= 3) { setError("يمكن إضافة ثلاث صور كحد أقصى."); break; }
-                if (allowedTypes.indexOf(files[index].type) < 0) { setError("استخدم صورة JPG أو PNG أو WebP."); continue; }
-                if (files[index].size > maximumBytes) { setError("يجب ألا يتجاوز حجم الصورة 80 كيلوبايت."); continue; }
+                var extension = files[index].name.split(".").pop().toLowerCase();
+                if (allowedExtensions.indexOf(extension) < 0) { setError("استخدم صورة JPG أو PNG أو WebP."); continue; }
+                if (Number.isFinite(maximumSourceBytes) && maximumSourceBytes > 0 && files[index].size > maximumSourceBytes) {
+                    setError("يتجاوز حجم ملف المصدر الحد الآمن المسموح به.");
+                    continue;
+                }
                 addFile(files[index]);
             }
             synchronize();
@@ -110,18 +115,16 @@
             if (button.matches("[data-move-before]") && index > 0) items.splice(index - 1, 0, items.splice(index, 1)[0]);
             if (button.matches("[data-move-after]") && index < items.length - 1) items.splice(index + 1, 0, items.splice(index, 1)[0]);
             if (button.matches("[data-remove-image]")) {
-                if (items.length <= 1) { setError("لا يمكن إزالة الصورة الأخيرة."); return; }
                 var removed = items.splice(index, 1)[0];
                 if (removed.kind === "existing") removedIds.push(removed.id);
                 if (removed.url) URL.revokeObjectURL(removed.url);
                 removed.element.remove();
-                if (removed.primary) items[0].primary = true;
+                if (removed.primary && items.length) items[0].primary = true;
             }
             synchronize();
         });
 
         window.addEventListener("beforeunload", function () { items.forEach(function (item) { if (item.url) URL.revokeObjectURL(item.url); }); });
-        if (items.length && !items.some(function (item) { return item.primary; })) items[0].primary = true;
         synchronize();
     }
 
@@ -157,44 +160,7 @@
         });
         window.addEventListener("beforeunload", function (event) { if (!submitting && dirty()) { event.preventDefault(); event.returnValue = ""; } });
         window.addEventListener("pageshow", function () { submitting = false; if (submit) submit.disabled = false; updateStatus(); });
-        initializeRetail(form);
         updateStatus();
-    }
-
-    function initializeRetail(form) {
-        var unit = form.querySelector("[data-stock-unit]");
-        var volume = form.querySelector("[data-volume-field]");
-        var toggle = form.querySelector("[data-retail-toggle]");
-        var section = form.querySelector("[data-retail-prices]");
-        var list = form.querySelector("[data-retail-list]");
-        var template = form.querySelector("[data-retail-template]");
-        if (!unit) return;
-        function prefix() { return unit.name.slice(0, -"StockUnit".length); }
-        function reindex() {
-            if (!list) return;
-            list.querySelectorAll("[data-retail-row]").forEach(function (row, index) {
-                var base = prefix() + "RetailPrices[" + index + "]";
-                var size = row.querySelector("[name$='.SizeMl'],[data-retail-size]");
-                var price = row.querySelector("[name$='.Price'],[data-retail-price]");
-                var active = row.querySelector("input[type='checkbox']");
-                var id = row.querySelector("[data-retail-id]");
-                var inactive = row.querySelector("[data-retail-active-false]");
-                row.setAttribute("role", "group");
-                row.setAttribute("aria-label", "سعر التجزئة " + (index + 1));
-                if (id) id.name = base + ".Id";
-                if (size) { size.name = base + ".SizeMl"; size.required = toggle.checked; }
-                if (price) { price.name = base + ".Price"; price.required = toggle.checked; }
-                if (active) active.name = base + ".IsActive";
-                if (inactive) inactive.name = base + ".IsActive";
-                row.querySelector("[data-remove-retail]")?.setAttribute("aria-label", "إزالة سعر التجزئة " + (index + 1));
-            });
-        }
-        function sync() { var isMl = unit.value === "Ml"; if (volume) volume.hidden = !isMl; if (toggle) { toggle.closest("label").hidden = !isMl; if (!isMl) toggle.checked = false; } if (section) section.hidden = !(isMl && toggle.checked); reindex(); }
-        unit.addEventListener("change", sync);
-        if (toggle) toggle.addEventListener("change", sync);
-        form.querySelector("[data-add-retail]")?.addEventListener("click", function () { list.appendChild(template.content.cloneNode(true)); reindex(); });
-        list?.addEventListener("click", function (event) { var button = event.target.closest("[data-remove-retail]"); if (button) { button.closest("[data-retail-row]").remove(); reindex(); } });
-        sync();
     }
 
     document.querySelectorAll("[data-product-images]").forEach(initializeManager);

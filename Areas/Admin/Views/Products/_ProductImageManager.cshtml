@@ -1,12 +1,13 @@
 @using AlAmwaj.Models.Admin
 @model AdminProductImagesInputViewModel
+@inject Microsoft.Extensions.Options.IOptions<AlAmwaj.Services.ImageProcessingOptions> ImageOptions
 @{
     var sprite = Url.Content("~/images/icons/lucide-admin.svg?v=c6698be8f36d");
     var prefix = ViewData.TemplateInfo.HtmlFieldPrefix;
     var existingImages = Model.ExistingImages.OrderBy(image => image.DisplayOrder).ToList();
 }
-<section class="admin-product-card admin-image-manager" data-product-images data-field-prefix="@prefix" aria-labelledby="product-images-title">
-    <header class="admin-product-card__header"><h2 id="product-images-title">صور المنتج</h2><p>صورة واحدة إلى ثلاث صور. JPG أو PNG أو WebP، بحد أقصى 80KB للصورة.</p></header>
+<section class="admin-product-card admin-image-manager" data-product-images data-field-prefix="@prefix" data-max-source-bytes="@ImageOptions.Value.MaxUploadBytes" aria-labelledby="product-images-title">
+    <header class="admin-product-card__header"><h2 id="product-images-title">صور المنتج <span>اختياري</span></h2><p>يمكن حفظ المنتج من دون صور، أو إضافة حتى ثلاث صور بصيغة JPG أو PNG أو WebP.</p></header>
     <div asp-validation-for="NewImages" class="admin-field__error" data-image-server-error></div>
     <div class="admin-image-manager__list" data-image-list>
         @for (var imageIndex = 0; imageIndex < existingImages.Count; imageIndex++)
@@ -30,9 +31,15 @@
         <svg aria-hidden="true"><use href="@(sprite)#upload"></use></svg><span>إضافة صور</span>
         <input asp-for="NewImages" type="file" multiple accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" data-image-input />
     </label>
-    <p class="admin-field__help">سيحوّل الخادم الصور المقبولة إلى WebP ضمن 600×600 كحد أقصى.</p>
+    <p class="admin-field__help">يحوّل الخادم الصور المقبولة إلى WebP بأبعاد لا تتجاوز 600×600 وحجم نهائي لا يتجاوز 80KB.</p>
     <p class="admin-field__error" role="alert" aria-live="polite" data-image-error></p>
-    <div data-retained-fields></div><div data-removed-fields></div>
+    <div data-retained-fields></div>
+    <div data-removed-fields>
+        @foreach (var removedImageId in Model.RemovedImageIds)
+        {
+            <input type="hidden" name="@(prefix).RemovedImageIds" value="@removedImageId" />
+        }
+    </div>
     <input asp-for="ImageOrder" type="hidden" data-image-order />
     <input asp-for="PrimaryImageKey" type="hidden" data-primary-key />
     <template data-image-template>

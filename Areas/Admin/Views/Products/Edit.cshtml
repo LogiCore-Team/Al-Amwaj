@@ -1,11 +1,9 @@
 @using AlAmwaj.Models.Admin
 @model AdminProductEditViewModel
-@inject AlAmwaj.Core.Capabilities.ICapabilityEvaluator CapabilityEvaluator
 @{
     ViewData["Title"] = "تعديل المنتج";
     ViewData["AdminPageTitle"] = "تعديل المنتج";
     ViewData["AdminPageDescription"] = "حدّث البيانات والصور مع بقاء هوية المنتج وسجلّه كما هما.";
-    var canManageInventory = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.InventoryManagement);
     var productData = new Microsoft.AspNetCore.Mvc.ViewFeatures.ViewDataDictionary<AdminProductEditorViewModel>(ViewData, Model.Product);
     productData.TemplateInfo.HtmlFieldPrefix = "Product";
     var imageData = new Microsoft.AspNetCore.Mvc.ViewFeatures.ViewDataDictionary<AdminProductImagesInputViewModel>(ViewData, Model.Product.ProductImages);
@@ -37,24 +35,6 @@
         <div class="admin-product-form__actions"><p role="status" aria-live="polite" data-admin-form-status></p><div><a asp-action="Index" class="admin-button admin-button--secondary" data-form-cancel>إلغاء</a><button type="submit" class="admin-button admin-button--primary" data-admin-submit data-admin-pending-label="جارٍ الحفظ...">حفظ التعديلات</button></div></div>
     </form>
 
-    @if (canManageInventory)
-    {
-        <form asp-action="AdjustStock" method="post" asp-antiforgery="true" class="admin-product-card admin-stock-form" data-stock-adjustment data-current-stock="@Model.Product.Stockquantity" data-base-size="@(Model.Product.VolumeMl ?? 0)" data-is-ml="@string.Equals(Model.Product.StockUnit, "Ml", StringComparison.OrdinalIgnoreCase).ToString().ToLowerInvariant()">
-            <input asp-for="StockAdjustment.Id" type="hidden" />
-            <header class="admin-product-card__header"><h2>تسوية المخزون</h2><p>عملية مستقلة عن حفظ بيانات المنتج.</p></header>
-            <div class="admin-product-fields">
-                <div class="admin-field"><label asp-for="StockAdjustment.Operation">العملية</label><select asp-for="StockAdjustment.Operation" class="admin-control" data-adjustment-operation><option value="Add">إضافة</option><option value="Subtract">خصم</option></select><span asp-validation-for="StockAdjustment.Operation" class="admin-field__error"></span></div>
-                @if (string.Equals(Model.Product.StockUnit, "Ml", StringComparison.OrdinalIgnoreCase))
-                {
-                    <div class="admin-field"><label asp-for="StockAdjustment.SizeOption">الحجم</label><select asp-for="StockAdjustment.SizeOption" class="admin-control" data-adjustment-size>@foreach (var size in Model.StockSizes) { <option value="@size.Value" data-size-ml="@size.SizeMl">@size.Label</option> }<option value="Custom">حجم مخصص</option></select></div>
-                    <div class="admin-field" data-custom-size-field hidden><label asp-for="StockAdjustment.CustomSizeMl">الحجم المخصص</label><input asp-for="StockAdjustment.CustomSizeMl" class="admin-control" type="number" min="1" max="1000000" data-custom-size /></div>
-                }
-                else { <input asp-for="StockAdjustment.SizeOption" type="hidden" value="Base" /> }
-                <div class="admin-field"><label asp-for="StockAdjustment.Quantity">الكمية</label><input asp-for="StockAdjustment.Quantity" class="admin-control" type="number" min="1" max="1000000" required data-adjustment-quantity /><span asp-validation-for="StockAdjustment.Quantity" class="admin-field__error"></span></div>
-            </div>
-            <button type="submit" class="admin-button admin-button--secondary">تنفيذ التسوية</button>
-        </form>
-    }
 </section>
 
 @section Scripts {

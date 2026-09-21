@@ -199,7 +199,7 @@ Before Product UI binding, the checked-out source must expose the approved V1 fi
 - independent YER and SAR prices;
 - explicit Active state independent of stock;
 - legacy field preservation;
-- one-to-three ordered Product images with exactly one primary;
+- zero-to-three ordered Product images, with no primary when empty and exactly one primary otherwise;
 - create/edit validation results;
 - deletion eligibility against Order/Sale references;
 - transactional snapshot/delete, 24-hour Undo, 30-day terminal-state retention;
@@ -229,7 +229,7 @@ The shared editor owns presentation only:
 - Pricing: independent YER and SAR decimal fields; explicit currency labels; no conversion.
 - Availability: Active control; stock shown separately. Edit stock adjustment remains its own form/action.
 - Legacy compatibility: StockUnit, VolumeMl, IsRetailEnabled, RetailPrices, TotalSold, and other existing values are preserved by controller/service mapping. Fields not authorized by current capabilities are not silently reset by omitted form values.
-- Media: at least one and at most three images; exactly one primary; explicit order.
+- Media: zero to three optional images; no primary when empty and exactly one primary otherwise; explicit order.
 - Fixed preview: approved stable upload preview only—no generated image and no storefront Product Card preview.
 - Actions: Save and Cancel; submit pending/disabled state and duplicate-submit prevention.
 
@@ -267,7 +267,7 @@ Exact property names wait for the approved V1 Product Contract artifact.
 
 ### 7.2 Behavior
 
-1. Require at least one valid image at save time and cap total retained/new images at three.
+1. Allow an empty image set and cap total retained/new images at three.
 2. First valid upload becomes primary when no image exists.
 3. Allow “set primary” on any retained/new image.
 4. Allow keyboard-operable move earlier/later controls; drag may be a progressive enhancement but cannot be the only ordering mechanism.
@@ -863,7 +863,7 @@ Controller mapping cannot preserve legacy fields or approved duplicate/normaliza
 ### Step 11 — Add Product Image Management
 
 **Goal**  
-Complete Product forms with one-to-three ordered images and exactly one primary.
+Complete Product forms with zero-to-three ordered images, with no primary when empty and exactly one primary otherwise.
 
 **Files**  
 Create `_ProductImageManager`, `admin-product-images.js`; complete Create/Edit assets; remove validation partial calls and legacy Product edit JS after zero use.
@@ -878,7 +878,7 @@ Upload/retain/remove/reorder/set-primary, fixed preview integration, WebP/600×6
 Zero/one/three/four file cases; first-primary; change primary; block last-image removal; reorder; edit retained/new mix; invalid type/size/dimensions; server rejection; no-JS fallback; object URL cleanup; screen-reader announcements.
 
 **Acceptance criteria**  
-At least one, at most three, exactly one primary, deterministic order, and server/client state agreement all pass.
+Zero images, at most three images, conditional primary, deterministic order, and server/client state agreement all pass.
 
 **Stop condition**  
 Stable ID/token round trip is absent, file restoration semantics are ambiguous, or server and client ordering disagree.
@@ -1133,7 +1133,7 @@ The Admin UI implementation is acceptable only when all applicable criteria pass
 6. Category list/create/edit satisfy target behavior; no Category delete affordance exists, and the backend prohibition is separately verified before claiming complete deletion prohibition.
 7. Product list shows primary/fallback image, name, category, optional Company, independent YER/SAR, stock, explicit Active, and accessible Lucide actions with light row dividers.
 8. Product Create/Edit implement only the approved V1 contract, preserve legacy fields, do no currency conversion, and use the fixed upload preview—not a Product Card/generated preview.
-9. Product images enforce one-to-three images, at least one, exactly one primary, deterministic Admin order, primary change, and safe primary removal.
+9. Product images allow zero-to-three images, require no primary when empty and exactly one otherwise, and preserve deterministic Admin order, primary change, and safe final-image removal.
 10. Duplicate-name/Arabic normalization is server-authoritative and returns accessible Name errors without losing form/media state.
 11. Product deletion blocks Order/Sale references; eligible deletion is transactional, snapshots/restores images, preserves Product ID, permits idempotent Undo for 24 hours, retains terminal snapshot state for 30 days, and emits approved AuditEntry rows.
 12. Delete modal meets danger color, backdrop, focus trap, Escape, focus return, keyboard, and double-submit requirements.

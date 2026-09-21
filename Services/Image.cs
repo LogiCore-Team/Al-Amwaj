@@ -8,7 +8,7 @@ namespace AlAmwaj.Services;
 
 public sealed class Image
 {
-    public const long ProductMaximumInputBytes = 80 * 1024;
+    public const long ProductMaximumOutputBytes = 80 * 1024;
     public const int ProductMaximumDimension = 600;
     public const long CategoryMaximumOutputBytes = 80 * 1024;
     public const int CategoryMaximumDimension = 600;
@@ -211,8 +211,8 @@ public sealed class Image
         if (imageFile == null || imageFile.Length == 0)
             return ProductImagePreparationResult.Failure("اختر صورة للمنتج.");
 
-        if (imageFile.Length > ProductMaximumInputBytes)
-            return ProductImagePreparationResult.Failure("يجب ألا يتجاوز حجم ملف الصورة 80 كيلوبايت.");
+        if (_options.MaxUploadBytes <= 0 || imageFile.Length > _options.MaxUploadBytes)
+            return ProductImagePreparationResult.Failure("يتجاوز حجم ملف المصدر الحد الآمن المسموح به.");
 
         if (!UploadExtensions.Contains(Path.GetExtension(imageFile.FileName)))
             return ProductImagePreparationResult.Failure("صيغة الصورة غير مدعومة. استخدم JPG أو PNG أو WebP.");
@@ -263,7 +263,7 @@ public sealed class Image
                 if (encoded == null || encoded.IsEmpty)
                     continue;
 
-                if (encoded.Size <= ProductMaximumInputBytes)
+                if (encoded.Size <= ProductMaximumOutputBytes)
                 {
                     var fileName = $"{Guid.NewGuid():N}.webp";
                     return ProductImagePreparationResult.Success(
@@ -489,8 +489,11 @@ public sealed class Image
         string directory)
     {
         var references = imageReferences.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-        if (references.Count is < 1 or > 3)
-            return ([], "A Product must have between one and three image files.");
+        if (references.Count > 3)
+            return ([], "A Product must not have more than three image files.");
+
+        if (references.Count == 0)
+            return ([], null);
 
         var files = new List<string>();
         foreach (var reference in references)

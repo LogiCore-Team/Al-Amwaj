@@ -244,7 +244,7 @@ public sealed class ProductDeletionService
             }
             filesRestored = true;
 
-            var primaryReference = state.Images.Single(image => image.IsPrimary).ImageReference;
+            var primaryReference = state.Images.SingleOrDefault(image => image.IsPrimary)?.ImageReference;
             var product = new Product
             {
                 Id = state.Id,
@@ -413,7 +413,8 @@ public sealed class ProductDeletionService
     {
         if (state.Id <= 0 || state.CategoryId <= 0 || string.IsNullOrWhiteSpace(state.Name) ||
             state.YemeniPrice <= 0 || state.SaudiPrice <= 0 ||
-            state.Images.Count is < 1 or > 3 || state.Images.Count(image => image.IsPrimary) != 1 ||
+            state.Images.Count > 3 ||
+            state.Images.Count(image => image.IsPrimary) != (state.Images.Count == 0 ? 0 : 1) ||
             state.Images.Select(image => image.DisplayOrder).Distinct().Count() != state.Images.Count ||
             state.Images.Any(image => image.DisplayOrder is < 1 or > 3 || string.IsNullOrWhiteSpace(image.ImageReference)))
         {

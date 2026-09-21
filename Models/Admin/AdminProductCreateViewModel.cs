@@ -34,45 +34,10 @@ public abstract class AdminProductEditorViewModel
     [Display(Name = "نشط")]
     public bool IsActive { get; set; } = true;
 
-    [Display(Name = "الكمية")]
-    [Required(ErrorMessage = "الكمية مطلوبة.")]
-    [Range(0, 1000000, ErrorMessage = "يجب أن تكون الكمية بين 0 و1,000,000.")]
-    public int? Stockquantity { get; set; }
-
-    [Display(Name = "الوحدة")]
-    [Required(ErrorMessage = "الوحدة مطلوبة.")]
-    [RegularExpression("^(Piece|Ml)$", ErrorMessage = "وحدة المخزون المحددة غير صالحة.")]
-    public string? StockUnit { get; set; } = "Piece";
-
-    [Display(Name = "حجم العبوة")]
-    [Range(1, 1000000, ErrorMessage = "يجب أن يكون حجم العبوة بين 1 و1,000,000 مل.")]
-    public int? VolumeMl { get; set; }
-
-    public bool IsRetailEnabled { get; set; }
-    public List<AdminProductCreateRetailPriceInput> RetailPrices { get; set; } = [];
-
-    [StringLength(150, ErrorMessage = "يجب ألا يتجاوز اسم الماركة 150 حرفاً.")]
-    public string? Brand { get; set; }
-
     public AdminProductImagesInputViewModel ProductImages { get; set; } = new();
 }
 
 public sealed class AdminProductCreateViewModel : AdminProductEditorViewModel;
-
-public sealed class AdminProductCreateRetailPriceInput
-{
-    public int? Id { get; set; }
-
-    [Display(Name = "حجم التجزئة")]
-    [Range(1, 1000000, ErrorMessage = "يجب أن يكون حجم التجزئة بين 1 و1,000,000 مل.")]
-    public int? SizeMl { get; set; }
-
-    [Display(Name = "سعر التجزئة")]
-    [Range(typeof(decimal), "0.01", "1000000", ErrorMessage = "يجب أن يكون سعر التجزئة بين 0.01 و1,000,000.")]
-    public decimal? Price { get; set; }
-
-    public bool IsActive { get; set; } = true;
-}
 
 public sealed class AdminProductImagesInputViewModel
 {
