@@ -47,6 +47,7 @@
 }
 
 .admin-categories__stat-icon svg,
+.admin-categories__action svg,
 .admin-categories__edit svg,
 .admin-categories__image-placeholder svg,
 .admin-categories__empty-icon svg {
@@ -188,6 +189,7 @@
     font-size: 0.875rem;
 }
 
+.admin-categories__action,
 .admin-categories__edit {
     display: inline-flex;
     inline-size: 2.75rem;
@@ -200,20 +202,40 @@
     color: #1B5FA8;
     box-shadow: 0 2px 8px rgba(10, 42, 80, 0.08);
     transition: transform 200ms ease, opacity 200ms ease;
+    cursor: pointer;
 }
 
+.admin-categories__action:hover,
 .admin-categories__edit:hover {
     border-color: #1B5FA8;
     box-shadow: 0 8px 18px rgba(10, 42, 80, 0.14);
 }
 
+.admin-categories__action--delete {
+    color: #D93025;
+}
+
+.admin-categories__action--delete:hover {
+    border-color: #D93025;
+    box-shadow: 0 8px 18px rgba(217, 48, 37, 0.14);
+}
+
+.admin-categories__action:active,
 .admin-categories__edit:active {
     transform: scale(0.95);
 }
 
+.admin-categories__action:focus-visible,
 .admin-categories__edit:focus-visible {
     outline: 2px solid #1B5FA8;
     outline-offset: 2px;
+}
+
+.admin-categories__action:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+    border-color: #E3E9EF;
 }
 
 .admin-categories__visually-hidden {

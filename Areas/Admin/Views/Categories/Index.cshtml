@@ -9,12 +9,25 @@
     var categories = Model.Categories.Items;
     var canCreate = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.CategoryCreate);
     var canEdit = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.CategoryEdit);
+    var canDelete = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.CategoryDelete);
     var canViewImages = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.CategoryImages);
     var iconSprite = Url.Content("~/images/icons/lucide-admin.svg?v=c6698be8f36d");
     var pagerViewData = new ViewDataDictionary(ViewData)
     {
         ["RouteValues"] = new Dictionary<string, object?>(),
         ["Action"] = "Index"
+    };
+    var deleteDialogViewData = new ViewDataDictionary(ViewData)
+    {
+        ["AdminDialogId"] = "category-delete-dialog",
+        ["AdminDialogTitle"] = "حذف التصنيف",
+        ["AdminDialogDescription"] = "هل تريد حذف هذا التصنيف نهائياً؟ لا يمكن التراجع عن هذا الإجراء.",
+        ["AdminDialogConfirmLabel"] = "حذف التصنيف",
+        ["AdminDialogCancelLabel"] = "إلغاء",
+        ["AdminDialogActionUrl"] = Url.Action("Delete", "Categories", new { area = "Admin" }),
+        ["AdminDialogEntityFieldName"] = "id",
+        ["AdminDialogEntityFieldValue"] = string.Empty,
+        ["AdminDialogReturnUrl"] = Url.Action("Index", "Categories", new { area = "Admin" })
     };
 }
 
@@ -85,7 +98,7 @@
                             <th scope="col">التصنيف</th>
                             <th scope="col">الوصف</th>
                             <th scope="col">عدد المنتجات</th>
-                            @if (canEdit)
+                            @if (canEdit || canDelete)
                             {
                                 <th scope="col"><span class="admin-categories__visually-hidden">الإجراءات</span></th>
                             }
@@ -138,19 +151,52 @@
                                 <td data-label="عدد المنتجات">
                                     <span class="admin-badge admin-badge--neutral">@row.ProductCount منتج</span>
                                 </td>
-                                @if (canEdit)
+                                @if (canEdit || canDelete)
                                 {
                                     <td data-label="الإجراءات">
                                         <div class="admin-table__actions">
-                                            <a asp-action="Edit"
-                                               asp-route-id="@category.Id"
-                                               class="admin-categories__edit"
-                                               aria-label="تعديل التصنيف @category.Name"
-                                               title="تعديل التصنيف">
-                                                <svg aria-hidden="true" focusable="false">
-                                                    <use href="@(iconSprite)#pencil"></use>
-                                                </svg>
-                                            </a>
+                                            @if (canEdit)
+                                            {
+                                                <a asp-action="Edit"
+                                                   asp-route-id="@category.Id"
+                                                   class="admin-categories__action admin-categories__action--edit"
+                                                   aria-label="تعديل التصنيف @category.Name"
+                                                   title="تعديل التصنيف">
+                                                    <svg aria-hidden="true" focusable="false">
+                                                        <use href="@(iconSprite)#pencil"></use>
+                                                    </svg>
+                                                </a>
+                                            }
+                                            @if (canDelete)
+                                            {
+                                                @if (row.ProductCount > 0)
+                                                {
+                                                    <button type="button"
+                                                            class="admin-categories__action admin-categories__action--delete"
+                                                            disabled
+                                                            aria-label="لا يمكن حذف التصنيف @category.Name لوجود منتجات مرتبطة به"
+                                                            title="لا يمكن حذف التصنيف لوجود منتجات مرتبطة به">
+                                                        <svg aria-hidden="true" focusable="false">
+                                                            <use href="@(iconSprite)#trash-2"></use>
+                                                        </svg>
+                                                    </button>
+                                                }
+                                                else
+                                                {
+                                                    <button type="button"
+                                                            class="admin-categories__action admin-categories__action--delete"
+                                                            aria-label="حذف التصنيف @category.Name"
+                                                            title="حذف التصنيف"
+                                                            data-admin-dialog-open="category-delete-dialog"
+                                                            data-admin-category-delete
+                                                            data-category-id="@category.Id"
+                                                            data-category-name="@category.Name">
+                                                        <svg aria-hidden="true" focusable="false">
+                                                            <use href="@(iconSprite)#trash-2"></use>
+                                                        </svg>
+                                                    </button>
+                                                }
+                                            }
                                         </div>
                                     </td>
                                 }
@@ -185,3 +231,12 @@
         }
     </section>
 </section>
+
+@if (canDelete)
+{
+    @await Html.PartialAsync("_AdminDeleteDialog", null, deleteDialogViewData)
+}
+
+@section Scripts {
+    <script src="~/js/pages/admin-categories-index.js" asp-append-version="true" defer></script>
+}
