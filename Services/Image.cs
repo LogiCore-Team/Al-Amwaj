@@ -288,7 +288,7 @@ public sealed class Image
         Directory.CreateDirectory(directory);
         var filePath = Path.Combine(directory, image.FileName);
         await using var output = new FileStream(
-            filePath, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81_920,
+            filePath, FileMode.Create, FileAccess.Write, FileShare.None, 81_920,
             FileOptions.Asynchronous | FileOptions.SequentialScan);
         await output.WriteAsync(image.Content, cancellationToken);
     }
@@ -342,7 +342,7 @@ public sealed class Image
 
     public ProductImageStorageResult QuarantineProductImages(Guid snapshotId, IEnumerable<string> imageReferences)
     {
-        var files = ResolveProductFiles(imageReferences, GetImageDirectory("products"));
+        var files = ResolveProductFiles(imageReferences, GetImageDirectory("products"), requireExisting: false);
         if (files.Error != null)
             return ProductImageStorageResult.Failure(files.Error);
 
@@ -353,12 +353,15 @@ public sealed class Image
         var moved = new List<(string Source, string Destination)>();
         try
         {
-            Directory.CreateDirectory(destination);
-            foreach (var file in files.Files)
+            if (files.Files.Count > 0)
             {
-                var target = Path.Combine(destination, Path.GetFileName(file));
-                File.Move(file, target);
-                moved.Add((file, target));
+                Directory.CreateDirectory(destination);
+                foreach (var file in files.Files)
+                {
+                    var target = Path.Combine(destination, Path.GetFileName(file));
+                    File.Move(file, target);
+                    moved.Add((file, target));
+                }
             }
 
             return ProductImageStorageResult.Success;
@@ -375,7 +378,7 @@ public sealed class Image
     public ProductImageStorageResult RestoreQuarantinedProductImages(Guid snapshotId, IEnumerable<string> imageReferences)
     {
         var source = GetProductQuarantineDirectory(snapshotId);
-        var files = ResolveProductFiles(imageReferences, source);
+        var files = ResolveProductFiles(imageReferences, source, requireExisting: false);
         if (files.Error != null)
             return ProductImageStorageResult.Failure(files.Error);
 
@@ -406,7 +409,7 @@ public sealed class Image
     }
 
     public bool ProductQuarantineContains(Guid snapshotId, IEnumerable<string> imageReferences) =>
-        ResolveProductFiles(imageReferences, GetProductQuarantineDirectory(snapshotId)).Error == null;
+        ResolveProductFiles(imageReferences, GetProductQuarantineDirectory(snapshotId), requireExisting: false).Error == null;
 
     public ProductImageStorageResult RollBackProductQuarantine(Guid snapshotId, IEnumerable<string> imageReferences) =>
         RestoreQuarantinedProductImages(snapshotId, imageReferences);
@@ -486,7 +489,8 @@ public sealed class Image
 
     private (IReadOnlyList<string> Files, string? Error) ResolveProductFiles(
         IEnumerable<string> imageReferences,
-        string directory)
+        string directory,
+        bool requireExisting = false)
     {
         var references = imageReferences.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         if (references.Count > 3)
@@ -503,9 +507,18 @@ public sealed class Image
                 return ([], "A Product image reference is unsafe.");
 
             var path = Path.Combine(directory, fileName);
-            if (!File.Exists(path))
+            if (File.Exists(path))
+            {
+                files.Add(path);
+            }
+            else if (requireExisting)
+            {
                 return ([], "A required Product image file is missing.");
-            files.Add(path);
+            }
+            else
+            {
+                _logger?.LogInformation("Product image file '{FileName}' was not found in '{Directory}'; skipping quarantine move.", fileName, directory);
+            }
         }
 
         return (files, null);
