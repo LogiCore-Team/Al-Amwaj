@@ -660,6 +660,10 @@ public partial class NeondbContext : DbContext, IDataProtectionKeyContext
             entity.Property(e => e.Whatsappnumber)
                 .HasDefaultValueSql("''::text")
                 .HasColumnName("whatsappnumber");
+            entity.Property(e => e.Currencycode)
+                .HasMaxLength(3)
+                .HasDefaultValueSql("'YER'::character varying")
+                .HasColumnName("currency_code");
         });
 
         modelBuilder.Entity<User>(entity =>

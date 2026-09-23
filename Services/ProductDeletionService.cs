@@ -37,123 +37,130 @@ public sealed class ProductDeletionService
         int? actorUserId,
         CancellationToken cancellationToken = default)
     {
-        var snapshotId = Guid.NewGuid();
-        List<string>? imageReferences = null;
-        var quarantined = false;
-
-        await using var transaction = await _context.Database.BeginTransactionAsync(
-            IsolationLevel.ReadCommitted,
-            cancellationToken);
-        try
+        var strategy = _context.Database.CreateExecutionStrategy();
+        return await strategy.ExecuteAsync(async () =>
         {
-            if (!await LockProductAsync(productId, transaction, cancellationToken))
-            {
-                var existingSnapshot = await _context.ProductDeletionSnapshots.AsNoTracking()
-                    .Where(snapshot => snapshot.DeletedProductId == productId)
-                    .OrderByDescending(snapshot => snapshot.CreatedAtUtc)
-                    .Select(snapshot => (Guid?)snapshot.Id)
-                    .FirstOrDefaultAsync(cancellationToken);
-                await transaction.RollbackAsync(cancellationToken);
-                return existingSnapshot.HasValue
-                    ? new ProductDeletionResult(ProductDeletionResultCode.AlreadyDeleted, existingSnapshot)
-                    : new ProductDeletionResult(ProductDeletionResultCode.ProductNotFound);
-            }
+            var snapshotId = Guid.NewGuid();
+            List<string>? imageReferences = null;
+            var quarantined = false;
 
-            var product = await _context.Products
-                .Include(candidate => candidate.ProductImages)
-                .Include(candidate => candidate.RetailPrices)
-                .SingleAsync(candidate => candidate.Id == productId, cancellationToken);
-
-            var blockedByOrders = await _context.Orderitems.AsNoTracking()
-                .AnyAsync(item => item.Productid == productId, cancellationToken);
-            var blockedBySales = await _context.SaleItems.AsNoTracking()
-                .AnyAsync(item => item.ProductId == productId, cancellationToken);
-            if (blockedByOrders || blockedBySales)
+            await using var transaction = await _context.Database.BeginTransactionAsync(
+                IsolationLevel.ReadCommitted,
+                cancellationToken);
+            try
             {
+                if (!await LockProductAsync(productId, transaction, cancellationToken))
+                {
+                    var existingSnapshot = await _context.ProductDeletionSnapshots.AsNoTracking()
+                        .Where(snapshot => snapshot.DeletedProductId == productId)
+                        .OrderByDescending(snapshot => snapshot.CreatedAtUtc)
+                        .Select(snapshot => (Guid?)snapshot.Id)
+                        .FirstOrDefaultAsync(cancellationToken);
+                    await transaction.RollbackAsync(cancellationToken);
+                    return existingSnapshot.HasValue
+                        ? new ProductDeletionResult(ProductDeletionResultCode.AlreadyDeleted, existingSnapshot)
+                        : new ProductDeletionResult(ProductDeletionResultCode.ProductNotFound);
+                }
+
+                var product = await _context.Products
+                    .Include(candidate => candidate.ProductImages)
+                    .Include(candidate => candidate.RetailPrices)
+                    .SingleAsync(candidate => candidate.Id == productId, cancellationToken);
+
+                var blockedByOrders = await _context.Orderitems.AsNoTracking()
+                    .AnyAsync(item => item.Productid == productId, cancellationToken);
+                var blockedBySales = await _context.SaleItems.AsNoTracking()
+                    .AnyAsync(item => item.ProductId == productId, cancellationToken);
+                if (blockedByOrders || blockedBySales)
+                {
+                    _context.AuditEntries.Add(CreateAudit(
+                        actorUserId,
+                        "ProductDelete",
+                        productId,
+                        blockedByOrders ? "BlockedByOrders" : "BlockedBySales",
+                        null,
+                        new { blockedByOrders, blockedBySales }));
+                    await _context.SaveChangesAsync(cancellationToken);
+                    await transaction.CommitAsync(cancellationToken);
+                    return new ProductDeletionResult(blockedByOrders
+                        ? ProductDeletionResultCode.BlockedByOrders
+                        : ProductDeletionResultCode.BlockedBySales);
+                }
+
+                ProductDeletionState capturedState;
+                string capturedJson;
+                try
+                {
+                    capturedState = Capture(product);
+                    ValidateCapturedState(capturedState);
+                    capturedJson = JsonSerializer.Serialize(capturedState, JsonOptions);
+                }
+                catch (Exception exception)
+                {
+                    _logger.LogWarning(exception, "Could not capture deletion snapshot for Product {ProductId}.", productId);
+                    await transaction.RollbackAsync(cancellationToken);
+                    return new ProductDeletionResult(ProductDeletionResultCode.SnapshotFailure);
+                }
+
+                imageReferences = capturedState.Images.Select(image => image.ImageReference).ToList();
+                if (imageReferences.Count > 0)
+                {
+                    var storageResult = _imageStorage.QuarantineProductImages(snapshotId, imageReferences);
+                    if (!storageResult.Succeeded)
+                    {
+                        await transaction.RollbackAsync(cancellationToken);
+                        return new ProductDeletionResult(ProductDeletionResultCode.StorageFailure);
+                    }
+                    quarantined = true;
+                }
+
+                var now = _timeProvider.GetUtcNow();
+                var expiresAt = now.AddHours(24);
+                _context.ProductDeletionSnapshots.Add(new ProductDeletionSnapshot
+                {
+                    Id = snapshotId,
+                    DeletedProductId = product.Id,
+                    SnapshotVersion = CurrentSnapshotVersion,
+                    CapturedState = capturedJson,
+                    CreatedAtUtc = now,
+                    ExpiresAtUtc = expiresAt,
+                    RestorationState = RecoverableState
+                });
                 _context.AuditEntries.Add(CreateAudit(
                     actorUserId,
                     "ProductDelete",
-                    productId,
-                    blockedByOrders ? "BlockedByOrders" : "BlockedBySales",
-                    null,
-                    new { blockedByOrders, blockedBySales }));
+                    product.Id,
+                    "Success",
+                    snapshotId,
+                    new { expiresAtUtc = expiresAt }));
+                _context.Products.Remove(product);
                 await _context.SaveChangesAsync(cancellationToken);
                 await transaction.CommitAsync(cancellationToken);
-                return new ProductDeletionResult(blockedByOrders
-                    ? ProductDeletionResultCode.BlockedByOrders
-                    : ProductDeletionResultCode.BlockedBySales);
+                return new ProductDeletionResult(ProductDeletionResultCode.Success, snapshotId, expiresAt);
             }
-
-            ProductDeletionState capturedState;
-            string capturedJson;
-            try
+            catch (DbUpdateException exception) when (IsHistoricalReferenceConflict(exception))
             {
-                capturedState = Capture(product);
-                ValidateCapturedState(capturedState);
-                capturedJson = JsonSerializer.Serialize(capturedState, JsonOptions);
+                await transaction.RollbackAsync(cancellationToken);
+                RestoreQuarantineAfterRollback(snapshotId, imageReferences, quarantined);
+                _context.ChangeTracker.Clear();
+                return new ProductDeletionResult(ProductDeletionResultCode.ConcurrencyFailure);
+            }
+            catch (DbUpdateException exception) when (IsSnapshotFailure(exception))
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                RestoreQuarantineAfterRollback(snapshotId, imageReferences, quarantined);
+                _context.ChangeTracker.Clear();
+                return new ProductDeletionResult(ProductDeletionResultCode.SnapshotFailure);
             }
             catch (Exception exception)
             {
-                _logger.LogWarning(exception, "Could not capture deletion snapshot for Product {ProductId}.", productId);
                 await transaction.RollbackAsync(cancellationToken);
-                return new ProductDeletionResult(ProductDeletionResultCode.SnapshotFailure);
+                RestoreQuarantineAfterRollback(snapshotId, imageReferences, quarantined);
+                _context.ChangeTracker.Clear();
+                _logger.LogError(exception, "Product deletion failed for Product {ProductId}.", productId);
+                return new ProductDeletionResult(ProductDeletionResultCode.UnknownFailure);
             }
-
-            imageReferences = capturedState.Images.Select(image => image.ImageReference).ToList();
-            var storageResult = _imageStorage.QuarantineProductImages(snapshotId, imageReferences);
-            if (!storageResult.Succeeded)
-            {
-                await transaction.RollbackAsync(cancellationToken);
-                return new ProductDeletionResult(ProductDeletionResultCode.StorageFailure);
-            }
-            quarantined = true;
-
-            var now = _timeProvider.GetUtcNow();
-            var expiresAt = now.AddHours(24);
-            _context.ProductDeletionSnapshots.Add(new ProductDeletionSnapshot
-            {
-                Id = snapshotId,
-                DeletedProductId = product.Id,
-                SnapshotVersion = CurrentSnapshotVersion,
-                CapturedState = capturedJson,
-                CreatedAtUtc = now,
-                ExpiresAtUtc = expiresAt,
-                RestorationState = RecoverableState
-            });
-            _context.AuditEntries.Add(CreateAudit(
-                actorUserId,
-                "ProductDelete",
-                product.Id,
-                "Success",
-                snapshotId,
-                new { expiresAtUtc = expiresAt }));
-            _context.Products.Remove(product);
-            await _context.SaveChangesAsync(cancellationToken);
-            await transaction.CommitAsync(cancellationToken);
-            return new ProductDeletionResult(ProductDeletionResultCode.Success, snapshotId, expiresAt);
-        }
-        catch (DbUpdateException exception) when (IsHistoricalReferenceConflict(exception))
-        {
-            await transaction.RollbackAsync(cancellationToken);
-            RestoreQuarantineAfterRollback(snapshotId, imageReferences, quarantined);
-            _context.ChangeTracker.Clear();
-            return new ProductDeletionResult(ProductDeletionResultCode.ConcurrencyFailure);
-        }
-        catch (DbUpdateException exception) when (IsSnapshotFailure(exception))
-        {
-            await transaction.RollbackAsync(cancellationToken);
-            RestoreQuarantineAfterRollback(snapshotId, imageReferences, quarantined);
-            _context.ChangeTracker.Clear();
-            return new ProductDeletionResult(ProductDeletionResultCode.SnapshotFailure);
-        }
-        catch (Exception exception)
-        {
-            await transaction.RollbackAsync(cancellationToken);
-            RestoreQuarantineAfterRollback(snapshotId, imageReferences, quarantined);
-            _context.ChangeTracker.Clear();
-            _logger.LogError(exception, "Product deletion failed for Product {ProductId}.", productId);
-            return new ProductDeletionResult(ProductDeletionResultCode.UnknownFailure);
-        }
+        });
     }
 
     public async Task<ProductUndoResult> UndoAsync(
@@ -161,199 +168,210 @@ public sealed class ProductDeletionService
         int? actorUserId,
         CancellationToken cancellationToken = default)
     {
-        ProductDeletionState? state = null;
-        var filesRestored = false;
-        await using var transaction = await _context.Database.BeginTransactionAsync(
-            IsolationLevel.ReadCommitted,
-            cancellationToken);
-        try
+        var strategy = _context.Database.CreateExecutionStrategy();
+        return await strategy.ExecuteAsync(async () =>
         {
-            if (!await LockSnapshotAsync(snapshotId, transaction, cancellationToken))
-            {
-                await transaction.RollbackAsync(cancellationToken);
-                return new ProductUndoResult(ProductUndoResultCode.SnapshotNotFound);
-            }
-
-            var snapshot = await _context.ProductDeletionSnapshots
-                .SingleAsync(candidate => candidate.Id == snapshotId, cancellationToken);
-            if (snapshot.RestorationState == RestoredState)
-            {
-                await transaction.RollbackAsync(cancellationToken);
-                return new ProductUndoResult(ProductUndoResultCode.AlreadyRestored, snapshot.DeletedProductId);
-            }
-
-            var now = _timeProvider.GetUtcNow();
-            if (snapshot.RestorationState != RecoverableState || now >= snapshot.ExpiresAtUtc)
-            {
-                if (snapshot.RestorationState == RecoverableState)
-                {
-                    snapshot.RestorationState = ExpiredState;
-                    _context.AuditEntries.Add(CreateAudit(actorUserId, "ProductUndo", snapshot.DeletedProductId, "Expired", snapshot.Id));
-                    await _context.SaveChangesAsync(cancellationToken);
-                    await transaction.CommitAsync(cancellationToken);
-                }
-                else
-                {
-                    await transaction.RollbackAsync(cancellationToken);
-                }
-                return new ProductUndoResult(ProductUndoResultCode.Expired, snapshot.DeletedProductId);
-            }
-
+            ProductDeletionState? state = null;
+            var filesRestored = false;
+            await using var transaction = await _context.Database.BeginTransactionAsync(
+                IsolationLevel.ReadCommitted,
+                cancellationToken);
             try
             {
-                state = JsonSerializer.Deserialize<ProductDeletionState>(snapshot.CapturedState, JsonOptions);
-                if (state == null || snapshot.SnapshotVersion != CurrentSnapshotVersion)
-                    throw new JsonException("Unsupported Product deletion snapshot.");
-                ValidateCapturedState(state);
+                if (!await LockSnapshotAsync(snapshotId, transaction, cancellationToken))
+                {
+                    await transaction.RollbackAsync(cancellationToken);
+                    return new ProductUndoResult(ProductUndoResultCode.SnapshotNotFound);
+                }
+
+                var snapshot = await _context.ProductDeletionSnapshots
+                    .SingleAsync(candidate => candidate.Id == snapshotId, cancellationToken);
+                if (snapshot.RestorationState == RestoredState)
+                {
+                    await transaction.RollbackAsync(cancellationToken);
+                    return new ProductUndoResult(ProductUndoResultCode.AlreadyRestored, snapshot.DeletedProductId);
+                }
+
+                var now = _timeProvider.GetUtcNow();
+                if (snapshot.RestorationState != RecoverableState || now >= snapshot.ExpiresAtUtc)
+                {
+                    if (snapshot.RestorationState == RecoverableState)
+                    {
+                        snapshot.RestorationState = ExpiredState;
+                        _context.AuditEntries.Add(CreateAudit(actorUserId, "ProductUndo", snapshot.DeletedProductId, "Expired", snapshot.Id));
+                        await _context.SaveChangesAsync(cancellationToken);
+                        await transaction.CommitAsync(cancellationToken);
+                    }
+                    else
+                    {
+                        await transaction.RollbackAsync(cancellationToken);
+                    }
+                    return new ProductUndoResult(ProductUndoResultCode.Expired, snapshot.DeletedProductId);
+                }
+
+                try
+                {
+                    state = JsonSerializer.Deserialize<ProductDeletionState>(snapshot.CapturedState, JsonOptions);
+                    if (state == null || snapshot.SnapshotVersion != CurrentSnapshotVersion)
+                        throw new JsonException("Unsupported Product deletion snapshot.");
+                    ValidateCapturedState(state);
+                }
+                catch (Exception exception)
+                {
+                    _logger.LogWarning(exception, "Product snapshot {SnapshotId} could not be deserialized.", snapshotId);
+                    await AuditFailedUndoAsync(snapshot, actorUserId, "InvalidSnapshot", cancellationToken);
+                    await transaction.CommitAsync(cancellationToken);
+                    return new ProductUndoResult(ProductUndoResultCode.RestorationFailed, snapshot.DeletedProductId);
+                }
+
+                if (await _context.Products.AsNoTracking().AnyAsync(product => product.Id == state.Id, cancellationToken))
+                {
+                    await AuditFailedUndoAsync(snapshot, actorUserId, "ProductIdConflict", cancellationToken);
+                    await transaction.CommitAsync(cancellationToken);
+                    return new ProductUndoResult(ProductUndoResultCode.ProductIdConflict, state.Id);
+                }
+
+                if (!await _context.Categories.AsNoTracking().AnyAsync(category => category.Id == state.CategoryId, cancellationToken))
+                {
+                    await AuditFailedUndoAsync(snapshot, actorUserId, "CategoryMissing", cancellationToken);
+                    await transaction.CommitAsync(cancellationToken);
+                    return new ProductUndoResult(ProductUndoResultCode.CategoryMissing, state.Id);
+                }
+
+                var references = state.Images.Select(image => image.ImageReference).ToList();
+                if (references.Count > 0)
+                {
+                    if (!_imageStorage.ProductQuarantineContains(snapshot.Id, references))
+                    {
+                        await AuditFailedUndoAsync(snapshot, actorUserId, "MissingImage", cancellationToken);
+                        await transaction.CommitAsync(cancellationToken);
+                        return new ProductUndoResult(ProductUndoResultCode.RestorationFailed, state.Id);
+                    }
+
+                    var storageResult = _imageStorage.RestoreQuarantinedProductImages(snapshot.Id, references);
+                    if (!storageResult.Succeeded)
+                    {
+                        await transaction.RollbackAsync(cancellationToken);
+                        return new ProductUndoResult(ProductUndoResultCode.RestorationFailed, state.Id);
+                    }
+                    filesRestored = true;
+                }
+
+                var primaryReference = state.Images.SingleOrDefault(image => image.IsPrimary)?.ImageReference;
+                var product = new Product
+                {
+                    Id = state.Id,
+                    Categoryid = state.CategoryId,
+                    Name = state.Name,
+                    Company = state.Company,
+                    Description = state.Description,
+                    Price = state.YemeniPrice,
+                    YemeniPrice = state.YemeniPrice,
+                    SaudiPrice = state.SaudiPrice,
+                    IsActive = state.IsActive,
+                    Stockquantity = state.StockQuantity,
+                    StockUnit = state.StockUnit,
+                    VolumeMl = state.VolumeMl,
+                    IsRetailEnabled = state.IsRetailEnabled,
+                    Imageurl = primaryReference,
+                    Createdat = state.CreatedAt,
+                    Brand = state.Brand,
+                    TotalSold = state.TotalSold,
+                    SalesLastUpdatedAt = state.SalesLastUpdatedAt
+                };
+                foreach (var image in state.Images)
+                {
+                    product.ProductImages.Add(new ProductImage
+                    {
+                        Id = image.Id,
+                        ImageReference = image.ImageReference,
+                        DisplayOrder = image.DisplayOrder,
+                        IsPrimary = image.IsPrimary
+                    });
+                }
+                foreach (var retailPrice in state.RetailPrices)
+                {
+                    product.RetailPrices.Add(new ProductRetailPrice
+                    {
+                        Id = retailPrice.Id,
+                        SizeMl = retailPrice.SizeMl,
+                        Price = retailPrice.Price,
+                        IsActive = retailPrice.IsActive
+                    });
+                }
+
+                _context.Products.Add(product);
+                snapshot.RestorationState = RestoredState;
+                snapshot.RestoredAtUtc = now;
+                _context.AuditEntries.Add(CreateAudit(actorUserId, "ProductUndo", state.Id, "Success", snapshot.Id));
+                await _context.SaveChangesAsync(cancellationToken);
+                await transaction.CommitAsync(cancellationToken);
+                return new ProductUndoResult(ProductUndoResultCode.Success, state.Id);
+            }
+            catch (DbUpdateException exception) when (IsProductIdentityConflict(exception))
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                RequarantineAfterRollback(snapshotId, state, filesRestored);
+                _context.ChangeTracker.Clear();
+                return new ProductUndoResult(ProductUndoResultCode.ProductIdConflict, state?.Id);
+            }
+            catch (DbUpdateException exception)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                RequarantineAfterRollback(snapshotId, state, filesRestored);
+                _context.ChangeTracker.Clear();
+                _logger.LogWarning(exception, "Product Undo database operation failed for snapshot {SnapshotId}.", snapshotId);
+                return new ProductUndoResult(ProductUndoResultCode.ConcurrencyFailure, state?.Id);
             }
             catch (Exception exception)
             {
-                _logger.LogWarning(exception, "Product snapshot {SnapshotId} could not be deserialized.", snapshotId);
-                await AuditFailedUndoAsync(snapshot, actorUserId, "InvalidSnapshot", cancellationToken);
-                await transaction.CommitAsync(cancellationToken);
-                return new ProductUndoResult(ProductUndoResultCode.RestorationFailed, snapshot.DeletedProductId);
-            }
-
-            if (await _context.Products.AsNoTracking().AnyAsync(product => product.Id == state.Id, cancellationToken))
-            {
-                await AuditFailedUndoAsync(snapshot, actorUserId, "ProductIdConflict", cancellationToken);
-                await transaction.CommitAsync(cancellationToken);
-                return new ProductUndoResult(ProductUndoResultCode.ProductIdConflict, state.Id);
-            }
-
-            if (!await _context.Categories.AsNoTracking().AnyAsync(category => category.Id == state.CategoryId, cancellationToken))
-            {
-                await AuditFailedUndoAsync(snapshot, actorUserId, "CategoryMissing", cancellationToken);
-                await transaction.CommitAsync(cancellationToken);
-                return new ProductUndoResult(ProductUndoResultCode.CategoryMissing, state.Id);
-            }
-
-            var references = state.Images.Select(image => image.ImageReference).ToList();
-            if (!_imageStorage.ProductQuarantineContains(snapshot.Id, references))
-            {
-                await AuditFailedUndoAsync(snapshot, actorUserId, "MissingImage", cancellationToken);
-                await transaction.CommitAsync(cancellationToken);
-                return new ProductUndoResult(ProductUndoResultCode.RestorationFailed, state.Id);
-            }
-
-            var storageResult = _imageStorage.RestoreQuarantinedProductImages(snapshot.Id, references);
-            if (!storageResult.Succeeded)
-            {
                 await transaction.RollbackAsync(cancellationToken);
-                return new ProductUndoResult(ProductUndoResultCode.RestorationFailed, state.Id);
+                RequarantineAfterRollback(snapshotId, state, filesRestored);
+                _context.ChangeTracker.Clear();
+                _logger.LogError(exception, "Product Undo failed for snapshot {SnapshotId}.", snapshotId);
+                return new ProductUndoResult(ProductUndoResultCode.UnknownFailure, state?.Id);
             }
-            filesRestored = true;
-
-            var primaryReference = state.Images.SingleOrDefault(image => image.IsPrimary)?.ImageReference;
-            var product = new Product
-            {
-                Id = state.Id,
-                Categoryid = state.CategoryId,
-                Name = state.Name,
-                Company = state.Company,
-                Description = state.Description,
-                Price = state.YemeniPrice,
-                YemeniPrice = state.YemeniPrice,
-                SaudiPrice = state.SaudiPrice,
-                IsActive = state.IsActive,
-                Stockquantity = state.StockQuantity,
-                StockUnit = state.StockUnit,
-                VolumeMl = state.VolumeMl,
-                IsRetailEnabled = state.IsRetailEnabled,
-                Imageurl = primaryReference,
-                Createdat = state.CreatedAt,
-                Brand = state.Brand,
-                TotalSold = state.TotalSold,
-                SalesLastUpdatedAt = state.SalesLastUpdatedAt
-            };
-            foreach (var image in state.Images)
-            {
-                product.ProductImages.Add(new ProductImage
-                {
-                    Id = image.Id,
-                    ImageReference = image.ImageReference,
-                    DisplayOrder = image.DisplayOrder,
-                    IsPrimary = image.IsPrimary
-                });
-            }
-            foreach (var retailPrice in state.RetailPrices)
-            {
-                product.RetailPrices.Add(new ProductRetailPrice
-                {
-                    Id = retailPrice.Id,
-                    SizeMl = retailPrice.SizeMl,
-                    Price = retailPrice.Price,
-                    IsActive = retailPrice.IsActive
-                });
-            }
-
-            _context.Products.Add(product);
-            snapshot.RestorationState = RestoredState;
-            snapshot.RestoredAtUtc = now;
-            _context.AuditEntries.Add(CreateAudit(actorUserId, "ProductUndo", state.Id, "Success", snapshot.Id));
-            await _context.SaveChangesAsync(cancellationToken);
-            await transaction.CommitAsync(cancellationToken);
-            return new ProductUndoResult(ProductUndoResultCode.Success, state.Id);
-        }
-        catch (DbUpdateException exception) when (IsProductIdentityConflict(exception))
-        {
-            await transaction.RollbackAsync(cancellationToken);
-            RequarantineAfterRollback(snapshotId, state, filesRestored);
-            _context.ChangeTracker.Clear();
-            return new ProductUndoResult(ProductUndoResultCode.ProductIdConflict, state?.Id);
-        }
-        catch (DbUpdateException exception)
-        {
-            await transaction.RollbackAsync(cancellationToken);
-            RequarantineAfterRollback(snapshotId, state, filesRestored);
-            _context.ChangeTracker.Clear();
-            _logger.LogWarning(exception, "Product Undo database operation failed for snapshot {SnapshotId}.", snapshotId);
-            return new ProductUndoResult(ProductUndoResultCode.ConcurrencyFailure, state?.Id);
-        }
-        catch (Exception exception)
-        {
-            await transaction.RollbackAsync(cancellationToken);
-            RequarantineAfterRollback(snapshotId, state, filesRestored);
-            _context.ChangeTracker.Clear();
-            _logger.LogError(exception, "Product Undo failed for snapshot {SnapshotId}.", snapshotId);
-            return new ProductUndoResult(ProductUndoResultCode.UnknownFailure, state?.Id);
-        }
+        });
     }
 
     public async Task<ProductRetentionResult> RunRetentionAsync(CancellationToken cancellationToken = default)
     {
-        var now = _timeProvider.GetUtcNow();
-        var terminalCutoff = now.AddDays(-30);
-        var auditCutoff = now.AddMonths(-1);
-        var quarantinesDeleted = 0;
-
-        await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
-        var expired = await _context.ProductDeletionSnapshots
-            .Where(snapshot => snapshot.RestorationState == RecoverableState && snapshot.ExpiresAtUtc <= now)
-            .ToListAsync(cancellationToken);
-        foreach (var snapshot in expired)
+        var strategy = _context.Database.CreateExecutionStrategy();
+        return await strategy.ExecuteAsync(async () =>
         {
-            snapshot.RestorationState = ExpiredState;
-            if (_imageStorage.DeleteProductQuarantine(snapshot.Id))
-                quarantinesDeleted++;
-        }
+            var now = _timeProvider.GetUtcNow();
+            var terminalCutoff = now.AddDays(-30);
+            var auditCutoff = now.AddMonths(-1);
+            var quarantinesDeleted = 0;
 
-        var terminal = await _context.ProductDeletionSnapshots
-            .Where(snapshot =>
-                snapshot.RestorationState != RecoverableState &&
-                ((snapshot.RestoredAtUtc != null && snapshot.RestoredAtUtc <= terminalCutoff) ||
-                 (snapshot.RestoredAtUtc == null && snapshot.ExpiresAtUtc <= terminalCutoff)))
-            .ToListAsync(cancellationToken);
-        var terminalToDelete = terminal.Where(snapshot => _imageStorage.DeleteProductQuarantine(snapshot.Id)).ToList();
-        quarantinesDeleted += terminalToDelete.Count;
-        _context.ProductDeletionSnapshots.RemoveRange(terminalToDelete);
+            await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
+            var expired = await _context.ProductDeletionSnapshots
+                .Where(snapshot => snapshot.RestorationState == RecoverableState && snapshot.ExpiresAtUtc <= now)
+                .ToListAsync(cancellationToken);
+            foreach (var snapshot in expired)
+            {
+                snapshot.RestorationState = ExpiredState;
+                if (_imageStorage.DeleteProductQuarantine(snapshot.Id))
+                    quarantinesDeleted++;
+            }
 
-        var auditEntriesDeleted = await _context.AuditEntries
-            .Where(entry => entry.OccurredAtUtc <= auditCutoff)
-            .ExecuteDeleteAsync(cancellationToken);
-        await _context.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
-        return new ProductRetentionResult(expired.Count, terminalToDelete.Count, auditEntriesDeleted, quarantinesDeleted);
+            var terminal = await _context.ProductDeletionSnapshots
+                .Where(snapshot =>
+                    snapshot.RestorationState != RecoverableState &&
+                    ((snapshot.RestoredAtUtc != null && snapshot.RestoredAtUtc <= terminalCutoff) ||
+                     (snapshot.RestoredAtUtc == null && snapshot.ExpiresAtUtc <= terminalCutoff)))
+                .ToListAsync(cancellationToken);
+            var terminalToDelete = terminal.Where(snapshot => _imageStorage.DeleteProductQuarantine(snapshot.Id)).ToList();
+            quarantinesDeleted += terminalToDelete.Count;
+            _context.ProductDeletionSnapshots.RemoveRange(terminalToDelete);
+
+            var auditEntriesDeleted = await _context.AuditEntries
+                .Where(entry => entry.OccurredAtUtc <= auditCutoff)
+                .ExecuteDeleteAsync(cancellationToken);
+            await _context.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return new ProductRetentionResult(expired.Count, terminalToDelete.Count, auditEntriesDeleted, quarantinesDeleted);
+        });
     }
 
     private async Task AuditFailedUndoAsync(

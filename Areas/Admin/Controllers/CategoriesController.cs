@@ -228,10 +228,45 @@ public class CategoriesController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Delete(int id)
+    public async Task<IActionResult> Delete(int id)
     {
-        // Category deletion is prohibited in V1, independently of capability state.
-        return Forbid();
+        if (!IsEnabled(CapabilityFeatureCodes.CategoryDelete))
+        {
+            return Forbid();
+        }
+
+        var category = await _context.Categories.FindAsync(id);
+        if (category == null)
+        {
+            TempData["Error"] = "لم يعد التصنيف موجوداً. تم تحديث القائمة.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        var hasProducts = await _context.Products.AnyAsync(p => p.Categoryid == id);
+        if (hasProducts)
+        {
+            TempData["Error"] = $"لا يمكن حذف التصنيف «{category.Name}» لوجود منتجات مرتبطة به. يرجى حذف المنتجات أو نقلها أولاً.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        var imageUrl = category.Imageurl;
+
+        _context.Categories.Remove(category);
+        await _context.SaveChangesAsync();
+
+        if (!string.IsNullOrWhiteSpace(imageUrl) &&
+            !string.Equals(imageUrl, DefaultCategoryImageUrl, StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(imageUrl, DefaultCategoryImageUrl.TrimStart('/'), StringComparison.OrdinalIgnoreCase))
+        {
+            _ImageServes.DeleteImage("categories", imageUrl);
+        }
+
+        _invalidationService.InvalidateCatalogMetadata();
+        _invalidationService.InvalidateCategoriesList();
+        _invalidationService.InvalidateHomeShowcase();
+
+        TempData["Success"] = $"تم حذف التصنيف «{category.Name}» بنجاح.";
+        return RedirectToAction(nameof(Index));
     }
 
     private bool IsEnabled(string featureCode) => _capabilityEvaluator.IsFeatureEnabled(featureCode);

@@ -204,49 +204,56 @@ public class ProductsController : Controller
         var writtenImages = new List<string>();
         try
         {
-            var newProduct = new Product
+            var strategy = _context.Database.CreateExecutionStrategy();
+            await strategy.ExecuteAsync(async () =>
             {
-                Name = input.Name!.Trim(),
-                Description = NullIfWhiteSpace(input.Description),
-                Price = input.YemeniPrice!.Value,
-                YemeniPrice = input.YemeniPrice.Value,
-                SaudiPrice = input.SaudiPrice!.Value,
-                IsActive = input.IsActive,
-                Stockquantity = 0,
-                StockUnit = "Piece",
-                VolumeMl = null,
-                IsRetailEnabled = false,
-                Imageurl = null,
-                Categoryid = input.Categoryid!.Value,
-                Brand = null,
-                Company = NullIfWhiteSpace(input.Company),
-                Createdat = DateTime.Now
-            };
-
-            await using var transaction = await _context.Database.BeginTransactionAsync(HttpContext.RequestAborted);
-            _context.Products.Add(newProduct);
-            await _context.SaveChangesAsync(HttpContext.RequestAborted);
-
-            foreach (var prepared in preparedImages)
-            {
-                await _imageService.SavePreparedProductImageAsync(prepared, HttpContext.RequestAborted);
-                writtenImages.Add(prepared.ImageReference);
-            }
-
-            foreach (var item in imagePlan)
-            {
-                var prepared = preparedImages[item.NewImageIndex!.Value];
-                newProduct.ProductImages.Add(new ProductImage
+                _context.ChangeTracker.Clear();
+                var newProduct = new Product
                 {
-                    ImageReference = prepared.ImageReference,
-                    DisplayOrder = item.DisplayOrder,
-                    IsPrimary = item.IsPrimary
-                });
-            }
+                    Name = input.Name!.Trim(),
+                    Description = NullIfWhiteSpace(input.Description),
+                    Price = input.YemeniPrice!.Value,
+                    YemeniPrice = input.YemeniPrice.Value,
+                    SaudiPrice = input.SaudiPrice!.Value,
+                    IsActive = input.IsActive,
+                    Stockquantity = 0,
+                    StockUnit = "Piece",
+                    VolumeMl = null,
+                    IsRetailEnabled = false,
+                    Imageurl = null,
+                    Categoryid = input.Categoryid!.Value,
+                    Brand = null,
+                    Company = NullIfWhiteSpace(input.Company),
+                    Createdat = DateTime.Now
+                };
 
-            newProduct.Imageurl = imagePlan.SingleOrDefault(item => item.IsPrimary)?.Reference(preparedImages);
-            await _context.SaveChangesAsync(HttpContext.RequestAborted);
-            await transaction.CommitAsync(HttpContext.RequestAborted);
+                await using var transaction = await _context.Database.BeginTransactionAsync(HttpContext.RequestAborted);
+                _context.Products.Add(newProduct);
+                await _context.SaveChangesAsync(HttpContext.RequestAborted);
+
+                foreach (var prepared in preparedImages)
+                {
+                    await _imageService.SavePreparedProductImageAsync(prepared, HttpContext.RequestAborted);
+                    if (!writtenImages.Contains(prepared.ImageReference))
+                        writtenImages.Add(prepared.ImageReference);
+                }
+
+                foreach (var item in imagePlan)
+                {
+                    var prepared = preparedImages[item.NewImageIndex!.Value];
+                    newProduct.ProductImages.Add(new ProductImage
+                    {
+                        ImageReference = prepared.ImageReference,
+                        DisplayOrder = item.DisplayOrder,
+                        IsPrimary = item.IsPrimary
+                    });
+                }
+
+                newProduct.Imageurl = imagePlan.SingleOrDefault(item => item.IsPrimary)?.Reference(preparedImages);
+                await _context.SaveChangesAsync(HttpContext.RequestAborted);
+                await transaction.CommitAsync(HttpContext.RequestAborted);
+            });
+
             _catalogService.InvalidateMetadataCache();
             _invalidationService.InvalidateHomeShowcase();
             TempData["Success"] = "تمت إضافة المنتج بنجاح.";
@@ -321,99 +328,113 @@ public class ProductsController : Controller
         var removedReferences = new List<string>();
         try
         {
-            product.Name = input.Name!.Trim();
-            product.Description = NullIfWhiteSpace(input.Description);
-            product.Price = input.YemeniPrice!.Value;
-            product.YemeniPrice = input.YemeniPrice.Value;
-            product.SaudiPrice = input.SaudiPrice!.Value;
-            product.IsActive = input.IsActive;
-            product.Categoryid = input.Categoryid!.Value;
-            product.Company = NullIfWhiteSpace(input.Company);
-
-            await using var transaction = await _context.Database.BeginTransactionAsync(HttpContext.RequestAborted);
-            await _context.Database.ExecuteSqlRawAsync(
-                "SET CONSTRAINTS ux_product_images_product_display_order DEFERRED");
-            var currentPrimary = product.ProductImages.SingleOrDefault(image => image.IsPrimary);
-            var requestedPrimary = imagePlan.SingleOrDefault(item => item.IsPrimary);
-            if (currentPrimary != null && requestedPrimary?.ExistingImageId != currentPrimary.Id)
-                currentPrimary.IsPrimary = false;
-
-            // Persist V1 editor values and, when needed, clear the old primary first.
-            // The filtered one-primary index is not deferrable.
-            await _context.SaveChangesAsync(HttpContext.RequestAborted);
-
-            var retainedIds = imagePlan.Where(item => item.ExistingImageId.HasValue)
-                .Select(item => item.ExistingImageId!.Value).ToHashSet();
-            foreach (var removed in product.ProductImages.Where(image => !retainedIds.Contains(image.Id)).ToList())
+            var strategy = _context.Database.CreateExecutionStrategy();
+            await strategy.ExecuteAsync(async () =>
             {
-                removedReferences.Add(removed.ImageReference);
-                _context.ProductImages.Remove(removed);
-            }
-            await _context.SaveChangesAsync(HttpContext.RequestAborted);
+                _context.ChangeTracker.Clear();
+                var currentProduct = await _context.Products
+                    .Include(p => p.RetailPrices)
+                    .Include(p => p.ProductImages)
+                    .SingleOrDefaultAsync(p => p.Id == input.Id, HttpContext.RequestAborted);
+                if (currentProduct == null)
+                    throw new InvalidOperationException($"Product with ID {input.Id} not found.");
 
-            foreach (var prepared in preparedImages)
-            {
-                await _imageService.SavePreparedProductImageAsync(prepared, HttpContext.RequestAborted);
-                writtenImages.Add(prepared.ImageReference);
-            }
+                currentProduct.Name = input.Name!.Trim();
+                currentProduct.Description = NullIfWhiteSpace(input.Description);
+                currentProduct.Price = input.YemeniPrice!.Value;
+                currentProduct.YemeniPrice = input.YemeniPrice.Value;
+                currentProduct.SaudiPrice = input.SaudiPrice!.Value;
+                currentProduct.IsActive = input.IsActive;
+                currentProduct.Categoryid = input.Categoryid!.Value;
+                currentProduct.Company = NullIfWhiteSpace(input.Company);
 
-            var occupiedOrders = product.ProductImages
-                .Where(image => retainedIds.Contains(image.Id))
-                .Select(image => image.DisplayOrder)
-                .ToHashSet();
-            var availableOrders = new Queue<short>(Enumerable.Range(1, 3).Select(value => (short)value)
-                .Where(value => !occupiedOrders.Contains(value)));
-            var newImagesByIndex = new Dictionary<int, ProductImage>();
-            foreach (var item in imagePlan.Where(candidate => candidate.NewImageIndex.HasValue))
-            {
-                var newIndex = item.NewImageIndex!.Value;
-                var image = new ProductImage
+                await using var transaction = await _context.Database.BeginTransactionAsync(HttpContext.RequestAborted);
+                await _context.Database.ExecuteSqlRawAsync(
+                    "SET CONSTRAINTS ux_product_images_product_display_order DEFERRED", HttpContext.RequestAborted);
+                var currentPrimary = currentProduct.ProductImages.SingleOrDefault(image => image.IsPrimary);
+                var requestedPrimary = imagePlan.SingleOrDefault(item => item.IsPrimary);
+                if (currentPrimary != null && requestedPrimary?.ExistingImageId != currentPrimary.Id)
+                    currentPrimary.IsPrimary = false;
+
+                // Persist V1 editor values and, when needed, clear the old primary first.
+                // The filtered one-primary index is not deferrable.
+                await _context.SaveChangesAsync(HttpContext.RequestAborted);
+
+                var retainedIds = imagePlan.Where(item => item.ExistingImageId.HasValue)
+                    .Select(item => item.ExistingImageId!.Value).ToHashSet();
+                foreach (var removed in currentProduct.ProductImages.Where(image => !retainedIds.Contains(image.Id)).ToList())
                 {
-                    Product = product,
-                    ImageReference = preparedImages[newIndex].ImageReference,
-                    DisplayOrder = availableOrders.Dequeue(),
-                    IsPrimary = false
-                };
-                newImagesByIndex.Add(newIndex, image);
-                _context.ProductImages.Add(image);
-            }
-            await _context.SaveChangesAsync(HttpContext.RequestAborted);
-
-            long ResolveImageId(ProductImagePlanItem item) => item.ExistingImageId ?? newImagesByIndex[item.NewImageIndex!.Value].Id;
-            if (imagePlan.Count > 0)
-            {
-                await using var reorderCommand = ((NpgsqlConnection)_context.Database.GetDbConnection()).CreateCommand();
-                reorderCommand.Transaction = (NpgsqlTransaction)transaction.GetDbTransaction();
-                var orderCases = new List<string>();
-                for (var index = 0; index < imagePlan.Count; index++)
-                {
-                    orderCases.Add($"WHEN @image_id_{index} THEN @display_order_{index}");
-                    reorderCommand.Parameters.AddWithValue($"image_id_{index}", ResolveImageId(imagePlan[index]));
-                    reorderCommand.Parameters.AddWithValue($"display_order_{index}", imagePlan[index].DisplayOrder);
+                    if (!removedReferences.Contains(removed.ImageReference))
+                        removedReferences.Add(removed.ImageReference);
+                    _context.ProductImages.Remove(removed);
                 }
-                reorderCommand.Parameters.AddWithValue("product_id", product.Id);
-                reorderCommand.CommandText =
-                    $"UPDATE product_images SET display_order = CASE id {string.Join(' ', orderCases)} ELSE display_order END WHERE product_id = @product_id";
-                await reorderCommand.ExecuteNonQueryAsync(HttpContext.RequestAborted);
-            }
+                await _context.SaveChangesAsync(HttpContext.RequestAborted);
 
-            if (requestedPrimary != null)
-            {
-                var requestedPrimaryId = ResolveImageId(requestedPrimary);
-                await _context.Database.ExecuteSqlInterpolatedAsync(
-                    $"UPDATE product_images SET is_primary = (id = {requestedPrimaryId}) WHERE product_id = {product.Id}");
-            }
+                foreach (var prepared in preparedImages)
+                {
+                    await _imageService.SavePreparedProductImageAsync(prepared, HttpContext.RequestAborted);
+                    if (!writtenImages.Contains(prepared.ImageReference))
+                        writtenImages.Add(prepared.ImageReference);
+                }
 
-            product.Imageurl = requestedPrimary?.Reference(preparedImages, product.ProductImages);
-            await _context.SaveChangesAsync(HttpContext.RequestAborted);
-            await transaction.CommitAsync(HttpContext.RequestAborted);
+                var occupiedOrders = currentProduct.ProductImages
+                    .Where(image => retainedIds.Contains(image.Id))
+                    .Select(image => image.DisplayOrder)
+                    .ToHashSet();
+                var availableOrders = new Queue<short>(Enumerable.Range(1, 3).Select(value => (short)value)
+                    .Where(value => !occupiedOrders.Contains(value)));
+                var newImagesByIndex = new Dictionary<int, ProductImage>();
+                foreach (var item in imagePlan.Where(candidate => candidate.NewImageIndex.HasValue))
+                {
+                    var newIndex = item.NewImageIndex!.Value;
+                    var image = new ProductImage
+                    {
+                        Product = currentProduct,
+                        ImageReference = preparedImages[newIndex].ImageReference,
+                        DisplayOrder = availableOrders.Dequeue(),
+                        IsPrimary = false
+                    };
+                    newImagesByIndex.Add(newIndex, image);
+                    _context.ProductImages.Add(image);
+                }
+                await _context.SaveChangesAsync(HttpContext.RequestAborted);
+
+                long ResolveImageId(ProductImagePlanItem item) => item.ExistingImageId ?? newImagesByIndex[item.NewImageIndex!.Value].Id;
+                if (imagePlan.Count > 0)
+                {
+                    await using var reorderCommand = ((NpgsqlConnection)_context.Database.GetDbConnection()).CreateCommand();
+                    reorderCommand.Transaction = (NpgsqlTransaction)transaction.GetDbTransaction();
+                    var orderCases = new List<string>();
+                    for (var index = 0; index < imagePlan.Count; index++)
+                    {
+                        orderCases.Add($"WHEN @image_id_{index} THEN @display_order_{index}");
+                        reorderCommand.Parameters.AddWithValue($"image_id_{index}", ResolveImageId(imagePlan[index]));
+                        reorderCommand.Parameters.AddWithValue($"display_order_{index}", imagePlan[index].DisplayOrder);
+                    }
+                    reorderCommand.Parameters.AddWithValue("product_id", currentProduct.Id);
+                    reorderCommand.CommandText =
+                        $"UPDATE product_images SET display_order = CASE id {string.Join(' ', orderCases)} ELSE display_order END WHERE product_id = @product_id";
+                    await reorderCommand.ExecuteNonQueryAsync(HttpContext.RequestAborted);
+                }
+
+                if (requestedPrimary != null)
+                {
+                    var requestedPrimaryId = ResolveImageId(requestedPrimary);
+                    await _context.Database.ExecuteSqlInterpolatedAsync(
+                        $"UPDATE product_images SET is_primary = (id = {requestedPrimaryId}) WHERE product_id = {currentProduct.Id}", HttpContext.RequestAborted);
+                }
+
+                currentProduct.Imageurl = requestedPrimary?.Reference(preparedImages, currentProduct.ProductImages);
+                await _context.SaveChangesAsync(HttpContext.RequestAborted);
+                await transaction.CommitAsync(HttpContext.RequestAborted);
+            });
 
             CleanupNewImages(removedReferences);
 
             _catalogService.InvalidateMetadataCache();
             _invalidationService.InvalidateHomeShowcase();
             TempData["Success"] = "تم حفظ تعديلات المنتج بنجاح.";
-            return RedirectToAction(nameof(Edit), new { id = product.Id });
+            return RedirectToAction(nameof(Edit), new { id = input.Id });
         }
         catch (OverflowException exception)
         {

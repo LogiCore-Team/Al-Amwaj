@@ -1,0 +1,223 @@
+/* ==========================================================================
+   Admin Settings Page Styles — Al-Amwaj (محلات الأمواج)
+   Adheres to DESIGN-SYSTEM.md & AGENTS.md (Tailwind/Cairo/RTL logical props)
+   ========================================================================== */
+
+.admin-settings-page {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* Tabs Navigation */
+.admin-settings__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    border-block-end: 2px solid var(--admin-color-border);
+    padding-block-end: 0;
+    margin-block-end: 0.5rem;
+}
+
+.admin-settings__tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 2.75rem;
+    padding: 0.625rem 1.25rem;
+    border: none;
+    border-block-end: 2px solid transparent;
+    margin-block-end: -2px;
+    background: transparent;
+    color: var(--admin-color-muted);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease;
+    border-radius: 0.5rem 0.5rem 0 0;
+}
+
+.admin-settings__tab svg {
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    flex-shrink: 0;
+    stroke: currentColor;
+    stroke-width: 2;
+    fill: none;
+}
+
+.admin-settings__tab:hover {
+    color: var(--admin-color-navy);
+    background-color: var(--admin-color-surface);
+}
+
+.admin-settings__tab[aria-selected="true"],
+.admin-settings__tab.is-active {
+    color: var(--admin-color-accent);
+    border-block-end-color: var(--admin-color-accent);
+    background-color: transparent;
+    font-weight: 700;
+}
+
+.admin-settings__tab:focus-visible {
+    outline: 2px solid var(--admin-color-accent);
+    outline-offset: -2px;
+}
+
+/* Tab Panels */
+.admin-settings__panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.admin-settings__panel[hidden] {
+    display: none !important;
+}
+
+/* Settings Card / Box */
+.admin-settings__card {
+    background: var(--admin-color-background);
+    border: 1px solid var(--admin-color-border);
+    border-radius: 0.75rem;
+    box-shadow: var(--admin-shadow);
+    padding: 1.5rem;
+}
+
+.admin-settings__card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.875rem;
+    margin-block-end: 1.5rem;
+    padding-block-end: 1rem;
+    border-block-end: 1px solid var(--admin-color-border);
+}
+
+.admin-settings__card-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    border-radius: 0.5rem;
+    background: var(--admin-color-surface);
+    color: var(--admin-color-accent);
+    flex-shrink: 0;
+}
+
+.admin-settings__card-icon svg {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    stroke: currentColor;
+    stroke-width: 2;
+    fill: none;
+}
+
+.admin-settings__card-title {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--admin-color-navy);
+    line-height: 1.4;
+}
+
+.admin-settings__card-desc {
+    margin: 0.25rem 0 0;
+    font-size: 0.875rem;
+    color: var(--admin-color-muted);
+    line-height: 1.6;
+}
+
+/* Form Grid */
+.admin-settings__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.25rem;
+}
+
+.admin-settings__grid--full {
+    grid-column: 1 / -1;
+}
+
+.admin-settings__field--full {
+    grid-column: 1 / -1;
+}
+
+/* Logo Preview */
+.admin-settings__logo-preview-wrap {
+    margin-block-start: 0.875rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.admin-settings__logo-preview-title {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--admin-color-muted);
+}
+
+.admin-settings__logo-preview-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-inline-size: 220px;
+    min-block-size: 72px;
+    padding: 0.75rem 1rem;
+    background: var(--admin-color-surface);
+    border: 1px dashed var(--admin-color-border);
+    border-radius: 0.5rem;
+}
+
+.admin-settings__logo-preview-img {
+    max-inline-size: 100%;
+    max-block-size: 56px;
+    object-fit: contain;
+}
+
+/* Action Footer */
+.admin-settings__actions {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    padding: 1rem 1.5rem;
+    background: var(--admin-color-background);
+    border: 1px solid var(--admin-color-border);
+    border-radius: 0.75rem;
+    box-shadow: 0 -4px 12px rgba(10, 42, 80, 0.05);
+    z-index: 10;
+}
+
+@media (max-width: 640px) {
+    .admin-settings__tabs {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .admin-settings__tab {
+        border-block-end: none;
+        border-inline-start: 3px solid transparent;
+        border-radius: 0.375rem;
+        margin-block-end: 0;
+    }
+
+    .admin-settings__tab[aria-selected="true"],
+    .admin-settings__tab.is-active {
+        border-inline-start-color: var(--admin-color-accent);
+        background-color: var(--admin-color-surface);
+    }
+
+    .admin-settings__actions {
+        flex-direction: column;
+    }
+
+    .admin-settings__actions .admin-button {
+        inline-size: 100%;
+    }
+}

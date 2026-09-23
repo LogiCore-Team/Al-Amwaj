@@ -17,35 +17,73 @@
         : $"صورة بديلة لمنتج {Model.Name}";
     var currencyLabel = ViewData["ProductCurrencyLabel"] as string;
     var formattedPrice = Model.Price.ToString("#,##0.##", System.Globalization.CultureInfo.InvariantCulture);
+
+    // Build list of all image URLs for hover cycling
+    var allImageUrls = new List<string>();
+    if (Model.ProductImages != null && Model.ProductImages.Any())
+    {
+        foreach (var img in Model.ProductImages.OrderBy(i => i.DisplayOrder))
+        {
+            var imgRef = img.ImageReference?.Trim();
+            if (!string.IsNullOrWhiteSpace(imgRef))
+            {
+                var isAbsImg = Uri.TryCreate(imgRef, UriKind.Absolute, out var imgUri) &&
+                    (imgUri.Scheme == Uri.UriSchemeHttp || imgUri.Scheme == Uri.UriSchemeHttps);
+                allImageUrls.Add(isAbsImg || imgRef.StartsWith('/') ? imgRef : Url.Content("~/" + imgRef.TrimStart('/')));
+            }
+        }
+    }
+    // Fallback: if no ProductImages, use primary imageUrl
+    if (!allImageUrls.Any() && !string.IsNullOrWhiteSpace(imageUrl))
+    {
+        allImageUrls.Add(imageUrl!);
+    }
+    else if (!allImageUrls.Contains(imageUrl!) && !string.IsNullOrWhiteSpace(imageUrl))
+    {
+        allImageUrls.Insert(0, imageUrl!);
+    }
+    var imagesJson = System.Text.Json.JsonSerializer.Serialize(allImageUrls);
 }
 
-<article class="flex h-full flex-col overflow-hidden rounded-lg border border-[#E3E9EF] bg-white shadow-[0_2px_8px_rgba(10,42,80,0.08)] transition-shadow duration-200 hover:shadow-md"
+<article class="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#E3E9EF] bg-white shadow-[0_2px_8px_rgba(10,42,80,0.04)] transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
          data-product-card
-         data-product-id="@Model.Id">
-    <figure class="aspect-square p-3" aria-label="صورة @Model.Name">
-        <div class="relative flex h-full w-full items-center justify-center overflow-hidden rounded-lg border border-[#E3E9EF] border-b-4 border-b-[#0A2A50] bg-[#F6F9FC] p-4 sm:p-6">
-            <div class="absolute inset-4 rounded-lg border border-white bg-white shadow-[0_2px_8px_rgba(10,42,80,0.08)] sm:inset-6" aria-hidden="true"></div>
-            <img class="absolute h-3/5 w-3/5 object-contain opacity-[0.06]"
-                 src="~/images/al-amwaj-logo.webp"
-                 asp-append-version="true"
-                 alt=""
-                 width="600"
-                 height="600"
-                 aria-hidden="true"
-                 decoding="async" />
-            <img class="relative z-10 h-full w-full object-contain @(hasProductImage ? "p-2" : "p-12 opacity-30")"
-                 src="@imageUrl"
-                 alt="@imageAlt"
-                 width="600"
-                 height="600"
-                 loading="lazy"
-                 decoding="async" />
-        </div>
-    </figure>
+         data-product-id="@Model.Id"
+         data-product-images='@imagesJson'>
 
-    <div class="flex flex-1 flex-col gap-4 px-4 pb-4">
-        <h3 class="min-h-16 text-2xl font-semibold leading-8 text-[#0A2A50]">
-            <a class="line-clamp-2 block min-h-11 rounded-lg transition-shadow duration-200 hover:text-[#1B5FA8] hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
+    <!-- Wishlist Button -->
+    <button type="button"
+            class="absolute top-3 start-3 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-[#E3E9EF] bg-white text-[#9CA3AF] shadow-[0_2px_6px_rgba(10,42,80,0.08)] transition-all duration-200 hover:border-red-200 hover:text-red-500 hover:shadow-md active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8]"
+            data-wishlist-btn
+            data-product-id="@Model.Id"
+            aria-label="إضافة @Model.Name إلى المفضلة"
+            title="إضافة للمفضلة">
+        <svg class="h-4 w-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" data-wishlist-icon>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+        </svg>
+    </button>
+
+    <!-- Image Area: clickable link to product details -->
+    <a class="relative block aspect-square w-full overflow-hidden rounded-t-2xl bg-[#F6F9FC] p-4 sm:p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
+       asp-controller="Products"
+       asp-action="Details"
+       asp-route-id="@Model.Id"
+       aria-label="عرض تفاصيل @Model.Name"
+       data-product-image-area>
+        <img class="h-full w-full object-contain transition-all duration-300 group-hover:scale-105 @(hasProductImage ? "" : "opacity-30 p-4")"
+             src="@imageUrl"
+             alt="@imageAlt"
+             width="600"
+             height="600"
+             loading="lazy"
+             decoding="async"
+             data-product-main-image />
+    </a>
+
+    <!-- Card Body -->
+    <div class="flex flex-1 flex-col gap-2 p-3 sm:p-4 text-center">
+        <!-- Product Name: clickable link to details -->
+        <h3 class="min-h-[2.5rem]">
+            <a class="line-clamp-2 block text-center text-sm sm:text-base font-bold leading-snug text-[#0A2A50] transition-colors duration-200 hover:text-[#1B5FA8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
                asp-controller="Products"
                asp-action="Details"
                asp-route-id="@Model.Id"
@@ -54,19 +92,25 @@
             </a>
         </h3>
 
-        <p class="flex items-baseline gap-2 text-[#1A1A1A]" aria-label="السعر: @formattedPrice">
+        <!-- Price -->
+        <p class="flex items-baseline justify-center gap-1.5 text-center" aria-label="السعر: @formattedPrice">
             <span class="sr-only">السعر</span>
-            <data class="text-xl font-extrabold" value="@Model.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+            <data class="text-base sm:text-lg font-extrabold text-[#0A2A50]" value="@Model.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)">
                 <bdi>@formattedPrice</bdi>
             </data>
             @if (!string.IsNullOrWhiteSpace(currencyLabel))
             {
-                <span class="text-[13px] font-medium text-[#6B7280]" data-product-currency>@currencyLabel</span>
+                <span class="text-xs font-semibold text-[#6B7280]" data-product-currency>@currencyLabel</span>
+            }
+            else
+            {
+                <span class="text-xs font-semibold text-[#6B7280]" data-product-currency>ر.ي</span>
             }
         </p>
 
+        <!-- Add to Cart Button -->
         <button type="button"
-                class="mt-auto inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[#0A2A50] px-4 py-2 text-base font-medium text-white shadow-[0_2px_8px_rgba(10,42,80,0.08)] transition-shadow duration-200 hover:bg-[#1B5FA8] hover:shadow-md active:scale-95 data-[cart-feedback-active=true]:bg-[#EAF7EE] data-[cart-feedback-active=true]:text-[#1A1A1A] data-[cart-feedback-active=true]:hover:bg-[#EAF7EE] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-[#0A2A50] disabled:hover:shadow-[0_2px_8px_rgba(10,42,80,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
+                class="mt-auto inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#1B5FA8] px-4 py-2.5 text-sm sm:text-base font-semibold text-white shadow-sm transition-all duration-200 hover:bg-[#154c86] hover:shadow-md active:scale-95 data-[cart-feedback-active=true]:bg-[#EAF7EE] data-[cart-feedback-active=true]:text-[#1A1A1A] data-[cart-feedback-active=true]:hover:bg-[#EAF7EE] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-[#1B5FA8] disabled:hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
                 disabled="@(!isAvailable)"
                 aria-disabled="@(!isAvailable ? "true" : "false")"
                 aria-label="@(isAvailable ? $"أضف {Model.Name} إلى الطلب" : $"{Model.Name} غير متوفر حالياً")"
@@ -76,9 +120,21 @@
                 data-product-image-url="@imageUrl"
                 data-product-available="@(isAvailable ? "true" : "false")">
             <span class="grid w-full grid-cols-1 items-center" aria-hidden="true">
-                <span class="col-start-1 row-start-1 opacity-100 transition-opacity duration-200 motion-reduce:transition-none"
+                <span class="col-start-1 row-start-1 flex items-center justify-center gap-2 opacity-100 transition-opacity duration-200 motion-reduce:transition-none"
                       data-add-to-order-label>
-                    @(isAvailable ? "أضف إلى الطلب" : "غير متوفر حالياً")
+                    @if (isAvailable)
+                    {
+                        <span>أضف للسلة</span>
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h2l1.8 9.1a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 1.9-1.4L20 8H6" />
+                            <circle cx="9" cy="19" r="1.25" />
+                            <circle cx="17" cy="19" r="1.25" />
+                        </svg>
+                    }
+                    else
+                    {
+                        <span>غير متوفر حالياً</span>
+                    }
                 </span>
                 <span class="col-start-1 row-start-1 flex items-center justify-center gap-2 text-[#1A1A1A] opacity-0 transition-opacity duration-200 motion-reduce:transition-none"
                       data-add-to-order-success>
@@ -91,3 +147,4 @@
         </button>
     </div>
 </article>
+

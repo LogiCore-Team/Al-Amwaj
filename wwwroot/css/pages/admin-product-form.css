@@ -32,7 +32,15 @@ textarea.admin-control { min-block-size: 7rem; resize: vertical; }
 .admin-product-preview { position: sticky; inset-block-start: 1.5rem; }
 .admin-product-preview__frame { aspect-ratio: 1; margin-block-start: 1rem; overflow: hidden; border-radius: .75rem; background: #f6f9fc; }
 .admin-product-preview__frame img { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; }
+.admin-image-manager .admin-product-card__header { margin-block-end: 1rem; }
+.admin-image-manager .admin-field__error:empty,
+.admin-image-manager [data-image-server-error]:empty,
+.admin-image-manager [data-image-error]:empty { display: none; min-block-size: 0; }
+.admin-image-manager [data-image-server-error]:not(:empty) { margin-block-end: .75rem; }
+.admin-image-manager [data-image-error]:not(:empty) { margin-block-start: .5rem; }
 .admin-image-manager__list { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; }
+.admin-image-manager__list:empty { display: none; }
+.admin-image-manager__list:not(:empty) { margin-block-end: 1rem; }
 .admin-image-item { position: relative; overflow: hidden; border: 1px solid #e3e9ef; border-radius: .75rem; background: #f6f9fc; }
 .admin-image-item__preview { aspect-ratio: 1; background: #fff; }
 .admin-image-item__preview img { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; }
@@ -42,8 +50,9 @@ textarea.admin-control { min-block-size: 7rem; resize: vertical; }
 .admin-image-item__controls svg,
 .admin-image-manager__upload svg { inline-size: 1.125rem; block-size: 1.125rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .admin-icon-button--danger { color: #b42318; }
-.admin-image-manager__upload { position: relative; inline-size: fit-content; margin-block-start: 1rem; cursor: pointer; }
+.admin-image-manager__upload { position: relative; inline-size: fit-content; margin-block-start: 0; cursor: pointer; }
 .admin-image-manager__upload input { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; opacity: 0; }
+.admin-image-manager .admin-field__help { margin-block-start: .5rem; line-height: 1.5; }
 .admin-retail { display: grid; gap: 1rem; padding-block-start: 1rem; border-block-start: 1px solid #e3e9ef; }
 .admin-retail[hidden] { display: none; }
 .admin-retail__header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
