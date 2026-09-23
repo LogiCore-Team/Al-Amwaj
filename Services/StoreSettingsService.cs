@@ -185,11 +185,14 @@ namespace AlAmwaj.Services
                     }
                 }
 
-                await UpsertPaymentMethodAsync(officialSettings.Id, "al-amqi", settings.OmqiPaymentName, "العمقي", settings.OmqiAccountName, settings.OmqiAccountNumber, null);
-                await UpsertPaymentMethodAsync(officialSettings.Id, "bin-dawl", settings.BinDowalPaymentName, "بن دول", settings.BinDowalAccountName, settings.BinDowalAccountNumber, null);
-                await UpsertPaymentMethodAsync(officialSettings.Id, "al-basiri", settings.BusairiPaymentName, "البسيري", settings.BusairiAccountName, settings.BusairiAccountNumber, null);
-                await UpsertPaymentMethodAsync(officialSettings.Id, "other", settings.OtherPaymentName, "أخرى", "طريقة دفع أخرى", string.Empty, settings.OtherPaymentInstructions);
-                await SyncAdditionalPaymentMethodsAsync(officialSettings.Id, settings.AdditionalPaymentMethods);
+                if (settings.AdditionalPaymentMethods.Count > 0 || !string.IsNullOrWhiteSpace(settings.OmqiAccountNumber))
+                {
+                    await UpsertPaymentMethodAsync(officialSettings.Id, "al-amqi", settings.OmqiPaymentName, "العمقي", settings.OmqiAccountName, settings.OmqiAccountNumber, null);
+                    await UpsertPaymentMethodAsync(officialSettings.Id, "bin-dawl", settings.BinDowalPaymentName, "بن دول", settings.BinDowalAccountName, settings.BinDowalAccountNumber, null);
+                    await UpsertPaymentMethodAsync(officialSettings.Id, "al-basiri", settings.BusairiPaymentName, "البسيري", settings.BusairiAccountName, settings.BusairiAccountNumber, null);
+                    await UpsertPaymentMethodAsync(officialSettings.Id, "other", settings.OtherPaymentName, "أخرى", "طريقة دفع أخرى", string.Empty, settings.OtherPaymentInstructions);
+                    await SyncAdditionalPaymentMethodsAsync(officialSettings.Id, settings.AdditionalPaymentMethods);
+                }
 
                 await _context.SaveChangesAsync();
                 InvalidateCache();
@@ -208,13 +211,23 @@ namespace AlAmwaj.Services
 
         private static void NormalizeSettings(StoreSettings settings)
         {
-            settings.WhatsAppNumber = string.Concat((settings.WhatsAppNumber ?? string.Empty).Where(char.IsDigit));
+            settings.StoreName = string.IsNullOrWhiteSpace(settings.StoreName) ? "محلات الأمواج" : settings.StoreName.Trim();
+            settings.StoreDescription = string.IsNullOrWhiteSpace(settings.StoreDescription) ? "محلات الأمواج لمعدات الاصطياد والرحلات البحرية بالجملة والتجزئة" : settings.StoreDescription.Trim();
+            settings.StoreLogoUrl = string.IsNullOrWhiteSpace(settings.StoreLogoUrl) ? "/images/al-amwaj-logo.webp" : settings.StoreLogoUrl.Trim();
+            settings.CurrencyCode = string.IsNullOrWhiteSpace(settings.CurrencyCode) ? "YER" : settings.CurrencyCode.Trim().ToUpperInvariant();
+            settings.PriceDisplaySetting = string.IsNullOrWhiteSpace(settings.PriceDisplaySetting) ? "SymbolAfter" : settings.PriceDisplaySetting.Trim();
+            settings.WhatsAppNumber = string.Concat((settings.WhatsAppNumber ?? "967777050905").Where(char.IsDigit));
+            if (string.IsNullOrWhiteSpace(settings.WhatsAppNumber))
+            {
+                settings.WhatsAppNumber = "967777050905";
+            }
+
             settings.ContactEmail = (settings.ContactEmail ?? string.Empty).Trim();
             settings.InstagramLink = (settings.InstagramLink ?? string.Empty).Trim();
             settings.TwitterLink = (settings.TwitterLink ?? string.Empty).Trim();
             settings.TikTokLink = (settings.TikTokLink ?? string.Empty).Trim();
-            settings.HeroMarketingText = settings.HeroMarketingText ?? string.Empty;
-            settings.HeroMarketingDesc = settings.HeroMarketingDesc ?? string.Empty;
+            settings.HeroMarketingText = settings.StoreName;
+            settings.HeroMarketingDesc = settings.StoreDescription;
             settings.OmqiPaymentName = NormalizePaymentName(settings.OmqiPaymentName, "العمقي");
             settings.OmqiAccountName = settings.OmqiAccountName ?? string.Empty;
             settings.OmqiAccountNumber = settings.OmqiAccountNumber ?? string.Empty;
@@ -237,27 +250,45 @@ namespace AlAmwaj.Services
         private static void ApplySettings(Storesetting target, StoreSettings source)
         {
             target.Whatsappnumber = source.WhatsAppNumber;
+            target.Currencycode = string.IsNullOrWhiteSpace(source.CurrencyCode) ? "YER" : source.CurrencyCode.Trim().ToUpperInvariant();
             target.Contactemail = source.ContactEmail;
             target.Instagramlink = source.InstagramLink;
             target.Twitterlink = source.TwitterLink;
             target.Tiktoklink = source.TikTokLink;
             target.Featuredcategoryid = source.FeaturedCategoryId;
-            target.Heromarketingtext = source.HeroMarketingText;
-            target.Heromarketingdesc = source.HeroMarketingDesc;
+            target.Heromarketingtext = source.StoreName;
+
+            var metadata = new StoreMetadataPayload
+            {
+                StoreName = source.StoreName,
+                StoreDescription = source.StoreDescription,
+                StoreLogoUrl = source.StoreLogoUrl,
+                PriceDisplaySetting = source.PriceDisplaySetting
+            };
+            target.Heromarketingdesc = System.Text.Json.JsonSerializer.Serialize(metadata);
         }
 
         private static Storesetting ToEntity(StoreSettings settings)
         {
+            var metadata = new StoreMetadataPayload
+            {
+                StoreName = settings.StoreName,
+                StoreDescription = settings.StoreDescription,
+                StoreLogoUrl = settings.StoreLogoUrl,
+                PriceDisplaySetting = settings.PriceDisplaySetting
+            };
+
             return new Storesetting
             {
                 Whatsappnumber = settings.WhatsAppNumber,
+                Currencycode = string.IsNullOrWhiteSpace(settings.CurrencyCode) ? "YER" : settings.CurrencyCode.Trim().ToUpperInvariant(),
                 Contactemail = settings.ContactEmail,
                 Instagramlink = settings.InstagramLink,
                 Twitterlink = settings.TwitterLink,
                 Tiktoklink = settings.TikTokLink,
                 Featuredcategoryid = settings.FeaturedCategoryId,
-                Heromarketingtext = settings.HeroMarketingText,
-                Heromarketingdesc = settings.HeroMarketingDesc
+                Heromarketingtext = settings.StoreName,
+                Heromarketingdesc = System.Text.Json.JsonSerializer.Serialize(metadata)
             };
         }
 
@@ -363,10 +394,11 @@ namespace AlAmwaj.Services
 
         private static StoreSettings ToModel(Storesetting entity)
         {
-            return new StoreSettings
+            var model = new StoreSettings
             {
                 Id = entity.Id,
-                WhatsAppNumber = entity.Whatsappnumber ?? string.Empty,
+                WhatsAppNumber = entity.Whatsappnumber ?? "967777050905",
+                CurrencyCode = string.IsNullOrWhiteSpace(entity.Currencycode) ? "YER" : entity.Currencycode.Trim().ToUpperInvariant(),
                 ContactEmail = entity.Contactemail ?? string.Empty,
                 InstagramLink = entity.Instagramlink ?? string.Empty,
                 TwitterLink = entity.Twitterlink ?? string.Empty,
@@ -375,6 +407,37 @@ namespace AlAmwaj.Services
                 HeroMarketingText = entity.Heromarketingtext ?? string.Empty,
                 HeroMarketingDesc = entity.Heromarketingdesc ?? string.Empty
             };
+
+            if (!string.IsNullOrWhiteSpace(entity.Heromarketingdesc) && entity.Heromarketingdesc.TrimStart().StartsWith("{"))
+            {
+                try
+                {
+                    var metadata = System.Text.Json.JsonSerializer.Deserialize<StoreMetadataPayload>(entity.Heromarketingdesc);
+                    if (metadata != null)
+                    {
+                        model.StoreName = !string.IsNullOrWhiteSpace(metadata.StoreName) ? metadata.StoreName : (!string.IsNullOrWhiteSpace(entity.Heromarketingtext) ? entity.Heromarketingtext : "محلات الأمواج");
+                        model.StoreDescription = !string.IsNullOrWhiteSpace(metadata.StoreDescription) ? metadata.StoreDescription : "محلات الأمواج لمعدات الاصطياد والرحلات البحرية بالجملة والتجزئة";
+                        model.StoreLogoUrl = !string.IsNullOrWhiteSpace(metadata.StoreLogoUrl) ? metadata.StoreLogoUrl : "/images/al-amwaj-logo.webp";
+                        model.PriceDisplaySetting = !string.IsNullOrWhiteSpace(metadata.PriceDisplaySetting) ? metadata.PriceDisplaySetting : "SymbolAfter";
+                    }
+                }
+                catch
+                {
+                    model.StoreName = !string.IsNullOrWhiteSpace(entity.Heromarketingtext) ? entity.Heromarketingtext : "محلات الأمواج";
+                    model.StoreDescription = !string.IsNullOrWhiteSpace(entity.Heromarketingdesc) ? entity.Heromarketingdesc : "محلات الأمواج لمعدات الاصطياد والرحلات البحرية بالجملة والتجزئة";
+                    model.StoreLogoUrl = "/images/al-amwaj-logo.webp";
+                    model.PriceDisplaySetting = "SymbolAfter";
+                }
+            }
+            else
+            {
+                model.StoreName = !string.IsNullOrWhiteSpace(entity.Heromarketingtext) ? entity.Heromarketingtext : "محلات الأمواج";
+                model.StoreDescription = !string.IsNullOrWhiteSpace(entity.Heromarketingdesc) ? entity.Heromarketingdesc : "محلات الأمواج لمعدات الاصطياد والرحلات البحرية بالجملة والتجزئة";
+                model.StoreLogoUrl = "/images/al-amwaj-logo.webp";
+                model.PriceDisplaySetting = "SymbolAfter";
+            }
+
+            return model;
         }
 
         private void InvalidateCache()
@@ -392,6 +455,11 @@ namespace AlAmwaj.Services
         private static StoreSettings CloneSettings(StoreSettings settings) => new()
         {
             Id = settings.Id,
+            StoreName = settings.StoreName,
+            StoreDescription = settings.StoreDescription,
+            StoreLogoUrl = settings.StoreLogoUrl,
+            CurrencyCode = settings.CurrencyCode,
+            PriceDisplaySetting = settings.PriceDisplaySetting,
             WhatsAppNumber = settings.WhatsAppNumber,
             ContactEmail = settings.ContactEmail,
             InstagramLink = settings.InstagramLink,
@@ -574,5 +642,13 @@ namespace AlAmwaj.Services
             => $"custom-{Guid.NewGuid():N}"[..39];
 
         private sealed record PaymentMethodDefinition(string Code, string Name, string LegacyType);
+
+        internal sealed class StoreMetadataPayload
+        {
+            public string? StoreName { get; set; }
+            public string? StoreDescription { get; set; }
+            public string? StoreLogoUrl { get; set; }
+            public string? PriceDisplaySetting { get; set; }
+        }
     }
 }

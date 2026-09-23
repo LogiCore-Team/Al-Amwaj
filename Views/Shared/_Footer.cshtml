@@ -1,16 +1,10 @@
 @model IEnumerable<AlAmwaj.Models.Category>
 @{
-    var footerCategoryNames = new[]
-    {
-        "أجهزة الملاحة وكاشفات الأسماك",
-        "معدات القوارب",
-        "قصبات وبكرات الصيد",
-        "الشباك والطُعم"
-    };
+    var footerCategories = Model.Take(5).ToList();
 }
 
-<footer class="border-t border-[#E3E9EF] bg-[#0A2A50] text-white">
-    <div class="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-8 sm:px-6 lg:grid-cols-3 lg:gap-12 lg:px-8">
+<footer class="bg-[#0A2A50] text-white">
+    <div class="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:gap-12 lg:px-8 lg:py-16">
         <section aria-labelledby="footer-identity-title">
             <div class="flex items-center gap-4">
                 <img class="h-20 w-20 shrink-0 rounded-lg bg-white object-contain p-1"
@@ -23,52 +17,63 @@
                      decoding="async" />
                 <div class="min-w-0">
                     <h2 id="footer-identity-title" class="text-2xl font-semibold leading-tight">محلات الأمواج</h2>
-                    <p class="mt-3 text-base font-normal leading-7 text-[#E3E9EF]">
-                        معدات الصيد والمستلزمات البحرية لتجهيز رحلاتك واحتياجاتك.
-                    </p>
+                    <p class="mt-2 text-base font-normal leading-7 text-[#E3E9EF]">لمعدات الاصطياد والمستلزمات البحرية.</p>
                 </div>
             </div>
         </section>
 
-        <section aria-labelledby="footer-categories-title">
-            <h2 id="footer-categories-title" class="text-2xl font-semibold leading-tight">الفئات</h2>
-            <ul class="mt-3 space-y-1" role="list">
-                @foreach (var categoryName in footerCategoryNames)
-                {
-                    var category = Model.FirstOrDefault(item =>
-                        string.Equals(item.Name?.Trim(), categoryName, StringComparison.Ordinal));
+        <nav aria-labelledby="footer-links-title">
+            <h2 id="footer-links-title" class="text-2xl font-semibold leading-tight">روابط مهمة</h2>
+            <ul class="mt-4 space-y-1" role="list">
+                <li>
+                    <a class="inline-flex min-h-11 items-center rounded-lg px-2 text-[#E3E9EF] transition-shadow duration-200 hover:text-white hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A2A50]"
+                       asp-controller="Home" asp-action="Index">الرئيسية</a>
+                </li>
+                <li>
+                    <a class="inline-flex min-h-11 items-center rounded-lg px-2 text-[#E3E9EF] transition-shadow duration-200 hover:text-white hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A2A50]"
+                       asp-controller="Products" asp-action="Index">جميع المنتجات</a>
+                </li>
+            </ul>
+        </nav>
 
-                    <li>
-                        @if (category is not null)
-                        {
+        <nav aria-labelledby="footer-categories-title">
+            <h2 id="footer-categories-title" class="text-2xl font-semibold leading-tight">التصنيفات</h2>
+            @if (footerCategories.Any())
+            {
+                <ul class="mt-4 space-y-1" role="list">
+                    @foreach (var category in footerCategories)
+                    {
+                        <li>
                             <a class="inline-flex min-h-11 max-w-full items-center rounded-lg px-2 text-base font-normal text-[#E3E9EF] transition-shadow duration-200 hover:text-white hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A2A50]"
                                asp-controller="Products"
                                asp-action="Index"
                                asp-route-categoryId="@category.Id">
-                                @categoryName
+                                @category.Name
                             </a>
-                        }
-                        else
-                        {
-                            <span class="inline-flex min-h-11 max-w-full items-center px-2 text-base font-normal text-[#E3E9EF] opacity-50"
-                                  aria-disabled="true">
-                                @categoryName
-                            </span>
-                        }
-                    </li>
-                }
-            </ul>
-        </section>
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p class="mt-4 text-[#E3E9EF]">ستظهر التصنيفات هنا عند توفرها.</p>
+            }
+        </nav>
 
         <section aria-labelledby="footer-contact-title">
-            <h2 id="footer-contact-title" class="text-2xl font-semibold leading-tight">
-                <bdi>Sales &amp; Customer Support</bdi>
-            </h2>
-            <a class="mt-3 inline-flex min-h-11 items-center rounded-lg px-2 text-base font-medium text-[#E3E9EF] transition-shadow duration-200 hover:text-white hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A2A50]"
+            <h2 id="footer-contact-title" class="text-2xl font-semibold leading-tight">المبيعات وخدمة العملاء</h2>
+            <p class="mt-4 text-base leading-7 text-[#E3E9EF]">للاستفسار أو إتمام الطلب تواصل معنا عبر واتساب.</p>
+            <a class="mt-3 inline-flex min-h-11 items-center rounded-lg bg-[#15803D] px-4 py-2 text-base font-semibold text-white shadow-[0_2px_8px_rgba(10,42,80,0.08)] transition-shadow duration-200 hover:opacity-90 hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A2A50]"
                href="https://wa.me/967777050905"
-               aria-label="التواصل مع المبيعات ودعم العملاء عبر واتساب على الرقم +967777050905">
-                <bdi dir="ltr">+967777050905</bdi>
+               aria-label="التواصل مع المبيعات وخدمة العملاء عبر واتساب على الرقم +967777050905">
+                واتساب: <bdi class="ms-2" dir="ltr">+967777050905</bdi>
             </a>
         </section>
+    </div>
+
+    <div class="border-t border-white/10">
+        <p class="mx-auto max-w-7xl px-4 py-5 text-center text-sm text-[#E3E9EF] sm:px-6 lg:px-8">
+            جميع الحقوق محفوظة لمحلات الأمواج
+        </p>
     </div>
 </footer>

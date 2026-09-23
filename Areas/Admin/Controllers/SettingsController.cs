@@ -40,14 +40,6 @@ namespace AlAmwaj.Areas.Admin.Controllers
             }
 
             var settings = await _settingsService.GetSettingsAsync();
-            
-            // Prepare categories for dropdown
-            var categories = await _context.Categories
-                .AsNoTracking()
-                .OrderBy(category => category.Name)
-                .ToListAsync();
-            ViewBag.Categories = new SelectList(categories, "Id", "Name", settings.FeaturedCategoryId);
-            
             return View(settings);
         }
 
@@ -85,12 +77,6 @@ namespace AlAmwaj.Areas.Admin.Controllers
                 TempData["Error"] = "لم يتم حفظ الإعدادات. راجع الحقول وحاول مرة أخرى.";
             }
 
-            // On error, reload dropdown
-            var categories = await _context.Categories
-                .AsNoTracking()
-                .OrderBy(category => category.Name)
-                .ToListAsync();
-            ViewBag.Categories = new SelectList(categories, "Id", "Name", settings.FeaturedCategoryId);
             return View(settings);
         }
 

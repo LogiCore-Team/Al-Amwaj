@@ -1,0 +1,13 @@
+.home-category-scroll {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+.home-category-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+#categories {
+    scroll-margin-top: 5rem;
+}

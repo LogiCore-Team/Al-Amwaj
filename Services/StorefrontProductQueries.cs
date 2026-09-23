@@ -37,6 +37,10 @@ internal static class StorefrontProductQueries
                         Price = price.Price,
                         IsActive = price.IsActive
                     })
+                    .ToList(),
+                ImageUrls = product.ProductImages
+                    .OrderBy(img => img.DisplayOrder)
+                    .Select(img => img.ImageReference)
                     .ToList()
             })
             .ToListAsync(cancellationToken);
@@ -80,6 +84,12 @@ internal static class StorefrontProductQueries
             SizeMl = price.SizeMl,
             Price = price.Price,
             IsActive = price.IsActive
+        }).ToList(),
+        ProductImages = row.ImageUrls.Select((url, i) => new ProductImage
+        {
+            ImageReference = url,
+            DisplayOrder = (short)(i + 1),
+            IsPrimary = i == 0
         }).ToList()
     };
 
@@ -100,6 +110,7 @@ internal static class StorefrontProductQueries
         public string? Brand { get; init; }
         public int TotalSold { get; init; }
         public List<RetailPriceRow> RetailPrices { get; init; } = [];
+        public List<string> ImageUrls { get; init; } = [];
     }
 
     private sealed class RetailPriceRow

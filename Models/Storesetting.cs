@@ -23,5 +23,7 @@ public partial class Storesetting
 
     public string? Heromarketingdesc { get; set; }
 
+    public string Currencycode { get; set; } = "YER";
+
     public virtual ICollection<Paymentmethod> Paymentmethods { get; set; } = new List<Paymentmethod>();
 }

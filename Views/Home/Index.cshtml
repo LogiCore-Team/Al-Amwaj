@@ -1,88 +1,239 @@
 @model AlAmwaj.Services.ViewModels
 @{
-    ViewData["Title"] = "الرئيسية";
-
-    var categoryNames = new[]
-    {
-        "أجهزة الملاحة وكاشفات الأسماك",
-        "معدات القوارب",
-        "قصبات وبكرات الصيد",
-        "الشباك والطُعم"
-    };
+    ViewData["Title"] = "محلات الأمواج | الرئيسية";
 
     const string wholesaleWhatsAppMessage = "السلام عليكم، أرغب في طلب عرض سعر للجملة.";
     var wholesaleWhatsAppUrl =
         $"https://wa.me/967777050905?text={Uri.EscapeDataString(wholesaleWhatsAppMessage)}";
 }
 
-<section class="border-b border-[#E3E9EF] bg-[#F6F9FC]" aria-labelledby="home-hero-title">
-    <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-        <div class="max-w-3xl">
-            <span class="inline-flex min-h-8 items-center rounded-full border border-[#E3E9EF] bg-white px-3 text-[13px] font-medium text-[#1B5FA8] shadow-[0_2px_8px_rgba(10,42,80,0.08)]">
-                عالم الصيد والبحر
+@section PageStyles {
+    <link rel="stylesheet" href="~/css/pages/home.css" asp-append-version="true" />
+}
+
+<section class="bg-white px-4 pb-8 pt-4 sm:px-6 lg:px-8 lg:pb-12" aria-labelledby="home-hero-title">
+    <div class="home-reveal relative mx-auto flex min-h-[380px] sm:min-h-[440px] lg:min-h-[480px] max-w-7xl items-center overflow-hidden rounded-2xl bg-[#0A2A50] shadow-[0_4px_20px_rgba(10,42,80,0.12)]">
+        <!-- Background Image -->
+        <img class="absolute inset-0 h-full w-full object-cover object-left md:object-center"
+             src="~/images/hero-banner.jpg"
+             asp-append-version="true"
+             alt="معدات صيد بحرية احترافية"
+             loading="eager"
+             decoding="async"
+             width="1920"
+             height="1080" />
+
+        <!-- Cinematic Gradient Overlay -->
+        <div class="absolute inset-0 bg-gradient-to-l from-[#0A2A50]/95 via-[#0A2A50]/75 to-[#0A2A50]/20 sm:from-[#0A2A50]/90 sm:via-[#0A2A50]/55 sm:to-transparent" aria-hidden="true"></div>
+
+        <!-- Content Area (Right-aligned in RTL) -->
+        <div class="relative z-10 flex max-w-2xl flex-col items-start px-6 py-12 text-white sm:px-10 lg:px-16 lg:py-16">
+            <span class="inline-flex min-h-7 items-center rounded-full border border-white/20 bg-white/10 px-3.5 text-xs sm:text-[13px] font-medium text-white backdrop-blur-sm mb-4">
+                للبيع بالجملة والتجزئة
             </span>
-            <h1 id="home-hero-title" class="mt-4 text-4xl font-extrabold leading-tight text-[#0A2A50] lg:text-[56px]">
-                للبحر معداته
+
+            <h1 id="home-hero-title" class="text-3xl font-extrabold leading-tight text-white sm:text-5xl lg:text-[54px]">
+                مستلزمات صيد
+                <span class="block mt-1 font-extrabold text-[#38BDF8]">عالية الجودة</span>
             </h1>
-            <p class="mt-4 max-w-2xl text-base font-normal leading-8 text-[#6B7280]">
-                اكتشف معدات الصيد والمستلزمات البحرية التي تناسب رحلاتك واحتياجاتك.
+
+            <p class="mt-4 max-w-lg text-base font-normal leading-relaxed text-[#E3E9EF] sm:text-lg">
+                أفضل الأدوات لأفضل تجربة صيد بحرية واحترافية.
             </p>
-            <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                <a class="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#0A2A50] px-6 py-3 font-medium text-white shadow-[0_2px_8px_rgba(10,42,80,0.08)] hover:bg-[#1B5FA8] hover:shadow-md active:scale-95 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
+
+            <div class="mt-8 flex flex-wrap items-center gap-4">
+                <a class="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full bg-[#1B5FA8] px-8 py-3 text-base sm:text-lg font-bold text-white shadow-lg shadow-[#0A2A50]/30 transition-all duration-200 hover:bg-[#154c86] hover:shadow-xl active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A2A50]"
                    asp-controller="Products"
                    asp-action="Index">
-                    تصفح المعدات
-                </a>
-                <a class="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#15803D] px-6 py-3 font-medium text-white shadow-[0_2px_8px_rgba(10,42,80,0.08)] hover:opacity-90 hover:shadow-md active:scale-95 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
-                   href="https://wa.me/967777050905">
-                    تواصل معنا
+                    <span>تسوق الآن</span>
+                    <svg class="h-5 w-5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
                 </a>
             </div>
+        </div>
+
+        <!-- Slider Dots -->
+        <div class="absolute bottom-4 inset-x-0 z-10 flex items-center justify-center gap-2" aria-hidden="true">
+            <span class="h-2 w-7 rounded-full bg-white shadow-sm transition-all duration-200"></span>
+            <span class="h-2 w-2 rounded-full bg-white/50 transition-all duration-200"></span>
+            <span class="h-2 w-2 rounded-full bg-white/50 transition-all duration-200"></span>
         </div>
     </div>
 </section>
 
-<nav class="border-b border-[#E3E9EF] bg-white" aria-label="فئات معدات الصيد والبحر">
-    <div class="mx-auto max-w-7xl overflow-x-auto px-4 py-6 sm:px-6 lg:px-8">
-        <ul class="flex w-max min-w-full gap-3 md:grid md:w-full md:grid-cols-4" role="list">
-            @foreach (var categoryName in categoryNames)
-            {
-                var category = Model.Categories.FirstOrDefault(item =>
-                    string.Equals(item.Name?.Trim(), categoryName, StringComparison.Ordinal));
+@{
+    var visibleCategories = Model.Categories.ToList();
+}
 
-                <li class="shrink-0 md:min-w-0">
-                    @if (category is not null)
-                    {
-                        <a class="inline-flex min-h-11 w-full items-center justify-center whitespace-nowrap rounded-lg border border-[#E3E9EF] bg-white px-4 py-2 font-medium text-[#0A2A50] shadow-[0_2px_8px_rgba(10,42,80,0.08)] hover:border-[#1B5FA8] hover:text-[#1B5FA8] hover:shadow-md active:scale-95 active:bg-[#1B5FA8] active:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
-                           asp-controller="Products"
-                           asp-action="Index"
-                           asp-route-categoryId="@category.Id">
-                            @categoryName
-                        </a>
-                    }
-                    else
-                    {
-                        <span class="inline-flex min-h-11 w-full cursor-not-allowed items-center justify-center whitespace-nowrap rounded-lg border border-[#E3E9EF] bg-[#F6F9FC] px-4 py-2 font-medium text-[#0A2A50] opacity-50 shadow-[0_2px_8px_rgba(10,42,80,0.08)]"
-                              aria-disabled="true">
-                            @categoryName
-                        </span>
-                    }
-                </li>
-            }
-        </ul>
-    </div>
-</nav>
+@if (visibleCategories.Any())
+{
+    <section id="categories" class="home-reveal border-y border-[#E3E9EF] bg-white py-8 sm:py-10" aria-labelledby="home-categories-title">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            
+            <!-- Section Header: Title & Action/Controls -->
+            <div class="flex items-center justify-between gap-4 mb-5 sm:mb-6">
+                <div>
+                    <p class="text-[13px] font-semibold text-[#1B5FA8]">استكشف معدات الصيد</p>
+                    <h2 id="home-categories-title" class="mt-0.5 text-xl sm:text-2xl lg:text-[28px] font-bold text-[#0A2A50]">
+                        تصفّح حسب التصنيف
+                    </h2>
+                </div>
 
-<section class="bg-[#F6F9FC]" aria-labelledby="new-arrivals-title">
-    <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-        <h2 id="new-arrivals-title" class="text-[28px] font-bold leading-tight text-[#0A2A50] lg:text-4xl">
-            وصل حديثاً
-        </h2>
+                <div class="flex items-center gap-2">
+                    <a class="hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold text-[#1B5FA8] hover:text-[#154c86] transition-colors me-2"
+                       asp-controller="Categories"
+                       asp-action="Index">
+                        <span>عرض جميع التصنيفات</span>
+                        <svg class="h-4 w-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </a>
+
+                    <!-- Navigation Arrow Buttons for header -->
+                    <button type="button"
+                            class="inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-[#E3E9EF] bg-white text-[#0A2A50] shadow-sm transition-all duration-200 hover:border-[#1B5FA8] hover:bg-[#F6F9FC] hover:text-[#1B5FA8] hover:shadow-md active:scale-95 disabled:opacity-30 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8]"
+                            aria-label="السابق"
+                            data-category-prev>
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="9 18 15 12 9 6" />
+                        </svg>
+                    </button>
+                    <button type="button"
+                            class="inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-[#E3E9EF] bg-white text-[#0A2A50] shadow-sm transition-all duration-200 hover:border-[#1B5FA8] hover:bg-[#F6F9FC] hover:text-[#1B5FA8] hover:shadow-md active:scale-95 disabled:opacity-30 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8]"
+                            aria-label="التالي"
+                            data-category-next>
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="15 18 9 12 15 6" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Carousel Area with Floating Edge Arrow Button matching user reference -->
+            <div class="relative">
+                <!-- Floating Left Arrow Button (Next/Forward in RTL) directly on edge -->
+                <button type="button"
+                        class="absolute -start-3 sm:-start-5 top-1/2 -translate-y-1/2 z-20 hidden md:inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#E3E9EF] bg-white text-[#0A2A50] shadow-md transition-all duration-200 hover:border-[#1B5FA8] hover:bg-[#F6F9FC] hover:text-[#1B5FA8] hover:scale-105 active:scale-95 disabled:opacity-0 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8]"
+                        aria-label="التالي"
+                        data-category-next-floating>
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="15 18 9 12 15 6" />
+                    </svg>
+                </button>
+
+                <!-- Floating Right Arrow Button (Prev/Back in RTL) -->
+                <button type="button"
+                        class="absolute -end-3 sm:-end-5 top-1/2 -translate-y-1/2 z-20 hidden md:inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#E3E9EF] bg-white text-[#0A2A50] shadow-md transition-all duration-200 hover:border-[#1B5FA8] hover:bg-[#F6F9FC] hover:text-[#1B5FA8] hover:scale-105 active:scale-95 disabled:opacity-0 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8]"
+                        aria-label="السابق"
+                        data-category-prev-floating>
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                </button>
+
+                <!-- Cards Scroll Track -->
+                <ul class="home-category-scroll flex gap-4 sm:gap-5 overflow-x-auto py-3 px-1 scroll-smooth snap-x snap-mandatory"
+                    role="list"
+                    data-category-scroll>
+                    @foreach (var category in visibleCategories)
+                    {
+                        var categoryImagePath = category.Imageurl?.Trim();
+                        var hasCategoryImage = !string.IsNullOrWhiteSpace(categoryImagePath);
+                        var isAbsoluteCategoryImage = hasCategoryImage &&
+                            Uri.TryCreate(categoryImagePath, UriKind.Absolute, out var categoryImageUri) &&
+                            (categoryImageUri.Scheme == Uri.UriSchemeHttp || categoryImageUri.Scheme == Uri.UriSchemeHttps);
+                        var categoryImageUrl = !hasCategoryImage
+                            ? Url.Content("~/images/al-amwaj-logo.webp")
+                            : isAbsoluteCategoryImage || categoryImagePath!.StartsWith('/')
+                                ? categoryImagePath
+                                : Url.Content("~/" + categoryImagePath.TrimStart('/'));
+
+                        <li class="w-36 sm:w-44 shrink-0 snap-start">
+                            <a class="group flex h-48 sm:h-52 w-full flex-col items-center justify-between rounded-2xl border border-[#E3E9EF] bg-white p-3.5 sm:p-4 text-center shadow-[0_2px_8px_rgba(10,42,80,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-[#1B5FA8] hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
+                               asp-controller="Products"
+                               asp-action="Index"
+                               asp-route-categoryId="@category.Id"
+                               data-home-category-link>
+                                <div class="flex h-28 sm:h-32 w-full items-center justify-center p-2 transition-transform duration-300 group-hover:scale-105">
+                                    <img class="max-h-full max-w-full object-contain"
+                                         src="@categoryImageUrl"
+                                         alt="@category.Name"
+                                         width="600"
+                                         height="600"
+                                         loading="lazy"
+                                         decoding="async"
+                                         data-home-category-image
+                                         data-fallback-src="@Url.Content("~/images/al-amwaj-logo.webp")" />
+                                </div>
+                                <span class="w-full text-center text-sm sm:text-base font-bold text-[#0A2A50] transition-colors duration-200 group-hover:text-[#1B5FA8] line-clamp-2 leading-snug min-h-[2.5rem] flex items-center justify-center">
+                                    @category.Name
+                                </span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </section>
+}
+
+@if (Model.BestSellingProducts.Any())
+{
+    <section class="home-reveal bg-white" aria-labelledby="best-selling-title">
+        <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+            <div class="flex items-center justify-between gap-4">
+                <div>
+                    <h2 id="best-selling-title" class="text-xl sm:text-2xl lg:text-3xl font-bold text-[#0A2A50]">
+                        الأكثر مبيعاً
+                    </h2>
+                    <div class="h-1 w-12 bg-[#1B5FA8] rounded-full mt-1.5" aria-hidden="true"></div>
+                </div>
+                <a class="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-[#E3E9EF] bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#0A2A50] shadow-xs transition-all duration-200 hover:border-[#1B5FA8] hover:text-[#1B5FA8] hover:shadow-sm active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
+                   asp-controller="Products"
+                   asp-action="Index">
+                    <svg class="h-4 w-4 text-[#1B5FA8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m15 19-7-7 7-7" />
+                    </svg>
+                    <span>عرض جميع المنتجات</span>
+                </a>
+            </div>
+
+            <ul class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5" role="list">
+                @foreach (var product in Model.BestSellingProducts.Take(5))
+                {
+                    <li class="min-w-0">
+                        <partial name="_ProductCard" model="product" />
+                    </li>
+                }
+            </ul>
+        </div>
+    </section>
+}
+
+<section class="home-reveal border-y border-[#E3E9EF] bg-[#F6F9FC]" aria-labelledby="new-arrivals-title">
+    <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+        <div class="flex items-center justify-between gap-4">
+            <div>
+                <h2 id="new-arrivals-title" class="text-xl sm:text-2xl lg:text-3xl font-bold text-[#0A2A50]">
+                    أحدث المنتجات
+                </h2>
+                <div class="h-1 w-12 bg-[#1B5FA8] rounded-full mt-1.5" aria-hidden="true"></div>
+            </div>
+            <a class="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-[#E3E9EF] bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#0A2A50] shadow-xs transition-all duration-200 hover:border-[#1B5FA8] hover:text-[#1B5FA8] hover:shadow-sm active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
+               asp-controller="Products"
+               asp-action="Index">
+                <svg class="h-4 w-4 text-[#1B5FA8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m15 19-7-7 7-7" />
+                </svg>
+                <span>عرض جميع المنتجات</span>
+            </a>
+        </div>
 
         @if (Model.NewArrivals.Any())
         {
-            <ul class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" role="list">
-                @foreach (var product in Model.NewArrivals.Take(8))
+            <ul class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5" role="list">
+                @foreach (var product in Model.NewArrivals.Take(10))
                 {
                     <li class="min-w-0">
                         <partial name="_ProductCard" model="product" />
@@ -93,79 +244,132 @@
         else
         {
             <div class="mt-8 rounded-lg border border-dashed border-[#E3E9EF] bg-white px-6 py-12 text-center shadow-[0_2px_8px_rgba(10,42,80,0.08)]">
-                <p class="text-base font-normal text-[#6B7280]">لا توجد منتجات جديدة متاحة حالياً.</p>
+                <p class="text-base font-normal text-[#6B7280]">لا توجد منتجات متاحة حاليًا.</p>
+                <a class="mt-4 inline-flex min-h-11 items-center justify-center rounded-lg bg-[#0A2A50] px-6 py-3 font-medium text-white shadow-[0_2px_8px_rgba(10,42,80,0.08)] transition-shadow duration-200 hover:bg-[#1B5FA8] hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
+                   asp-controller="Products"
+                   asp-action="Index">
+                    تصفّح المنتجات
+                </a>
             </div>
         }
     </div>
 </section>
 
-<section class="bg-white" aria-labelledby="wholesale-trust-title">
-    <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-        <div class="flex flex-col gap-6 rounded-lg border border-[#E3E9EF] bg-[#F6F9FC] p-6 shadow-[0_2px_8px_rgba(10,42,80,0.08)] md:flex-row md:items-center md:justify-between md:p-8">
-            <h2 id="wholesale-trust-title"
-                class="text-[28px] font-bold leading-tight text-[#0A2A50] lg:text-4xl">
-                البيع بالجملة والتجزئة
-            </h2>
+<section class="home-reveal bg-white py-6 sm:py-8" aria-labelledby="wholesale-trust-title">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="relative overflow-hidden rounded-3xl border border-[#0A2A50]/20 bg-gradient-to-r from-[#05182F] via-[#0A2A50] to-[#0E3D73] p-6 sm:p-8 lg:p-12 text-white shadow-[0_10px_30px_rgba(10,42,80,0.15)]">
+            
+            <!-- Ambient Background Glow Effects -->
+            <div class="pointer-events-none absolute -end-12 -top-12 h-64 w-64 rounded-full bg-[#1B5FA8]/30 blur-3xl" aria-hidden="true"></div>
+            <div class="pointer-events-none absolute -start-12 -bottom-12 h-64 w-64 rounded-full bg-[#15803D]/25 blur-3xl" aria-hidden="true"></div>
+            <img class="pointer-events-none absolute -end-6 top-1/2 -translate-y-1/2 h-64 w-64 object-contain opacity-[0.04]"
+                 src="~/images/al-amwaj-logo.webp"
+                 asp-append-version="true"
+                 alt=""
+                 aria-hidden="true" />
 
-            <a class="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[#15803D] px-6 py-3 text-base font-medium text-white shadow-[0_2px_8px_rgba(10,42,80,0.08)] transition-shadow duration-200 hover:opacity-90 hover:shadow-md active:scale-95 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2 md:w-auto md:shrink-0"
-               href="@wholesaleWhatsAppUrl"
-               aria-label="طلب عرض سعر للجملة عبر واتساب">
-                طلب عرض سعر للجملة
-            </a>
+            <!-- Main Flex Container -->
+            <div class="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+                
+                <!-- Right Side: Content -->
+                <div class="max-w-2xl">
+                    <div class="inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-500/15 px-3.5 py-1 text-xs sm:text-sm font-semibold text-sky-200 backdrop-blur-xs">
+                        <svg class="h-3.5 w-3.5 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5m-4 0h4" />
+                        </svg>
+                        <span>للمتاجر والطلبات التجارية الكبيرة</span>
+                    </div>
+
+                    <h2 id="wholesale-trust-title" class="mt-3 text-2xl sm:text-3xl lg:text-4xl font-extrabold leading-tight text-white">
+                        البيع بالجملة والتجزئة
+                    </h2>
+
+                    <p class="mt-2 text-sm sm:text-base leading-relaxed text-slate-200">
+                        نوفر أسعاراً تنافسية خاصة وخصومات تصاعدية للمتاجر وأصحاب المحلات والكميات الكبيرة، مع شحن وتوصيل لكافة المحافظات.
+                    </p>
+
+                    <!-- Trust / Feature Badges -->
+                    <div class="mt-4 flex flex-wrap items-center gap-2 sm:gap-3 text-xs sm:text-sm font-medium text-slate-200">
+                        <span class="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 backdrop-blur-xs border border-white/10">
+                            <svg class="h-4 w-4 text-emerald-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 0 1 0 1.414l-8 8a1 1 0 0 1-1.414 0l-4-4a1 1 0 0 1 1.414-1.414L8 12.586l7.293-7.293a1 1 0 0 1 1.414 0z" clip-rule="evenodd" />
+                            </svg>
+                            <span>أسعار تفضيلية للمحلات</span>
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 backdrop-blur-xs border border-white/10">
+                            <svg class="h-4 w-4 text-emerald-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 0 1 0 1.414l-8 8a1 1 0 0 1-1.414 0l-4-4a1 1 0 0 1 1.414-1.414L8 12.586l7.293-7.293a1 1 0 0 1 1.414 0z" clip-rule="evenodd" />
+                            </svg>
+                            <span>توفير كميات تجارية</span>
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 backdrop-blur-xs border border-white/10">
+                            <svg class="h-4 w-4 text-emerald-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 0 1 0 1.414l-8 8a1 1 0 0 1-1.414 0l-4-4a1 1 0 0 1 1.414-1.414L8 12.586l7.293-7.293a1 1 0 0 1 1.414 0z" clip-rule="evenodd" />
+                            </svg>
+                            <span>تجهيز وشحن سريع</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Left Side: CTA Button -->
+                <div class="flex flex-col items-stretch sm:items-start lg:items-end gap-2 shrink-0">
+                    <a class="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-xl bg-[#15803D] px-6 py-3.5 text-base sm:text-lg font-bold text-white shadow-lg shadow-green-950/30 transition-all duration-200 hover:bg-[#166534] hover:shadow-xl hover:-translate-y-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A2A50]"
+                       href="@wholesaleWhatsAppUrl"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       aria-label="طلب عرض سعر للجملة عبر واتساب">
+                        <svg class="h-5 w-5 sm:h-6 sm:w-6 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zM12.05 19.8c-1.5 0-2.97-.4-4.25-1.16l-.3-.18-3.15.83.84-3.07-.2-.31a7.99 7.99 0 0 1-1.22-4.26c0-4.42 3.6-8.02 8.04-8.02 2.15 0 4.17.84 5.69 2.36 1.52 1.52 2.36 3.54 2.36 5.69 0 4.43-3.6 8.02-8.04 8.02zm4.4-6.02c-.24-.12-1.43-.7-1.65-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.02-.38-1.94-1.2-.72-.64-1.2-1.43-1.34-1.67-.14-.24-.01-.37.11-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42s-.54-1.3-.74-1.78c-.2-.48-.4-.41-.54-.42l-.46-.01c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.7 2.6 4.12 3.64.58.25 1.03.4 1.38.51.58.18 1.11.16 1.53.1.47-.07 1.43-.58 1.63-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28z"/>
+                        </svg>
+                        <span>اطلب عرض سعر للجملة</span>
+                    </a>
+                    <span class="inline-flex items-center justify-center lg:justify-end gap-1.5 text-xs text-slate-300">
+                        <span class="inline-block h-2 w-2 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true"></span>
+                        <span>تواصل مباشر وسريع عبر واتساب</span>
+                    </span>
+                </div>
+
+            </div>
         </div>
     </div>
 </section>
 
-<section class="border-y border-[#E3E9EF] bg-[#F6F9FC]" aria-label="مزايا المتجر">
+<section class="home-reveal border-y border-[#E3E9EF] bg-[#F6F9FC]" aria-labelledby="store-benefits-title">
     <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-        <ul class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4" role="list">
-            <li class="min-w-0 rounded-lg border border-[#E3E9EF] bg-white p-6 shadow-[0_2px_8px_rgba(10,42,80,0.08)]">
-                <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-[#F6F9FC] text-[#1B5FA8]" aria-hidden="true">
-                    <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3 5 6v5c0 4.6 2.9 8.2 7 10 4.1-1.8 7-5.4 7-10V6l-7-3Z" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="m9 12 2 2 4-4" />
-                    </svg>
-                </div>
-                <h2 class="mt-4 text-2xl font-semibold leading-tight text-[#0A2A50]">منتجات موثوقة</h2>
-                <p class="mt-3 text-base font-normal leading-7 text-[#6B7280]">منتجات موثوقة ومختارة بعناية.</p>
-            </li>
+        <div class="max-w-2xl">
+            <p class="text-[13px] font-medium text-[#1B5FA8]">محلات الأمواج</p>
+            <h2 id="store-benefits-title" class="mt-1 text-[28px] font-bold leading-tight text-[#0A2A50] lg:text-4xl">
+                تجهيز أسهل لرحلتك
+            </h2>
+        </div>
 
+        <ul class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4" role="list">
             <li class="min-w-0 rounded-lg border border-[#E3E9EF] bg-white p-6 shadow-[0_2px_8px_rgba(10,42,80,0.08)]">
-                <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-[#F6F9FC] text-[#1B5FA8]" aria-hidden="true">
-                    <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 5h7.2a2 2 0 0 1 1.4.6l6.8 6.8a2 2 0 0 1 0 2.8l-4.2 4.2a2 2 0 0 1-2.8 0l-6.8-6.8A2 2 0 0 1 5 11.2V5Z" />
-                        <circle cx="9" cy="9" r="1.25" />
-                    </svg>
-                </div>
-                <h2 class="mt-4 text-2xl font-semibold leading-tight text-[#0A2A50]">أسعار مناسبة</h2>
-                <p class="mt-3 text-base font-normal leading-7 text-[#6B7280]">أسعار مناسبة للبيع بالتجزئة والجملة.</p>
+                <p class="text-[13px] font-medium text-[#1B5FA8]">اختيار</p>
+                <h3 class="mt-2 text-2xl font-semibold leading-tight text-[#0A2A50]">منتجات موثوقة</h3>
+                <p class="mt-3 text-base font-normal leading-7 text-[#6B7280]">معدات ومستلزمات مختارة لاحتياجات الصيد والبحر.</p>
             </li>
-
             <li class="min-w-0 rounded-lg border border-[#E3E9EF] bg-white p-6 shadow-[0_2px_8px_rgba(10,42,80,0.08)]">
-                <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-[#F6F9FC] text-[#1B5FA8]" aria-hidden="true">
-                    <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <rect x="4" y="4" width="6" height="6" rx="1" />
-                        <rect x="14" y="4" width="6" height="6" rx="1" />
-                        <rect x="4" y="14" width="6" height="6" rx="1" />
-                        <rect x="14" y="14" width="6" height="6" rx="1" />
-                    </svg>
-                </div>
-                <h2 class="mt-4 text-2xl font-semibold leading-tight text-[#0A2A50]">تنوع المعدات</h2>
-                <p class="mt-3 text-base font-normal leading-7 text-[#6B7280]">معدات متنوعة لاحتياجات الصيد والبحر.</p>
+                <p class="text-[13px] font-medium text-[#1B5FA8]">قيمة</p>
+                <h3 class="mt-2 text-2xl font-semibold leading-tight text-[#0A2A50]">أسعار مناسبة</h3>
+                <p class="mt-3 text-base font-normal leading-7 text-[#6B7280]">خيارات للبيع بالتجزئة والجملة وفق احتياجك.</p>
             </li>
-
             <li class="min-w-0 rounded-lg border border-[#E3E9EF] bg-white p-6 shadow-[0_2px_8px_rgba(10,42,80,0.08)]">
-                <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-[#F6F9FC] text-[#1B5FA8]" aria-hidden="true">
-                    <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 9a2 2 0 0 1-2 2H6l-4 4V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4Z" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M18 9h2a2 2 0 0 1 2 2v10l-4-4h-6a2 2 0 0 1-2-2v-1" />
-                    </svg>
-                </div>
-                <h2 class="mt-4 text-2xl font-semibold leading-tight text-[#0A2A50]">الاستشارة</h2>
-                <p class="mt-3 text-base font-normal leading-7 text-[#6B7280]">نساعدك في اختيار المعدات المناسبة.</p>
+                <p class="text-[13px] font-medium text-[#1B5FA8]">تنوع</p>
+                <h3 class="mt-2 text-2xl font-semibold leading-tight text-[#0A2A50]">معدات متعددة</h3>
+                <p class="mt-3 text-base font-normal leading-7 text-[#6B7280]">تصفّح التصنيفات للوصول إلى المعدة المناسبة بسرعة.</p>
+            </li>
+            <li class="min-w-0 rounded-lg border border-[#E3E9EF] bg-white p-6 shadow-[0_2px_8px_rgba(10,42,80,0.08)]">
+                <p class="text-[13px] font-medium text-[#1B5FA8]">مساعدة</p>
+                <h3 class="mt-2 text-2xl font-semibold leading-tight text-[#0A2A50]">استشارة مباشرة</h3>
+                <p class="mt-3 text-base font-normal leading-7 text-[#6B7280]">تواصل عبر واتساب للمساعدة في اختيار احتياجك.</p>
             </li>
         </ul>
     </div>
 </section>
 
 <partial name="_Footer" model="Model.Categories" />
+
+@section PageScripts {
+    <script src="~/js/pages/home.js" asp-append-version="true" defer></script>
+}

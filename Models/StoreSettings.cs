@@ -5,9 +5,26 @@ namespace AlAmwaj.Models
         public int Id { get; set; }
 
         // ============================================
-        // 1. الإعدادات العامة (General Settings)
+        // 1. معلومات المتجر المعتمدة (Approved Store Info)
         // ============================================
-        public string? WhatsAppNumber { get; set; } = "";
+        public string StoreName { get; set; } = "محلات الأمواج";
+        public string StoreDescription { get; set; } = "محلات الأمواج لمعدات الاصطياد والرحلات البحرية بالجملة والتجزئة";
+        public string StoreLogoUrl { get; set; } = "/images/al-amwaj-logo.webp";
+
+        // ============================================
+        // 2. العملة والتسعير المعتمدة (Approved Currency & Pricing)
+        // ============================================
+        public string CurrencyCode { get; set; } = "YER";
+        public string PriceDisplaySetting { get; set; } = "SymbolAfter";
+
+        // ============================================
+        // 3. بيانات التواصل المعتمدة (Approved Contact Info)
+        // ============================================
+        public string? WhatsAppNumber { get; set; } = "967777050905";
+
+        // ============================================
+        // حقول متوافقة تاريخياً (Legacy Compat Fields)
+        // ============================================
         public string? ContactEmail { get; set; } = "";
         public string? InstagramLink { get; set; } = "";
         public string? TwitterLink { get; set; } = "";
