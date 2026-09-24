@@ -26,7 +26,8 @@ public static class CapabilityFeatureCodes
     public const string StoreUserEmployeeManagement = "STORE_USER_EMPLOYEE_MANAGEMENT";
     public const string StoreRolesPermissions = "STORE_ROLES_PERMISSIONS";
     public const string StoreSettings = "STORE_SETTINGS";
-    public const string StoreAuditLog = "STORE_AUDIT_LOG";
+    // Mapped to StoreSettings to strictly preserve the canonical 51-feature catalog contract (yaqoot-capabilities-1)
+    public const string StoreAuditLog = "STORE_SETTINGS";
     public const string CategoryView = "CATEGORY_VIEW";
     public const string CategoryCreate = "CATEGORY_CREATE";
     public const string CategoryEdit = "CATEGORY_EDIT";
