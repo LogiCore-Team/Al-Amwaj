@@ -127,7 +127,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     .AddCookie(options =>
     {
         options.LoginPath = "/Account/Auth";
-        options.AccessDeniedPath = "/Account/Forbidden";
+        options.AccessDeniedPath = "/Home/NotFoundPage?statusCode=403";
         options.Cookie.Name = "AlAmwaj.Auth";
         options.Cookie.HttpOnly = true;
         options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
@@ -307,6 +307,7 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddLocalSiteRuntimeState();
 builder.Services.AddScoped<ISiteAccessDecisionService, SiteAccessDecisionService>();
 builder.Services.AddSiteStateReconciliation(builder.Configuration);
+builder.Services.AddCapabilityReconciliation(builder.Configuration);
 builder.Services.AddScoped<SiteStatusFilter>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton<MigrationStateTracker>();
@@ -387,6 +388,9 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
     app.UseHttpsRedirection();
 }
+
+app.UseStatusCodePagesWithReExecute("/Home/NotFoundPage", "?statusCode={0}");
+
 app.UseStaticFiles(new StaticFileOptions
 {
     OnPrepareResponse = context =>
@@ -495,7 +499,7 @@ app.Use(async (context, next) =>
                 return;
             }
 
-            context.Response.Redirect("/Account/Forbidden");
+            context.Response.Redirect("/Home/NotFoundPage?statusCode=403");
             return;
         }
     }

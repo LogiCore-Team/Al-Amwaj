@@ -27,7 +27,7 @@ public sealed class CapabilityCatalog : ICapabilityCatalog
 
     private void ValidateCatalog()
     {
-        if (Modules.Count != 8 || Features.Count != 52)
+        if (Modules.Count != 8 || Features.Count != 51)
         {
             throw new InvalidOperationException("The capability catalog must contain exactly 8 modules and 51 features.");
         }
@@ -78,7 +78,7 @@ public sealed class CapabilityCatalog : ICapabilityCatalog
 
     private static List<CapabilityFeature> CreateFeatures()
     {
-        var features = new List<CapabilityFeature>(52);
+        var features = new List<CapabilityFeature>(51);
         void Core(string code, string name) => features.Add(new(code, CapabilityModuleCodes.Core, name,
             CapabilityClassification.Core, CapabilityImplementationStatus.Core, SupportsIndependentRuntimeDisablement: false));
         void Implemented(string code, string moduleCode, string name) => features.Add(new(code, moduleCode, name,
@@ -99,7 +99,6 @@ public sealed class CapabilityCatalog : ICapabilityCatalog
         Implemented(CapabilityFeatureCodes.StoreUserEmployeeManagement, CapabilityModuleCodes.StoreManagement, "User & Employee Management");
         Implemented(CapabilityFeatureCodes.StoreRolesPermissions, CapabilityModuleCodes.StoreManagement, "Roles & Permissions");
         Implemented(CapabilityFeatureCodes.StoreSettings, CapabilityModuleCodes.StoreManagement, "Store Settings");
-        Implemented(CapabilityFeatureCodes.StoreAuditLog, CapabilityModuleCodes.StoreManagement, "Audit Log");
         Implemented(CapabilityFeatureCodes.CategoryView, CapabilityModuleCodes.Categories, "View Categories");
         Implemented(CapabilityFeatureCodes.CategoryCreate, CapabilityModuleCodes.Categories, "Create Categories");
         Implemented(CapabilityFeatureCodes.CategoryEdit, CapabilityModuleCodes.Categories, "Edit Categories");
