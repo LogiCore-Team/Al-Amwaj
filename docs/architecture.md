@@ -176,28 +176,53 @@ wwwroot/
 | `Program.cs`         | Application entry point, DI registration, middleware     |
 | `GlobalUsings.cs`    | Centralized `global using` directives                    |
 | `AlAmwaj.csproj`     | Project file (target: `net9.0`)                          |
+| `AlAmwaj.sln`        | Solution file (clean reference to AlAmwaj.csproj)        |
 | `Dockerfile`         | Container build (output: `AlAmwaj.dll`)                  |
-| `AGENTS.md`          | AI agent behavioral rules                                |
-| `ARCHITECTURE.md`    | This file                                                |
+| `.dockerignore`      | Docker build context exclusions                          |
+| `render.yaml`        | Render Cloud PaaS infrastructure configuration           |
+| `AGENTS.md`          | AI agent behavioral rules and repository guardrails      |
+| `README.md`          | Main project documentation and overview                  |
 
 ---
 
-## 5. Tests
+## 5. Fail-Closed Capability Architecture & Enforcement
 
+Al-Amwaj operates under a strict **Fail-Closed Capability Model** synchronized with ControlPanel (`SiteId: 3`):
+
+### 5.1 Capability Catalog & Modules
+- `M01_CATALOG`: Product browsing, category tree, search, and details.
+- `M02_CART`: Local storage cart management and item modifications.
+- `M03_CHECKOUT`: Order finalization and WhatsApp message dispatch.
+- `M04_PAYMENTS`: Direct payment channels (if enabled).
+- `M05_OFFERS`: Promotions, banners, discount calculations, and offers page.
+- `M06_NOTIFICATIONS`: Customer alerts and system broadcasts.
+- `M07_REVIEWS`: Customer ratings and feedback collection.
+- `M08_ANALYTICS`: Visit tracking and sales reporting.
+
+### 5.2 Fail-Closed Cascading Rules
+- If the store lifecycle transitions to `Expired` or `Disabled`, the capability engine cascades to inactive state for commercial modules.
+- When `M05_OFFERS` is disabled, the `/offers` endpoint returns `404 Not Found` or clean fallback, discount calculation engines bypass discounts, and banner components are omitted from Razor rendering.
+- In-memory caching ensures sub-millisecond capability lookups with automatic invalidation upon Webhook event arrival or periodic background reconciliation.
+
+---
+
+## 6. Tests (Local Only)
+
+The automated test suite resides in `tests/` and is strictly **local-only** (excluded from remote Git repository):
 ```
 tests/
-└── AlAmwaj.Capabilities.Tests/   ← 120 xUnit tests covering capabilities,
+└── AlAmwaj.Capabilities.Tests/   ← 121 xUnit tests covering capabilities,
                                      promotions, reconciliation, and views
 ```
 
-Run all tests:
+Run tests locally via the project file:
 ```bash
-dotnet test --verbosity normal
+dotnet test tests/AlAmwaj.Capabilities.Tests/AlAmwaj.Capabilities.Tests.csproj
 ```
 
 ---
 
-## 6. Developer Guide: Adding a New Feature
+## 7. Developer Guide: Adding a New Feature
 
 1. **Entity / interface** → `Core/Entities/` or `Core/Interfaces/`
 2. **Database access** → `Infrastructure/Persistence/` or `Infrastructure/External/`
@@ -215,7 +240,7 @@ dotnet test --verbosity normal
 
 ---
 
-## 7. Deployment
+## 8. Deployment & Cloud Architecture
 
 The project deploys via Docker on Render. The `Dockerfile` builds from the project root and produces `AlAmwaj.dll`:
 
@@ -223,4 +248,4 @@ The project deploys via Docker on Render. The `Dockerfile` builds from the proje
 ENTRYPOINT ["dotnet", "AlAmwaj.dll"]
 ```
 
-> The assembly name, output path, and entrypoint must not change without updating the Dockerfile and Render configuration.
+For complete deployment specifications, environment variable mappings, and Render IaC details, see [`docs/deployment.md`](deployment.md).

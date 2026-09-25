@@ -1,9 +1,0 @@
-product_requires_image|PASS|exit=3|matched=must have between 1 and 3 images
-exactly_one_primary|PASS|exit=3|matched=must have exactly one primary image
-one_primary_unique_index|PASS|exit=3|matched=ux_product_images_one_primary
-display_order_range|PASS|exit=3|matched=ck_product_images_display_order
-cannot_delete_last_image|PASS|exit=3|matched=must have between 1 and 3 images
-category_delete_prohibited|PASS|exit=3|matched=Category deletion is prohibited
-normalized_category_unique|PASS|exit=3|matched=ux_categories_normalized_name
-positive_yer_price|PASS|exit=3|matched=ck_products_yemeni_price_positive
-single_recoverable_snapshot|PASS|exit=3|matched=ux_product_deletion_snapshots_recoverable_product

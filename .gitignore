@@ -16,10 +16,15 @@ node_modules/
 .env.*.local
 *.env
 
-# AI & IDE Local Tools
+# Unit & Integration Tests (Local Only)
+tests/
+
+# Local AI, IDE & Scratch Files
+*Audit*.md
 .codex/
 .vscode/
 artifacts/
+
 
 # Build, Runtime Logs & Data
 *.log

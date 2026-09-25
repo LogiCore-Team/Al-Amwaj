@@ -1,0 +1,43 @@
+services:
+  # ========================================================
+  # Al-Amwaj Storefront Web Service
+  # ========================================================
+  - type: web
+    name: al-amwaj
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    region: frankfurt
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: PORT
+        value: 10000
+      - key: PublicUrl__BaseUrl
+        value: "https://al-amwaj.onrender.com/"
+      - key: ConnectionStrings__MYDB
+        sync: false
+      - key: ConnectionStrings__User
+        sync: false
+      - key: ConnectionStrings__UsersConnection
+        sync: false
+      # Control Panel Integration (Site #3)
+      - key: AlAmwajIntegration__SiteId
+        value: "3"
+      - key: AlAmwajIntegration__ControlPanelBaseUrl
+        value: "https://controlpanelsite-d7ta.onrender.com/"
+      - key: AlAmwajIntegration__SnapshotApiKey
+        sync: false
+      - key: AlAmwajIntegration__WebhookKeyId
+        value: "wh-key-prod-1"
+      - key: AlAmwajIntegration__WebhookSecret
+        sync: false
+      - key: AlAmwajIntegration__TimestampToleranceSeconds
+        value: "300"
+      - key: AlAmwajIntegration__ReconciliationIntervalMinutes
+        value: "30"
+      - key: AlAmwajIntegration__SnapshotHttpTimeoutSeconds
+        value: "10"
+      - key: CapabilityIntegration__SiteId
+        value: "3"

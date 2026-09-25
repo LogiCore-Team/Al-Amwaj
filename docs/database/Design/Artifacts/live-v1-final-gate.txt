@@ -1,4 +1,0 @@
-history=39
-baseline=1
-target=1
-rows=DataProtectionKeys:1,UserSite:14,capability_event_receipts:91,capability_sync_checkpoints:1,cartitems:0,carts:0,catalog_outbox_events:0,categories:0,deliveryorders:0,local_capability_snapshots:1,local_site_state_snapshots:1,orderdetails:0,orderitems:0,orders:0,paymentmethods:0,product_retail_prices:0,products:0,promotion_categories:0,promotion_products:0,promotions:0,sale_items:0,sale_payments:0,sales:0,sales_days:0,securitylogs:0,site_state_event_receipts:4,site_state_sync_checkpoints:1,storesettings:1,users:0,visits:0

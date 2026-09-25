@@ -1,3 +1,0 @@
-Baseline objects: 701
-Unexpected missing baseline objects: 0
-BASELINE_PRESERVED

@@ -1,197 +1,199 @@
- # محلات الأمواج | Al-Amwaj Marine & Fishing Equipment
+# محلات الأمواج | Al-Amwaj Storefront 🌊
 
 <div align="center">
 
-![Al-Amwaj Banner](wwwroot/images/logo/logo-header.png)
+![.NET 9](https://img.shields.io/badge/.NET-9.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![Render](https://img.shields.io/badge/Deploy-Render-46E3B7?style=for-the-badge&logo=render&logoColor=black)
+![Clean Architecture](https://img.shields.io/badge/Clean-Architecture-blue?style=for-the-badge)
+![RTL Ready](https://img.shields.io/badge/Language-Arabic_%28RTL%29-10B981?style=for-the-badge)
 
-**منصة التجارة الإلكترونية لمعدات وأدوات الصيد البحري**  
-*E-Commerce Platform for Marine & Fishing Gear — Powered by ASP.NET Core 9 & Tailwind CSS*
+**المنصة الإلكترونية المتطورة لمعدات وأدوات الصيد والرياضات البحرية — بتصميم نظيف وسرعة فائقة وتكامل مركزي فوري.**
 
-[![.NET 9.0](https://img.shields.io/badge/.NET-9.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-38B2AC?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
-[![Architecture](https://img.shields.io/badge/Architecture-Clean_Architecture-brightgreen)](#-معمارية-المشروع--architecture)
-[![RTL Ready](https://img.shields.io/badge/Language-Arabic_%28RTL%29-blue)](#-معايير-الواجهة-والتصميم)
+📦 **المستودع المصدري (GitHub):** [LogiCore-Team / Al-Amwaj](https://github.com/LogiCore-Team/Al-Amwaj)
 
 </div>
 
 ---
 
-## 📌 عن المشروع | About The Project
+## 📌 نظرة عامة (Project Overview)
 
-**محلات الأمواج** هو نظام تجارة إلكترونية متكامل مخصص لبيع وتسويق معدات الصيد والرياضات البحرية. يعتمد النظام على نموذج **طلب الكتالوج المباشر** (Catalog-Based Ordering) المربوط مباشرة عبر واتساب (WhatsApp Direct Checkout) بدون الحاجة إلى تسجيل حساب للمشتري، مع دعم التحديث اللحظي لأسعار العملات ومخزون المنتجات.
+**متجر محلات الأمواج (Al-Amwaj Storefront - Site #3)** هو واجهة تجارة إلكترونية تفاعلية مبنية بتقنيات **ASP.NET Core (.NET 9)** وتنسيقات **Tailwind CSS** بنمط الاتجاه العربي الكامل (**100% RTL**).
 
-كما يتضمن النظام **لوحة إدارة متقدمة** لإدارة المنتجات، التصنيفات، العروض الترويجية، ومتابعة سجلات التدقيق (Audit Logs)، ويدعم الربط التفاعلي والتكامل المركزي عبر **Webhooks** مع منصات الإدارة الموحدة (LogiCore Control Panel).
+يعتمد المتجر على نموذج تجاري موجه لخدمة الصيادين وهواة الرياضات البحرية:
+- **الطلب المباشر عبر واتساب (WhatsApp Direct Checkout):** تجربة شراء سلسة بدون الحاجة لإنشاء حسابات مسبقة للعملاء، مع توليد رسائل طلب فورية منسقة بدقة.
+- **التكامل المركزي مع لوحة التحكم (ControlPanel Integration):** ربط ثنائي مشفر مع منصة الإدارة المركزية (`MultiSiteManager`) عبر قنوات الـ Webhooks الفورية (`HMAC-SHA256`) وعمليات سحب اللقطات والتسوية الدورية (`Scheduled Snapshot Reconciliation`).
+- **محرك القدرات وانحدار الصلاحيات (Fail-Closed Capabilities):** تفعيل وتحديد الميزات والموديولات التجارية المسموح بها للمتجر (`M01_CATALOG`، `M02_CART`، `M03_CHECKOUT`، `M05_OFFERS`، وغيرها) مع انحدار تلقائي لحجب الميزات التجارية عند انتهاء الاشتراك.
+- **لوحة إدارة حصرية للمتجر (Store Admin Panel):** واجهة تشغيلية لإدارة كتالوج المنتجات، التصنيفات، العروض الترويجية، ومتابعة سجلات التدقيق والمبيعات السريعة.
 
 ---
 
-## 🏗️ معمارية المشروع | Architecture
+## 📚 فهرس الوثائق الفنية والهندسية (Documentation Index)
 
-تم بناء المشروع باتباع مبادئ **Clean Architecture (Onion Architecture)** لضمان فصل الاهتمامات (Separation of Concerns) وسهولة الصيانة والاختبار:
+| الوثيقة | الوصف الهندسي | الرابط المباشر |
+| :--- | :--- | :--- |
+| 🏗️ **المعمارية الهندسية** | هيكل الطبقات النظيفة، قواعد التبعية، سياسات Fail-Closed، وعزل الكيانات | [docs/architecture.md](docs/architecture.md) |
+| 🔌 **دليل التكامل ونقاط الاتصال** | مواصفات واجهات Webhooks الواردة، توقيعات HMAC-SHA256، وسحب لقطات الحالة | [docs/api-integration.md](docs/api-integration.md) |
+| 🚀 **دليل التشغيل والنشر السحابي** | خطوات بناء حاوية Docker، تكوين Render PaaS، وجدول متغيرات البيئة | [docs/deployment.md](docs/deployment.md) |
+
+---
+
+## 🏗️ المعمارية الهندسية (Clean Layered Architecture)
+
+تم تنظيم المشروع داخل حل برمجي نظيف وموحد وفق مبادئ هندسة البرمجيات النظيفة وفصل الاهتمامات:
+
+```mermaid
+graph TD
+    subgraph Presentation ["1. طبقة العرض والواجهات (Presentation Layer)"]
+        MVC["Storefront MVC Controllers"]
+        AdminMVC["Admin Controllers (/Areas/Admin)"]
+        API["Integration Webhook Endpoints"]
+        VM["ViewModels & Filters"]
+    end
+
+    subgraph Application ["2. طبقة التطبيق وحالات الاستخدام (Application Layer)"]
+        Services["Business Services (Cart, Order, Promotions)"]
+        Cache["Storefront Cache & Query Services"]
+        DTOs["Application Models & DTOs"]
+    end
+
+    subgraph Core ["3. طبقة النطاق وقواعد الأعمال (Core Domain Layer)"]
+        Entities["Domain Entities (Product, Category, Order)"]
+        Interfaces["Domain Contracts & Interfaces"]
+        CapDefs["Capability Engine Constants & Rules"]
+    end
+
+    subgraph Infrastructure ["4. طبقة البنية التحتية والبيانات (Infrastructure Layer)"]
+        DB["PostgreSQL DbContexts (NeondbContext, UsersDbContext)"]
+        Workers["Background Workers (Reconciliation, Visit Logging)"]
+        Integration["ControlPanel HMAC Signers & Snapshot Clients"]
+        External["External Services (Storage, SMTP Email)"]
+    end
+
+    Presentation --> Application
+    Presentation --> Core
+    Application --> Core
+    Application --> Infrastructure
+    Infrastructure --> Core
+```
+
+---
+
+## 📁 هيكل المستودع المعتمد (Repository Directory Tree)
 
 ```text
 Al-Amwaj/
-├── Core/                      # الطبقة المركزية (Entities, Domain Interfaces, Value Objects)
-│   ├── Entities/              # كيانات النظام (Product, Category, Order, Promotion, ...)
-│   └── Interfaces/            # واجهات المستودعات ومحركات الأعمال (Repositories Interfaces)
+├── docs/                                   # مجلد التوثيق الفني والهندسي للمشروع
+│   ├── architecture.md                     # المعمارية الهندسية وقواعد الطبقات
+│   ├── api-integration.md                  # واجهات التكامل وتوثيق الويب هوك
+│   ├── deployment.md                       # دليل النشر وإعدادات السيرفر
+│   └── database/                           # تقارير واعتمادات قاعدة البيانات
+│       └── Design/Artifacts/               # أرشيف مخرجات تدقيق المخطط (V1)
 │
-├── Application/               # طبقة حالات الاستخدام والتطبيقات (Use Cases & Business Logic)
-│   ├── Common/                # النماذج المشتركة، التجريدات، ومعالجة العمليات
-│   ├── DTOs/                  # كائنات نقل البيانات (Data Transfer Objects)
-│   ├── Interfaces/            # واجهات الخدمات والتطبيقات الخارجية
-│   └── Services/              # منطق الأعمال (Catalog, Cart, Inventory, Security)
+├── Dockerfile                              # ملف بناء الحاوية متعدد المراحل للنشر
+├── .dockerignore                           # استثناءات بناء حاوية Docker
+├── render.yaml                             # مواصفات نشر الخدمة السحابية على Render
+├── .env.example                            # نموذج متغيرات البيئة بدون أسرار
+├── .gitattributes                          # إعدادات نهايات الأسطر والترميز
+├── .gitignore                              # استثناءات Git (عزل الاختبارات والأسرار)
 │
-├── Infrastructure/            # طبقة البنية التحتية والبيانات والاتصالات
-│   ├── Persistence/           # قواعد البيانات، EF Core DbContext، التهيئات والتطبيقات
-│   ├── Repositories/          # التطبيق الفعلي للمستودعات
-│   └── External/              # الخدمات الخارجية (Email, Storage, Webhooks)
+├── AlAmwaj.sln                             # حل النظام المعتمد (Solution File)
+├── AlAmwaj.csproj                          # ملف المشروع البرمجي الرئيسي (.NET 9)
+├── Program.cs                              # نقطة الدخول وتهيئة الخدمات وخط المعالجة
+├── GlobalUsings.cs                         # التوجيهات العامة الشاملة للمشروع
+├── appsettings.json                        # التكوين البرمجي العام للمشروع
+├── appsettings.Development.json            # تكوين بيئة التطوير (قيم تجريبية آمنة)
 │
-├── Presentation/              # طبقة العرض والتحكم (Controllers, ViewModels, Filters)
-│   ├── Controllers/           # وحدات التحكم للمتجر وواجهات API
-│   ├── Areas/Admin/           # وحدات التحكم الخاصة بلوحة الإدارة
-│   ├── Filters/               # فلاتر الصلاحيات، حالات المتجر، والمزامنة
-│   └── ViewModels/            # نماذج العرض الخاصة بالصفحات
+├── Core/                                   # 1. طبقة النطاق (الكيانات والعقود الأساسية)
+├── Infrastructure/                         # 2. طبقة البنية التحتية وقواعد البيانات
+├── Application/                            # 3. طبقة التطبيق والخدمات ومنطق الأعمال
+├── Presentation/                           # 4. طبقة العرض ووحدات التحكم والفلاتر
 │
-├── Views/                     # قوالب Razor للواجهة العامة (Storefront Razor Views)
-├── Areas/Admin/Views/         # قوالب Razor للوحة تحكم الإدارة (Admin Views)
-│
-├── wwwroot/                   # الملفات الثابتة المجمعة والجاهزة للإنتاج
-│   ├── css/pages/             # ملفات CSS المستقلة لكل صفحة
-│   ├── js/pages/              # ملفات JavaScript المستقلة لكل صفحة
-│   └── images/                # وسائط وشعارات الموقع الثابتة
-│
-└── tests/                     # مشاريع الفحص والاختبارات الآلية (xUnit)
+├── Views/                                  # قوالب Razor للواجهة العامة للمتجر
+├── Areas/Admin/Views/                      # قوالب Razor للوحة إدارة المتجر
+├── wwwroot/                                # الملفات الثابتة المجمعة (CSS, JS, Fonts, Images)
+└── package.json                            # إدارة حزم الواجهة الأمامية وTailwind CSS
 ```
 
----
-
-## 🚀 الميزات الرئيسية | Key Features
-
-- **واجهة مستخدم عربية بالكامل (100% RTL):** متوافقة تماماً مع معايير الوصول (Accessibility) باستخدام خط `Cairo` وخصائص Tailwind المنطقية (`start`/`end`).
-- **إتمام الطلبات عبر واتساب (WhatsApp Checkout):** توليد رسائل طلبات منسقة تلقائياً تشمل تفاصيل السلة، المنتجات، الكميات، والسعر الإجمالي.
-- **تحديث العملات والأسعار التلقائي:** دعم تعدد العملات مع إمكانية التبديل اللحظي ومزامنة الأسعار مع لوحة التحكم.
-- **لوحة إدارة شاملة (Admin Dashboard):**
-  - إدارة المنتجات (الصور، المخزون، الأسعار، المواصفات).
-  - إدارة التصنيفات والعروض الترويجية.
-  - سجل تدقيق تفصيلي (Audit Log) لرصد كافة العمليات الحساسة.
-  - إمكانية الإغلاق المؤقت أو وضع الصيانة مع استثناء حسابات الإدارة والمطورين.
-- **مزامنة مركزية عبر الويب هوك (Webhook Synchronization):** استقبال إشارات التحديث الفوري للحالات والميزات من منصة الإدارة المركزية وتأمينها بتوقيعات `HMAC-SHA256`.
-- **أمان عالي (Security & Rate Limiting):**
-  - حماية كاملة ضد هجمات CSRF / XSS / SQL Injection.
-  - حدود للطلبات (Rate Limiting) لمنع الإغراق.
-  - عزل كامل للأسرار والمتغيرات البيئية الحساسة.
+> [!NOTE]
+> مجلد الاختبارات الآلية (`tests/`) محفوظ بالكامل محلياً لدى المطورين لأداء الفحوصات والتحقق، ومستثنى تماماً من المستودع السحابي عبر `.gitignore` لضمان خفة واستقلالية كود الإنتاج.
 
 ---
 
-## 🛠️ التقنيات المستخدمة | Tech Stack
+## 🔒 سياسة الأمان وإدارة الأسرار (Zero Secrets in Git Policy)
 
-| المجال | التقنية |
-| :--- | :--- |
-| **لغة البرمجة وإطار العمل** | C# (.NET 9.0) / ASP.NET Core MVC |
-| **قاعدة البيانات** | PostgreSQL 16+ عبر Entity Framework Core |
-| **تصميم الواجهات** | Tailwind CSS 3.4 (معالجة عبر PostCSS) |
-| **البرمجة التفاعلية بالواجهة** | Vanilla JavaScript (بدون مكاتب إضافية لضمان الأداء) |
-| **الخط المعتمد** | Cairo Font |
-| **محرك القوالب** | Razor Pages / Razor Views (.cshtml) |
-| **الاختبارات** | xUnit, FluentAssertions, Moq |
+يلتزم المشروع بسياسة صارمة لمنع وجود أي أسرار أو بيانات حساسة داخل المستودع البرمجي:
+- **خلو المستودع من الأسرار:** لا تحتوي ملفات `appsettings.json` أو `appsettings.Development.json` أو ملفات التوثيق على أي مفاتيح تشفير أو كلمات مرور أو سلاسل اتصال إنتاجية.
+- **إدارة الإعدادات السحابية:** يتم تمرير كافة الإعدادات الحساسة عبر **متغيرات البيئة السحابية (Environment Variables)** في لوحة تحكم المنصة المستضيفة (مثل Render).
 
----
-
-## 💻 متطلبات التشغيل والتطوير المحلي | Local Setup Guide
-
-### المتطلبات المسبقة (Prerequisites)
-- تثبيت [.NET 9.0 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
-- تثبيت [Node.js (الإصدار 18 أو أحدث)](https://nodejs.org/)
-- خادم [PostgreSQL](https://www.postgresql.org/) محلي أو سحابي
+### أهم المتغيرات البيئية المطلوبة للتشغيل:
+| المتغير (Variable) | الوصف | مثال لقيمة محلية تجريبية |
+| :--- | :--- | :--- |
+| `ASPNETCORE_ENVIRONMENT` | بيئة التشغيل | `Development` |
+| `ConnectionStrings__MYDB` | سلسلة اتصال قاعدة بيانات المتجر | `Host=localhost;Database=alamwaj_db;...` |
+| `AlAmwajIntegration__SiteId` | معرّف الموقع في لوحة التحكم | `3` |
+| `AlAmwajIntegration__SnapshotApiKey` | مفتاح سحب لقطات الحالة | `dev-alamwaj-snapshot-key-local-only` |
+| `AlAmwajIntegration__WebhookKeyId` | معرّف مفتاح الويب هوك | `wh-key-dev-1` |
+| `AlAmwajIntegration__WebhookSecret` | المفتاح السري لتوقيع HMAC | `dev-webhook-secret-min-32-chars-change-in-prod!` |
 
 ---
 
-### خطوات التثبيت والتشغيل (Step-by-Step Installation)
+## 💻 التشغيل والتطوير المحلي (Local Development Guide)
 
-#### 1. استنساخ المشروع (Clone Repository)
+### 1. المتطلبات المسبقة (Prerequisites)
+- [.NET 9.0 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
+- [Node.js 18+](https://nodejs.org/)
+- خادم [PostgreSQL](https://www.postgresql.org/) (أو قاعدة بيانات سحابية على Neon)
+
+---
+
+### 2. إعداد المتغيرات المحلية
+قم بإنشاء ملف `.env` محلي اعتماداً على النموذج:
 ```bash
-git clone https://github.com/LogiCore-Team/Al-Amwaj.git
-cd Al-Amwaj
-```
-
-#### 2. إعداد المتغيرات البيئية (Environment Configuration)
-قم بنسخ ملف المتغيرات النموذجية وإنشاء ملف `.env` الخاص بك محلياً:
-```bash
-# على أنظمة Windows (PowerShell)
+# على أنظمة Windows PowerShell
 Copy-Item .env.example .env
 
 # على أنظمة Linux / macOS
 cp .env.example .env
 ```
 
-> **تنبيه أمني هام:**  
-> ملف `.env` مضاف تلقائياً إلى `.gitignore` ويُحظر تماماً رفعه إلى GitHub.  
-> قم بتعبئة بيانات الاتصال الخاصة بقاعدة بياناتك المحلية (Host, Port, User, Password) ومفاتيح الجلسات داخل ملف `.env`.
+---
 
-#### 3. تثبيت حزم الواجهة وتجميع الـ CSS
+### 3. تثبيت حزم الواجهة وتجميع أنماط Tailwind
 ```bash
 npm install
 npm run build:css
 ```
-
-> لمتابعة التعديلات على كلاسات Tailwind تلقائياً أثناء التطوير:
+> للمتابعة التلقائية وتحديث التنسيقات لحظياً أثناء التطوير:
 > ```bash
 > npm run watch:css
 > ```
 
-#### 4. استعادة حزم المشروع وبناء الكود
+---
+
+### 4. بناء وتشغيل المتجر
 ```bash
+# استعادة الحزم وبناء المشروع
 dotnet restore
-dotnet build
-```
+dotnet build AlAmwaj.sln
 
-#### 5. تطبيق ترحيل قاعدة البيانات (Database Migrations)
-```bash
-dotnet ef database update
-```
-
-#### 6. تشغيل المشروع (Run Application)
-```bash
+# تشغيل خادم التطوير
 dotnet run
 ```
-افتح المتصفح وتوجه إلى الرابط الموضح في شاشة الأوامر (عادةً: `https://localhost:5001` أو `http://localhost:5000`).
+افتح المتصفح على العنوان: `https://localhost:5001` أو `http://localhost:5000`.
 
 ---
 
-## 🧪 تشغيل الفحوصات الآلية | Running Automated Tests
-
-يحتوي المشروع على مجموعة فحوصات تغطي طبقات التطبيق المختلفة والتكامل مع قواعد البيانات:
+### 5. تشغيل الاختبارات الآلية محلياً
 ```bash
-dotnet test --logger "console;verbosity=normal"
+dotnet test tests/AlAmwaj.Capabilities.Tests/AlAmwaj.Capabilities.Tests.csproj
 ```
 
 ---
 
-## 📋 ميثاق التطوير وقواعد الكود | Development Guidelines
+## 👥 فريق العمل وحقوق الملكية (Team & Credits)
 
-يلتزم فريق التطوير في **محلات الأمواج** بمجموعة من القواعد الصارمة الموضحة في وثيقة `AGENTS.md` و `DESIGN-SYSTEM.md`:
-
-1. **مبدأ الفصل الكامل (Separation of Concerns):**
-   - يمنع منعاً باتاً كتابة كود CSS داخل وسوم `<style>` أو JavaScript داخل وسوم `<script>` ضمن ملفات `.cshtml`.
-   - كل صفحة تمتلك ملف تصميم مخصص `wwwroot/css/pages/{page}.css` وملف برمجة مخصص `wwwroot/js/pages/{page}.js`.
-2. **مبدأ البساطة والاعتمادية (The Ponytail Principle):**
-   - الاعتماد على إمكانيات HTML5 و CSS3 و Vanilla JS القياسية قبل التفكير في إضافة أي مكتبة طرف ثالث (Third-party library).
-3. **التصميم العربي والاتجاه (RTL Standards):**
-   - استخدام الخصائص المنطقية في Tailwind (`ps-`, `pe-`, `ms-`, `me-`, `text-start`, `text-end`).
-   - اعتماد خط `Cairo` حصرياً لكافة عناصر النظام للحفاظ على سرعة التحميل وتناسق الهوية.
-
----
-
-## 🔒 الأمان وإدارة الأسرار | Security & Secrets Management
-
-- **انعدام الأسرار في المستودع (Zero Secret Commitment):** لا يتم تضمين أي كلمات مرور، سلاسل اتصال بقواعد البيانات، أو مفاتيح تشفير داخل الكود البرمجي إطلاقاً.
-- في بيئة الإنتاج السحابية (Production / Render)، يتم تمرير كافة الإعدادات الحساسة عبر **Environment Variables** في لوحة استضافة المنصة.
-- أي ثغرة أو ملاحظة أمنية يتم إبلاغ الفريق المسؤول عنها مباشرة عبر القنوات المعتمدة.
-
----
-
-## 👥 الفريق والإشراف | Team & Maintenance
-
-- **المشروع:** محلات الأمواج (Al-Amwaj)
-- **الإشراف الفني:** LogiCore Team
-- **الترخيص:** جميع الحقوق محفوظة © محلات الأمواج
+- **الجهة المطورة:** [LogiCore Team](https://github.com/LogiCore-Team)
+- **المشروع:** محلات الأمواج للتجارة البحرية (Al-Amwaj Storefront)
+- **الترخيص:** جميع الحقوق محفوظة © LogiCore Team & محلات الأمواج.

@@ -1,8 +1,0 @@
-C:\Program Files\dotnet\sdk\11.0.100-preview.2.26159.112\Sdks\Microsoft.NET.Sdk\targets\Microsoft.NET.RuntimeIdentifierInference.targets(383,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [D:\GitHub Repo\LogiCore-Team\Al-Amwaj-Baseline\AlAmwaj.csproj]
-  AlAmwaj -> D:\GitHub Repo\LogiCore-Team\Al-Amwaj-Baseline\bin\Debug\net9.0\AlAmwaj.dll
-
-Build succeeded.
-    0 Warning(s)
-    0 Error(s)
-
-Time Elapsed 00:00:01.84

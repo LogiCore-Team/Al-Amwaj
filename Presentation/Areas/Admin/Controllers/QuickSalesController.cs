@@ -1603,7 +1603,7 @@ public class QuickSalesController : Controller
             .Select(g => new ProductSalesSummaryDto
             {
                 ProductId = g.Key.ProductId,
-                ProductName = g.Key.ProductName,
+                ProductName = g.Key.ProductName ?? string.Empty,
                 RetailSizeMl = g.Key.RetailSizeMl,
                 TotalQuantitySold = g.Sum(x => x.Quantity),
                 TotalRevenue = g.Sum(x => x.Total)
