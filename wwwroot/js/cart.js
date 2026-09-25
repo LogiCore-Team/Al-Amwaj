@@ -11,10 +11,14 @@
     var BUTTON_FEEDBACK_DURATION_MS = 1200;
     var COUNTER_FEEDBACK_DURATION_MS = 200;
     var TOAST_DURATION_MS = 4000;
-    var TOAST_TRANSITION_DURATION_MS = 200;
-    var WHATSAPP_NUMBER = '967777050905';
-    var PHONE_COPY_VALUE = '+967777050905';
-    var WHATSAPP_BASE_URL = 'https://wa.me/' + WHATSAPP_NUMBER;
+    function getWhatsAppNumber() {
+        var el = document.querySelector('[data-cart-whatsapp-number]');
+        return (el && el.getAttribute('data-cart-whatsapp-number')) || '967777050905';
+    }
+    function getPhoneCopyValue() {
+        var el = document.querySelector('[data-cart-copy-phone]');
+        return (el && el.getAttribute('data-copy-value')) || ('+' + getWhatsAppNumber());
+    }
     var MAX_PRACTICAL_WHATSAPP_URL_LENGTH = 8000;
     var PRODUCT_NAME_BATCH_SIZE = 6;
     var persistentStorageAvailable = true;
@@ -114,7 +118,7 @@
     }
 
     function buildWhatsAppUrl(message) {
-        return WHATSAPP_BASE_URL + '?text=' + encodeURIComponent(message);
+        return 'https://wa.me/' + getWhatsAppNumber() + '?text=' + encodeURIComponent(message);
     }
 
     function isWhatsAppUrlPractical(url) {
@@ -684,7 +688,7 @@
         }
 
         function handleCopyPhone() {
-            copyText(PHONE_COPY_VALUE).then(function (copied) {
+            copyText(getPhoneCopyValue()).then(function (copied) {
                 announce(copied
                     ? 'تم نسخ رقم التواصل'
                     : 'تعذر النسخ تلقائيًا. انسخ الرقم الظاهر يدويًا.');

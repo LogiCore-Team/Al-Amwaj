@@ -61,12 +61,12 @@ namespace AlAmwaj.Application.Services{
             _invalidationService = invalidationService;
         }
 
-        public async Task<FooterSettings> GetFooterSettingsAsync()
+        public async Task<FooterSettings> GetFooterSettingsAsync(bool bypassCache = false)
         {
-            if (_cache.TryGetValue(FooterCacheKey, out FooterSettings? cachedFooter) && cachedFooter != null)
+            if (!bypassCache && _cache.TryGetValue(FooterCacheKey, out FooterSettings? cachedFooter) && cachedFooter != null)
                 return cachedFooter;
 
-            if (_cache.TryGetValue(SettingsCacheKey, out StoreSettings? cachedSettings) && cachedSettings != null)
+            if (!bypassCache && _cache.TryGetValue(SettingsCacheKey, out StoreSettings? cachedSettings) && cachedSettings != null)
             {
                 var footer = ToFooterSettings(cachedSettings);
                 _cache.Set(FooterCacheKey, footer, _cacheOptions.SettingsDuration);
@@ -100,16 +100,22 @@ namespace AlAmwaj.Application.Services{
             }
         }
 
-        public async Task<StoreSettings> GetSettingsAsync()
+        public async Task<StoreSettings> GetSettingsAsync(bool bypassCache = false)
         {
-            if (_cache.TryGetValue(SettingsCacheKey, out StoreSettings? cachedSettings) && cachedSettings != null)
+            if (!bypassCache && _cache.TryGetValue(SettingsCacheKey, out StoreSettings? cachedSettings) && cachedSettings != null)
+            {
+                CurrencyHelper.ActiveCurrencyCode = cachedSettings.CurrencyCode;
                 return CloneSettings(cachedSettings);
+            }
 
             await SettingsLock.WaitAsync();
             try
             {
-                if (_cache.TryGetValue(SettingsCacheKey, out cachedSettings) && cachedSettings != null)
+                if (!bypassCache && _cache.TryGetValue(SettingsCacheKey, out cachedSettings) && cachedSettings != null)
+                {
+                    CurrencyHelper.ActiveCurrencyCode = cachedSettings.CurrencyCode;
                     return CloneSettings(cachedSettings);
+                }
 
                 var loadVersion = Volatile.Read(ref _cacheVersion);
                 var settings = await GetExistingSettingsAsync();
@@ -127,6 +133,8 @@ namespace AlAmwaj.Application.Services{
                     .OrderBy(method => method.Id)
                     .ToListAsync();
                 ApplyPaymentMethods(settings, paymentMethods);
+
+                CurrencyHelper.ActiveCurrencyCode = settings.CurrencyCode;
 
                 var cachedCopy = CloneSettings(settings);
                 if (loadVersion == Volatile.Read(ref _cacheVersion))
@@ -193,6 +201,7 @@ namespace AlAmwaj.Application.Services{
                 }
 
                 await _context.SaveChangesAsync();
+                CurrencyHelper.ActiveCurrencyCode = settings.CurrencyCode;
                 InvalidateCache();
             }
             catch (Exception ex)
@@ -448,6 +457,7 @@ namespace AlAmwaj.Application.Services{
         {
             Interlocked.Increment(ref _cacheVersion);
             _invalidationService.InvalidateStoreSettings();
+            _invalidationService.InvalidateHomeShowcase();
         }
 
         private static FooterSettings ToFooterSettings(StoreSettings settings) => new(

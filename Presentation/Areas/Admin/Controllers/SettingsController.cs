@@ -37,7 +37,7 @@ namespace AlAmwaj.Presentation.Areas.Admin.Controllers{
                 return Forbid();
             }
 
-            var settings = await _settingsService.GetSettingsAsync();
+            var settings = await _settingsService.GetSettingsAsync(bypassCache: true);
             return View(settings);
         }
 

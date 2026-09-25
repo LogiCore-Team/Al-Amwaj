@@ -86,7 +86,7 @@
         <div class="yq-pdp-recent__price">
             <span class="yq-pcard__price">
                 <span class="yq-pcard__price-number">@(product.Price.ToYaqutAmount())</span>
-                <small class="yq-pcard__price-currency">ر.س</small>
+                <small class="yq-pcard__price-currency">@AlAmwaj.Application.Helpers.CurrencyHelper.GetActiveCurrencySymbol()</small>
             </span>
         </div>
     </article>

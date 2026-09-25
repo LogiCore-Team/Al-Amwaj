@@ -3,8 +3,13 @@
     ViewData["Title"] = "محلات الأمواج | الرئيسية";
 
     const string wholesaleWhatsAppMessage = "السلام عليكم، أرغب في طلب عرض سعر للجملة.";
+    var homeWhatsAppNumber = string.Concat((Model.StoreSettings?.WhatsAppNumber ?? "967777050905").Where(char.IsDigit));
+    if (string.IsNullOrWhiteSpace(homeWhatsAppNumber))
+    {
+        homeWhatsAppNumber = "967777050905";
+    }
     var wholesaleWhatsAppUrl =
-        $"https://wa.me/967777050905?text={Uri.EscapeDataString(wholesaleWhatsAppMessage)}";
+        $"https://wa.me/{homeWhatsAppNumber}?text={Uri.EscapeDataString(wholesaleWhatsAppMessage)}";
 }
 
 @section PageStyles {

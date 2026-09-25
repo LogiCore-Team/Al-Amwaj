@@ -1,6 +1,14 @@
 @model IEnumerable<AlAmwaj.Core.Entities.Category>
+@inject AlAmwaj.Application.Services.StoreSettingsService StoreSettingsService
 @{
-    var footerCategories = Model.Take(5).ToList();
+    var footerCategories = Model?.Take(5).ToList() ?? new List<AlAmwaj.Core.Entities.Category>();
+    var footerSettings = await StoreSettingsService.GetFooterSettingsAsync();
+    var rawPhone = footerSettings?.WhatsAppNumber ?? "967777050905";
+    var digitsOnly = string.Concat(rawPhone.Where(char.IsDigit));
+    if (string.IsNullOrWhiteSpace(digitsOnly))
+    {
+        digitsOnly = "967777050905";
+    }
 }
 
 <footer class="bg-[#0A2A50] text-white">
@@ -64,9 +72,9 @@
             <h2 id="footer-contact-title" class="text-2xl font-semibold leading-tight">المبيعات وخدمة العملاء</h2>
             <p class="mt-4 text-base leading-7 text-[#E3E9EF]">للاستفسار أو إتمام الطلب تواصل معنا عبر واتساب.</p>
             <a class="mt-3 inline-flex min-h-11 items-center rounded-lg bg-[#15803D] px-4 py-2 text-base font-semibold text-white shadow-[0_2px_8px_rgba(10,42,80,0.08)] transition-shadow duration-200 hover:opacity-90 hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A2A50]"
-               href="https://wa.me/967777050905"
-               aria-label="التواصل مع المبيعات وخدمة العملاء عبر واتساب على الرقم +967777050905">
-                واتساب: <bdi class="ms-2" dir="ltr">+967777050905</bdi>
+               href="https://wa.me/@digitsOnly"
+               aria-label="التواصل مع المبيعات وخدمة العملاء عبر واتساب على الرقم +@digitsOnly">
+                واتساب: <bdi class="ms-2" dir="ltr">+@digitsOnly</bdi>
             </a>
         </section>
     </div>

@@ -346,6 +346,24 @@ if (!isDbReady)
     }
 }
 
+if (isDbReady)
+{
+    using var startupScope = app.Services.CreateScope();
+    try
+    {
+        var settingsService = startupScope.ServiceProvider.GetService<StoreSettingsService>();
+        if (settingsService != null)
+        {
+            var initSettings = await settingsService.GetSettingsAsync();
+            CurrencyHelper.ActiveCurrencyCode = initSettings.CurrencyCode;
+        }
+    }
+    catch (Exception ex)
+    {
+        app.Logger.LogWarning(ex, "تعذر تهيئة العملة النشطة أثناء إقلاع التطبيق.");
+    }
+}
+
 var forwardedHeadersOptions = new ForwardedHeadersOptions
 {
     ForwardedHeaders =

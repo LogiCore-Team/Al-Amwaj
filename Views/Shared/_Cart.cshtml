@@ -1,5 +1,15 @@
+@inject AlAmwaj.Application.Services.StoreSettingsService StoreSettingsService
+@{
+    var cartStoreSettings = await StoreSettingsService.GetSettingsAsync();
+    var cartWhatsApp = string.Concat((cartStoreSettings?.WhatsAppNumber ?? "967777050905").Where(char.IsDigit));
+    if (string.IsNullOrWhiteSpace(cartWhatsApp))
+    {
+        cartWhatsApp = "967777050905";
+    }
+}
 <div class="fixed inset-0 z-[70]"
      data-cart-layer
+     data-cart-whatsapp-number="@cartWhatsApp"
      data-cart-product-refresh-url="@Url.Action("RecentlyViewed", "Products")"
      hidden>
     <div class="absolute inset-0 bg-slate-900/40 opacity-0 transition-opacity duration-200 data-[open=true]:opacity-100 motion-reduce:transition-none"
@@ -59,7 +69,7 @@
                 </p>
 
                 <a class="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[#15803D] px-4 py-3 text-base font-medium text-white shadow-[0_2px_8px_rgba(10,42,80,0.08)] transition-shadow duration-200 hover:opacity-90 hover:shadow-md active:scale-95 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
-                   href="https://wa.me/967777050905"
+                   href="https://wa.me/@cartWhatsApp"
                    target="_blank"
                    rel="noopener"
                    data-cart-whatsapp-link>
@@ -71,13 +81,14 @@
                     <p class="text-[13px] font-medium leading-6 text-[#6B7280]">للتواصل المباشر:</p>
                     <div class="mt-2 flex flex-wrap items-center gap-3">
                         <a class="inline-flex min-h-11 items-center rounded-lg px-2 text-base font-semibold text-[#0A2A50] hover:text-[#1B5FA8] hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
-                           href="tel:+967777050905"
-                           aria-label="الاتصال بمبيعات وخدمة عملاء محلات الأمواج على الرقم +967 777 050 905">
-                            <bdi class="select-all" dir="ltr">+967 777 050 905</bdi>
+                           href="tel:+@cartWhatsApp"
+                           aria-label="الاتصال بمبيعات وخدمة عملاء محلات الأمواج على الرقم +@cartWhatsApp">
+                            <bdi class="select-all" dir="ltr">+@cartWhatsApp</bdi>
                         </a>
                         <button class="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#E3E9EF] bg-white px-4 py-2 text-base font-medium text-[#1B5FA8] shadow-[0_2px_8px_rgba(10,42,80,0.08)] transition-shadow duration-200 hover:bg-[#F6F9FC] hover:shadow-md active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
                                 type="button"
-                                data-cart-copy-phone>
+                                data-cart-copy-phone
+                                data-copy-value="+@cartWhatsApp">
                             نسخ الرقم
                         </button>
                     </div>

@@ -93,12 +93,12 @@
                 </h1>
 
                 <p class="mt-6 flex flex-wrap items-baseline gap-2 text-[#1A1A1A]"
-                   aria-label="السعر: @formattedPrice ريال يمني">
+                   aria-label="السعر: @formattedPrice @AlAmwaj.Application.Helpers.CurrencyHelper.GetNameAr()">
                     <span class="sr-only">السعر</span>
                     <data class="text-xl font-extrabold" value="@Model.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)">
                         <bdi>@formattedPrice</bdi>
                     </data>
-                    <span class="text-[13px] font-medium text-[#6B7280]">ريال يمني</span>
+                    <span class="text-[13px] font-medium text-[#6B7280]">@AlAmwaj.Application.Helpers.CurrencyHelper.GetNameAr()</span>
                 </p>
 
                 @if (!string.IsNullOrWhiteSpace(Model.Description))
