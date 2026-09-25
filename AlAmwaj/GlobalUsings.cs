@@ -21,7 +21,7 @@ global using AlAmwaj.Application.Common.Models;
 global using AlAmwaj.Application.Common.Constants;
 global using AlAmwaj.Presentation.Controllers;
 global using AlAmwaj.Presentation.Controllers.Api;
-global using AlAmwaj.Presentation.Areas.Admin.Controllers;
+global using AlAmwaj.Presentation.Controllers.Admin;
 global using AlAmwaj.Presentation.ViewModels.Storefront;
 global using AlAmwaj.Presentation.ViewModels.Admin;
 global using AlAmwaj.Presentation.Filters;

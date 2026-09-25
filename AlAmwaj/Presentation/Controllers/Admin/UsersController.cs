@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using AlAmwaj.Core.Capabilities;
 using User = AlAmwaj.Core.Entities.Users.User;
-namespace AlAmwaj.Presentation.Areas.Admin.Controllers;
+namespace AlAmwaj.Presentation.Controllers.Admin;
 
 [Area("Admin")]
 [Authorize(Roles = "Admin,Developer")]

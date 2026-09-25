@@ -48,6 +48,13 @@ builder.WebHost.ConfigureKestrel(options =>
 
 // Add services to the container.
 builder.Services.AddControllersWithViews()
+    .AddRazorOptions(options =>
+    {
+        options.AreaViewLocationFormats.Clear();
+        options.AreaViewLocationFormats.Add("/Views/Admin/{1}/{0}.cshtml");
+        options.AreaViewLocationFormats.Add("/Views/Admin/Shared/{0}.cshtml");
+        options.AreaViewLocationFormats.Add("/Views/Shared/{0}.cshtml");
+    })
     .AddMvcOptions(options =>
     {
         options.MaxModelBindingCollectionSize = 1000;

@@ -23,6 +23,7 @@ tests/
 *Audit*.md
 .codex/
 .vscode/
+.config/
 artifacts/
 
 

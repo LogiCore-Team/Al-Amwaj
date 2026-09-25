@@ -6,7 +6,8 @@ using AlAmwaj.Filters;
 using AlAmwaj.Models;
 using AlAmwaj.Services;
 using AlAmwaj.Core.Capabilities;
-namespace AlAmwaj.Presentation.Areas.Admin.Controllers{
+namespace AlAmwaj.Presentation.Controllers.Admin;
+
     [Area("Admin")]
     [Authorize(Roles = "Admin,Developer")]
     [ServiceFilter(typeof(SiteStatusFilterAdmin))]
@@ -81,5 +82,4 @@ namespace AlAmwaj.Presentation.Areas.Admin.Controllers{
         private bool IsSettingsEnabled() =>
             _capabilityEvaluator.IsFeatureEnabled(CapabilityFeatureCodes.StoreSettings);
     }
-}
 
