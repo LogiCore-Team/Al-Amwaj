@@ -15,20 +15,21 @@
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
 
-COPY . .
+# نسخ ملف المشروع واستعادة التبعيات
+COPY ["AlAmwaj/AlAmwaj.csproj", "AlAmwaj/"]
+RUN dotnet restore "AlAmwaj/AlAmwaj.csproj"
 
-RUN dotnet restore "AlAmwaj.csproj"
-RUN dotnet publish "AlAmwaj.csproj" -c Release -o /app/publish
+# نسخ كافة الملفات وبناء ونشر المشروع
+COPY . .
+WORKDIR "/src/AlAmwaj"
+RUN dotnet publish "AlAmwaj.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
 # مرحلة التشغيل والإنتاج
 FROM mcr.microsoft.com/dotnet/aspnet:9.0
 WORKDIR /app
-
 COPY --from=build /app/publish .
-
 ENV ASPNETCORE_URLS=http://+:10000
 EXPOSE 10000
-
 ENTRYPOINT ["dotnet", "AlAmwaj.dll"]
 ```
 
@@ -87,8 +88,8 @@ ENTRYPOINT ["dotnet", "AlAmwaj.dll"]
 ### تطبيق الترحيلات محلياً:
 ```bash
 # تحديث ترحيلات متجر الأمواج
-dotnet ef database update --context NeondbContext
+dotnet ef database update --project AlAmwaj/AlAmwaj.csproj --context NeondbContext
 
 # تحديث ترحيلات المصادقة والمستخدمين
-dotnet ef database update --context UsersDbContext
+dotnet ef database update --project AlAmwaj/AlAmwaj.csproj --context UsersDbContext
 ```

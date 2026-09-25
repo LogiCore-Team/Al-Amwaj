@@ -9,16 +9,17 @@
 Al-Amwaj follows a **Clean Layered Folder Architecture** within a single ASP.NET Core 9 project. Code is organized into four logical layers with strict dependency rules, while Razor views and static assets remain at the project root per ASP.NET Core conventions.
 
 ```
-AlAmwaj/                         ← Project root (.csproj, Program.cs, GlobalUsings.cs)
-├── Core/                        ← Domain layer (entities, interfaces, capabilities)
-├── Infrastructure/              ← Data access, external providers, integrations
-├── Application/                 ← Business logic services, helpers, shared models
-├── Presentation/                ← Controllers, filters, view components, view models
-├── Views/                       ← Razor views (root — ASP.NET convention)
-├── Areas/Admin/Views/           ← Admin area Razor views (root — ASP.NET convention)
-├── wwwroot/                     ← Static assets (CSS, JS, images)
-├── tests/                       ← xUnit test projects
-└── docs/                        ← Documentation and reports
+Al-Amwaj/ (Repository Root)
+├── AlAmwaj/                         ← Isolated web application project
+│   ├── Core/                        ← Domain layer (entities, interfaces, capabilities)
+│   ├── Infrastructure/              ← Data access, external providers, integrations
+│   ├── Application/                 ← Business logic services, helpers, shared models
+│   ├── Presentation/                ← Controllers, filters, view components, view models
+│   ├── Views/                       ← Razor views
+│   ├── Areas/Admin/Views/           ← Admin area Razor views
+│   └── wwwroot/                     ← Static assets (CSS, JS, images)
+├── tests/                           ← Local xUnit test projects (excluded from Git)
+└── docs/                            ← Documentation and reports
 ```
 
 ---
@@ -169,19 +170,18 @@ wwwroot/
 
 ---
 
-## 4. Key Files at Root
-
-| File                 | Purpose                                                  |
-|----------------------|----------------------------------------------------------|
-| `Program.cs`         | Application entry point, DI registration, middleware     |
-| `GlobalUsings.cs`    | Centralized `global using` directives                    |
-| `AlAmwaj.csproj`     | Project file (target: `net9.0`)                          |
-| `AlAmwaj.sln`        | Solution file (clean reference to AlAmwaj.csproj)        |
-| `Dockerfile`         | Container build (output: `AlAmwaj.dll`)                  |
-| `.dockerignore`      | Docker build context exclusions                          |
-| `render.yaml`        | Render Cloud PaaS infrastructure configuration           |
-| `AGENTS.md`          | AI agent behavioral rules and repository guardrails      |
-| `README.md`          | Main project documentation and overview                  |
+## 4. Key Files at Repository Root
+ 
+ | File                 | Purpose                                                  |
+ |----------------------|----------------------------------------------------------|
+ | `AlAmwaj.sln`        | Solution file (clean reference to `AlAmwaj\AlAmwaj.csproj`) |
+ | `Dockerfile`         | Multi-stage container build definition                   |
+ | `.dockerignore`      | Docker build context exclusions                          |
+ | `render.yaml`        | Render Cloud PaaS infrastructure configuration           |
+ | `.env.example`       | Safe environment variables template                      |
+ | `.gitattributes`     | Git line-ending and encoding attributes                  |
+ | `.gitignore`         | Comprehensive Git ignore rules (excluding `tests/`)      |
+ | `README.md`          | Main project documentation and overview                  |
 
 ---
 

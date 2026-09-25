@@ -83,37 +83,42 @@ graph TD
 ## 📁 هيكل المستودع المعتمد (Repository Directory Tree)
 
 ```text
-Al-Amwaj/
-├── docs/                                   # مجلد التوثيق الفني والهندسي للمشروع
-│   ├── architecture.md                     # المعمارية الهندسية وقواعد الطبقات
-│   ├── api-integration.md                  # واجهات التكامل وتوثيق الويب هوك
-│   ├── deployment.md                       # دليل النشر وإعدادات السيرفر
-│   └── database/                           # تقارير واعتمادات قاعدة البيانات
-│       └── Design/Artifacts/               # أرشيف مخرجات تدقيق المخطط (V1)
+LogiCore-Team/Al-Amwaj (GitHub Root)
+├── AlAmwaj/                                # The isolated .NET 9 Web Application project
+│   ├── Application/                        # Application services, DTOs, promotions
+│   ├── Areas/                              # Admin area views and controllers
+│   ├── Core/                               # Domain entities, capabilities, interfaces
+│   ├── Infrastructure/                     # Persistence, integration, webhooks
+│   ├── Presentation/                       # MVC & API controllers, ViewModels, filters
+│   ├── Views/                              # Storefront Razor views
+│   ├── wwwroot/                            # Static assets (CSS, JS, images)
+│   ├── App_Data/                           # Local app data & dynamic image storage
+│   ├── Properties/                         # launchSettings.json
+│   ├── AlAmwaj.csproj                      # Main project file
+│   ├── Program.cs                          # Application entrypoint & DI setup
+│   ├── GlobalUsings.cs                     # Centralized global usings
+│   ├── appsettings.json                    # Base configuration
+│   ├── appsettings.Development.json        # Sanitized development configuration
+│   ├── package.json                        # Frontend dependencies
+│   ├── package-lock.json                   # Frontend lockfile
+│   └── tailwind.config.js                  # Tailwind CSS configuration
 │
-├── Dockerfile                              # ملف بناء الحاوية متعدد المراحل للنشر
-├── .dockerignore                           # استثناءات بناء حاوية Docker
-├── render.yaml                             # مواصفات نشر الخدمة السحابية على Render
-├── .env.example                            # نموذج متغيرات البيئة بدون أسرار
-├── .gitattributes                          # إعدادات نهايات الأسطر والترميز
-├── .gitignore                              # استثناءات Git (عزل الاختبارات والأسرار)
+├── docs/                                   # Repository documentation
+│   ├── architecture.md                     # Clean Architecture documentation
+│   ├── api-integration.md                  # HMAC & Webhook integration specs
+│   ├── deployment.md                       # Docker & Render deployment guide
+│   ├── AGENTS.md                           # AI agent behavioral rules and repository guardrails
+│   └── database/                           # Database baseline & design artifacts
+│       └── Design/Artifacts/               # Archived live deployment manifests (v1)
 │
-├── AlAmwaj.sln                             # حل النظام المعتمد (Solution File)
-├── AlAmwaj.csproj                          # ملف المشروع البرمجي الرئيسي (.NET 9)
-├── Program.cs                              # نقطة الدخول وتهيئة الخدمات وخط المعالجة
-├── GlobalUsings.cs                         # التوجيهات العامة الشاملة للمشروع
-├── appsettings.json                        # التكوين البرمجي العام للمشروع
-├── appsettings.Development.json            # تكوين بيئة التطوير (قيم تجريبية آمنة)
-│
-├── Core/                                   # 1. طبقة النطاق (الكيانات والعقود الأساسية)
-├── Infrastructure/                         # 2. طبقة البنية التحتية وقواعد البيانات
-├── Application/                            # 3. طبقة التطبيق والخدمات ومنطق الأعمال
-├── Presentation/                           # 4. طبقة العرض ووحدات التحكم والفلاتر
-│
-├── Views/                                  # قوالب Razor للواجهة العامة للمتجر
-├── Areas/Admin/Views/                      # قوالب Razor للوحة إدارة المتجر
-├── wwwroot/                                # الملفات الثابتة المجمعة (CSS, JS, Fonts, Images)
-└── package.json                            # إدارة حزم الواجهة الأمامية وTailwind CSS
+├── .dockerignore                           # Root Docker ignore rules
+├── .env.example                            # Safe environment variables template
+├── .gitattributes                          # Git attributes
+├── .gitignore                              # Comprehensive ignore rules (excluding tests/)
+├── Dockerfile                              # Root container build definition
+├── AlAmwaj.sln                             # Root solution file
+├── README.md                               # Modern GitHub project overview
+└── render.yaml                             # Render Cloud PaaS configuration
 ```
 
 > [!NOTE]
@@ -162,11 +167,14 @@ cp .env.example .env
 
 ### 3. تثبيت حزم الواجهة وتجميع أنماط Tailwind
 ```bash
+cd AlAmwaj
 npm install
 npm run build:css
+cd ..
 ```
 > للمتابعة التلقائية وتحديث التنسيقات لحظياً أثناء التطوير:
 > ```bash
+> cd AlAmwaj
 > npm run watch:css
 > ```
 
@@ -179,7 +187,7 @@ dotnet restore
 dotnet build AlAmwaj.sln
 
 # تشغيل خادم التطوير
-dotnet run
+dotnet run --project AlAmwaj/AlAmwaj.csproj
 ```
 افتح المتصفح على العنوان: `https://localhost:5001` أو `http://localhost:5000`.
 
