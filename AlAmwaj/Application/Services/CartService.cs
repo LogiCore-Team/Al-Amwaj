@@ -69,7 +69,7 @@ public class CartService
                     item.Productid,
                     item.RetailPriceId,
                     item.Quantity,
-                    item.RetailPrice != null ? item.RetailPrice.Price : item.Product.Price))
+                    item.RetailPrice != null ? item.RetailPrice.Price : item.Product.SaudiPrice))
                 .ToListAsync();
 
             return CartStateSummary.Create(items, cartItemId, productId, retailPriceId);

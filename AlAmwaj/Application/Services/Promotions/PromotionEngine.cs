@@ -176,6 +176,13 @@ namespace AlAmwaj.Application.Services.Promotions{
             {
                 activePromotions ??= await GetActivePromotionsAsync(context.BypassCache, cancellationToken);
             }
+
+            var promotionValueCurrencyCode = await GetPromotionValueCurrencyCodeAsync();
+            activePromotions = FilterPromotionsForCurrency(
+                activePromotions,
+                promotionValueCurrencyCode,
+                currencyCode);
+
             decimal grossSubtotal = 0m;
             decimal totalItemDiscounts = 0m;
 
@@ -347,7 +354,7 @@ namespace AlAmwaj.Application.Services.Promotions{
             if (product == null || quantity <= 0)
             {
                 var price = product != null
-                    ? (_inventoryService != null ? _inventoryService.GetUnitPrice(product, retailPrice) : (retailPrice?.Price ?? product.Price))
+                    ? (_inventoryService != null ? _inventoryService.GetCustomerUnitPrice(product, retailPrice) : (retailPrice?.Price ?? product.SaudiPrice))
                     : 0m;
                 return new PromotionResult
                 {
@@ -360,10 +367,14 @@ namespace AlAmwaj.Application.Services.Promotions{
             }
 
             var unitPrice = _inventoryService != null
-                ? _inventoryService.GetUnitPrice(product, retailPrice)
-                : (retailPrice?.Price ?? product.Price);
+                ? _inventoryService.GetCustomerUnitPrice(product, retailPrice)
+                : (retailPrice?.Price ?? product.SaudiPrice);
             var lineGross = RoundMoney(unitPrice * quantity);
             var promotions = activePromotions ?? await GetActivePromotionsAsync(false, cancellationToken);
+            promotions = FilterPromotionsForCurrency(
+                promotions,
+                await GetPromotionValueCurrencyCodeAsync(),
+                CurrencyHelper.CurrencySaudiRiyal);
             var applicablePromos = GetApplicableLinePromotions(product.Id, product.Categoryid, promotions);
 
             if (applicablePromos.Count == 0)
@@ -454,11 +465,10 @@ namespace AlAmwaj.Application.Services.Promotions{
         {
             if (cart == null || cart.Cartitems == null || !cart.Cartitems.Any())
             {
-                var curCode = _settingsService != null ? await _settingsService.GetCurrencyCodeAsync() : CurrencyHelper.ActiveCurrencyCode;
                 return new CartPromotionResult
                 {
-                    CurrencyCode = curCode,
-                    CurrencySymbol = CurrencyHelper.GetSymbol(curCode)
+                    CurrencyCode = CurrencyHelper.CurrencySaudiRiyal,
+                    CurrencySymbol = CurrencyHelper.GetSymbol(CurrencyHelper.CurrencySaudiRiyal)
                 };
             }
 
@@ -470,7 +480,7 @@ namespace AlAmwaj.Application.Services.Promotions{
             CancellationToken cancellationToken = default)
         {
             var result = new CartPromotionResult();
-            var currencyCode = _settingsService != null ? await _settingsService.GetCurrencyCodeAsync() : CurrencyHelper.ActiveCurrencyCode;
+            var currencyCode = CurrencyHelper.CurrencySaudiRiyal;
             result.CurrencyCode = currencyCode;
             result.CurrencySymbol = CurrencyHelper.GetSymbol(currencyCode);
 
@@ -494,8 +504,8 @@ namespace AlAmwaj.Application.Services.Promotions{
 
                 var retailPrice = ci.RetailPrice ?? prod.RetailPrices?.FirstOrDefault(rp => rp.Id == ci.RetailPriceId);
                 var unitPrice = _inventoryService != null
-                    ? _inventoryService.GetUnitPrice(prod, retailPrice)
-                    : (retailPrice?.Price ?? prod.Price);
+                    ? _inventoryService.GetCustomerUnitPrice(prod, retailPrice)
+                    : (retailPrice?.Price ?? prod.SaudiPrice);
 
                 calcItems.Add(new PromotionCalculationLineItem
                 {
@@ -555,10 +565,10 @@ namespace AlAmwaj.Application.Services.Promotions{
             ProductRetailPrice? retailPrice = null,
             CancellationToken cancellationToken = default)
         {
-            var currencyCode = _settingsService != null ? await _settingsService.GetCurrencyCodeAsync() : CurrencyHelper.ActiveCurrencyCode;
+            var currencyCode = CurrencyHelper.CurrencySaudiRiyal;
             var unitPrice = _inventoryService != null
-                ? _inventoryService.GetUnitPrice(product, retailPrice)
-                : (retailPrice?.Price ?? product.Price);
+                ? _inventoryService.GetCustomerUnitPrice(product, retailPrice)
+                : (retailPrice?.Price ?? product.SaudiPrice);
             var promoResult = await CalculateProductDiscountAsync(product, 1, retailPrice, null, cancellationToken);
 
             string? badgeText = null;
@@ -637,6 +647,34 @@ namespace AlAmwaj.Application.Services.Promotions{
             }
 
             return matching.Where(p => p.CanBeCombined).ToList();
+        }
+
+        private async Task<string> GetPromotionValueCurrencyCodeAsync()
+        {
+            return _settingsService != null
+                ? await _settingsService.GetCurrencyCodeAsync()
+                : CurrencyHelper.ActiveCurrencyCode;
+        }
+
+        private static List<Promotion> FilterPromotionsForCurrency(
+            IEnumerable<Promotion> promotions,
+            string promotionValueCurrencyCode,
+            string calculationCurrencyCode)
+        {
+            if (string.Equals(
+                    CurrencyHelper.Normalize(promotionValueCurrencyCode),
+                    CurrencyHelper.Normalize(calculationCurrencyCode),
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                return promotions.ToList();
+            }
+
+            // Promotions do not currently persist their own currency. When the configured
+            // promotion currency differs from the customer transaction currency, only rules
+            // with no monetary operands can be evaluated without inventing a conversion rate.
+            return promotions
+                .Where(promotion => promotion.PromotionType is "Percentage" or "BuyXGetY")
+                .ToList();
         }
 
         private static (decimal discount, int freeQty) EvaluateLinePromotion(

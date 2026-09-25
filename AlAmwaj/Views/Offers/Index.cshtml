@@ -3,7 +3,7 @@
     ViewData["Title"] = "العروض والخصومات | محلات الأمواج";
     var categories = Model.Categories?.ToList() ?? new List<AlAmwaj.Core.Entities.Category>();
     var products = Model.Products?.ToList() ?? new List<AlAmwaj.Core.Entities.Product>();
-    var currencySymbol = AlAmwaj.Application.Helpers.CurrencyHelper.GetActiveCurrencySymbol();
+    var currencyLabel = AlAmwaj.Application.Helpers.CurrencyHelper.GetNameAr(AlAmwaj.Application.Helpers.CurrencyHelper.CurrencySaudiRiyal);
     var activeSpendPromos = ViewBag.ActiveSpendPromotions as List<AlAmwaj.Core.Entities.Promotion>;
 }
 
@@ -35,7 +35,7 @@
             <div class="offers-filter-grid">
                 <!-- Search input -->
                 <div class="offers-search-box">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
                     <input type="text" name="q" value="@Model.SearchQuery" class="offers-search-input" placeholder="ابحث في العروض والمنتجات..." />
                 </div>
 
@@ -52,7 +52,7 @@
                 <select name="promoType" class="offers-select">
                     <option value="">نوع العرض</option>
                     <option value="Percentage" selected="@(Model.PromoType == "Percentage" ? "selected" : null)">خصم نسبة مئوية (%)</option>
-                    <option value="FixedAmount" selected="@(Model.PromoType == "FixedAmount" ? "selected" : null)">خصم مبلغ ثابت (@currencySymbol)</option>
+                    <option value="FixedAmount" selected="@(Model.PromoType == "FixedAmount" ? "selected" : null)">خصم مبلغ ثابت (@currencyLabel)</option>
                     <option value="BuyXGetY" selected="@(Model.PromoType == "BuyXGetY" ? "selected" : null)">اشتر X واحصل Y مجاناً</option>
                     <option value="QuantityPrice" selected="@(Model.PromoType == "QuantityPrice" ? "selected" : null)">سعر خاص للكمية</option>
                 </select>
@@ -72,7 +72,7 @@
                 </button>
 
                 <a asp-controller="Offers" asp-action="Index" class="offers-btn-reset" title="إعادة ضبط الفلاتر">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="inline-size: 1.125rem; block-size: 1.125rem;"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="inline-size: 1.125rem; block-size: 1.125rem;"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>
                 </a>
             </div>
         </form>
@@ -104,19 +104,19 @@
                                 </div>
                             }
 
-                            <h3 class="spend-promo-card__title">@spendPromo.Title</h3>
-                            <p class="spend-promo-card__desc">
-                                @(string.IsNullOrWhiteSpace(spendPromo.Description)
-                                    ? (spendPromo.SpendDiscountType == AlAmwaj.Core.Entities.DiscountValueType.Percentage
+                <h3 class="spend-promo-card__title">@spendPromo.Title</h3>
+                <p class="spend-promo-card__desc">
+                    @(string.IsNullOrWhiteSpace(spendPromo.Description)
+                                        ? (spendPromo.SpendDiscountType == AlAmwaj.Core.Entities.DiscountValueType.Percentage
                                         ? $"احصل على خصم {spendPromo.DiscountValue:0.##}% على إجمالي فاتورة الشراء عند الوصول للحد الأدنى."
-                                        : $"احصل على خصم {spendPromo.DiscountValue:N0} {currencySymbol} على إجمالي فاتورة الشراء عند الوصول للحد الأدنى.")
-                                    : spendPromo.Description)
-                            </p>
+                                        : $"احصل على خصم {spendPromo.DiscountValue:N0} {currencyLabel} على إجمالي فاتورة الشراء عند الوصول للحد الأدنى.")
+                                        : spendPromo.Description)
+                </p>
 
-                            @if (spendPromo.MinimumAmount.HasValue && spendPromo.MinimumAmount > 0)
+                @if (spendPromo.MinimumAmount.HasValue && spendPromo.MinimumAmount > 0)
                             {
                                 <div class="spend-promo-card__min">
-                                    <span>الحد الأدنى للطلب: @spendPromo.MinimumAmount.Value.ToString("N0") @currencySymbol</span>
+                                    <span>الحد الأدنى للطلب: @spendPromo.MinimumAmount.Value.ToString("N0") @currencyLabel</span>
                                 </div>
                             }
                         </div>

@@ -15,7 +15,12 @@
     var imageAlt = hasProductImage
         ? Model.Name
         : $"صورة بديلة لمنتج {Model.Name}";
-    var formattedPrice = Model.Price.ToString("#,##0.##", System.Globalization.CultureInfo.InvariantCulture);
+    var currencyCode = AlAmwaj.Application.Helpers.CurrencyHelper.CurrencySaudiRiyal;
+    var currencyName = AlAmwaj.Application.Helpers.CurrencyHelper.GetNameAr(currencyCode);
+    var formattedPrice = Model.SaudiPrice.ToString("#,##0.##", System.Globalization.CultureInfo.InvariantCulture);
+    var discountedSaudiPrice = Math.Max(0m, Model.SaudiPrice - Model.DiscountAmount);
+    var formattedDiscountedPrice = discountedSaudiPrice.ToString("#,##0.##", System.Globalization.CultureInfo.InvariantCulture);
+    var hasDiscountedPrice = Model.HasPromotion && discountedSaudiPrice < Model.SaudiPrice;
     var categoryName = Model.Category?.Name?.Trim();
     var hasCategory = !string.IsNullOrWhiteSpace(categoryName);
     var footerCategories = ViewData["FooterCategories"] as IEnumerable<AlAmwaj.Core.Entities.Category>
@@ -93,13 +98,28 @@
                 </h1>
 
                 <p class="mt-6 flex flex-wrap items-baseline gap-2 text-[#1A1A1A]"
-                   aria-label="السعر: @formattedPrice @AlAmwaj.Application.Helpers.CurrencyHelper.GetNameAr()">
+                   aria-label="السعر: @(hasDiscountedPrice ? formattedDiscountedPrice : formattedPrice) @currencyName">
                     <span class="sr-only">السعر</span>
-                    <data class="text-xl font-extrabold" value="@Model.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)">
-                        <bdi>@formattedPrice</bdi>
-                    </data>
-                    <span class="text-[13px] font-medium text-[#6B7280]">@AlAmwaj.Application.Helpers.CurrencyHelper.GetNameAr()</span>
+                    @if (hasDiscountedPrice)
+                    {
+                        <data class="text-xl font-extrabold text-[#D93025]" value="@discountedSaudiPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                            <bdi>@formattedDiscountedPrice</bdi>
+                        </data>
+                        <del class="text-sm font-medium text-[#9CA3AF]"><bdi>@formattedPrice</bdi></del>
+                    }
+                    else
+                    {
+                        <data class="text-xl font-extrabold" value="@Model.SaudiPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                            <bdi>@formattedPrice</bdi>
+                        </data>
+                    }
+                    <span class="text-[13px] font-medium text-[#6B7280]">@currencyName</span>
                 </p>
+
+                @if (Model.HasPromotion && !string.IsNullOrWhiteSpace(Model.PromotionTitle))
+                {
+                    <p class="mt-2 text-sm font-semibold text-[#D93025]">@Model.PromotionTitle</p>
+                }
 
                 @if (!string.IsNullOrWhiteSpace(Model.Description))
                 {

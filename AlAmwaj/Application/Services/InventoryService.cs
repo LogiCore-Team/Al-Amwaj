@@ -43,6 +43,11 @@ public class InventoryService : IInventoryService
         return retailPrice?.Price ?? product.Price;
     }
 
+    public decimal GetCustomerUnitPrice(Product product, ProductRetailPrice? retailPrice)
+    {
+        return retailPrice?.Price ?? product.SaudiPrice;
+    }
+
     public string FormatAvailableQuantity(Product product, ProductRetailPrice? retailPrice, int availableQuantity)
     {
         var usesPackages = retailPrice != null ||

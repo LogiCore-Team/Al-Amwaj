@@ -18,15 +18,18 @@ public class OffersController : Controller
     private readonly ProductService _productService;
     private readonly IPromotionEngine _promotionEngine;
     private readonly NeondbContext _context;
+    private readonly StoreSettingsService _storeSettingsService;
 
     public OffersController(
         ProductService productService,
         IPromotionEngine promotionEngine,
-        NeondbContext context)
+        NeondbContext context,
+        StoreSettingsService storeSettingsService)
     {
         _productService = productService;
         _promotionEngine = promotionEngine;
         _context = context;
+        _storeSettingsService = storeSettingsService;
     }
 
     [HttpGet]
@@ -69,8 +72,8 @@ public class OffersController : Controller
         {
             "newest" => query.OrderByDescending(p => p.Createdat),
             "discount_desc" => query.OrderByDescending(p => p.DiscountAmount),
-            "price_asc" => query.OrderBy(p => p.FinalPrice),
-            "price_desc" => query.OrderByDescending(p => p.FinalPrice),
+            "price_asc" => query.OrderBy(p => Math.Max(0m, p.SaudiPrice - p.DiscountAmount)),
+            "price_desc" => query.OrderByDescending(p => Math.Max(0m, p.SaudiPrice - p.DiscountAmount)),
             _ => query.OrderBy(p => p.PromotionPriority ?? int.MaxValue).ThenByDescending(p => p.DiscountAmount)
         };
 
@@ -85,7 +88,13 @@ public class OffersController : Controller
             .ToList();
 
         var activePromos = await _promotionEngine.GetActivePromotionsAsync(false, cancellationToken);
-        ViewBag.ActiveSpendPromotions = activePromos.Where(p => p.PromotionType == "SpendAmount").ToList();
+        var promotionValueCurrency = await _storeSettingsService.GetCurrencyCodeAsync();
+        ViewBag.ActiveSpendPromotions = string.Equals(
+            promotionValueCurrency,
+            CurrencyHelper.CurrencySaudiRiyal,
+            StringComparison.OrdinalIgnoreCase)
+            ? activePromos.Where(p => p.PromotionType == "SpendAmount").ToList()
+            : [];
 
         var viewModel = new OffersViewModel
         {

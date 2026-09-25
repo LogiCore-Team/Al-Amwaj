@@ -173,6 +173,7 @@ public sealed class StorefrontCacheService : IStorefrontCacheService
             product.Name,
             product.Description,
             product.Price,
+            product.SaudiPrice,
             product.Stockquantity,
             product.StockUnit,
             product.VolumeMl,

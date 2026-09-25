@@ -25,17 +25,20 @@ public class PromotionsController : Controller
     private readonly Image _imageService;
     private readonly IWebHostEnvironment _webHostEnvironment;
     private readonly IPromotionEngine _promotionEngine;
+    private readonly StoreSettingsService _storeSettingsService;
 
     public PromotionsController(
         NeondbContext context,
         Image imageService,
         IWebHostEnvironment webHostEnvironment,
-        IPromotionEngine promotionEngine)
+        IPromotionEngine promotionEngine,
+        StoreSettingsService storeSettingsService)
     {
         _context = context;
         _imageService = imageService;
         _webHostEnvironment = webHostEnvironment;
         _promotionEngine = promotionEngine;
+        _storeSettingsService = storeSettingsService;
     }
 
     // GET: Admin/Promotions
@@ -678,13 +681,18 @@ public class PromotionsController : Controller
             .Include(p => p.Category)
             .OrderBy(p => p.Name)
             .ToListAsync();
+        var currencyCode = await _storeSettingsService.GetCurrencyCodeAsync();
+        var useSaudiPrices = string.Equals(
+            currencyCode,
+            CurrencyHelper.CurrencySaudiRiyal,
+            StringComparison.OrdinalIgnoreCase);
 
         return products.Select(p => new ProductSelectOption
         {
             Id = p.Id,
             Name = p.Name,
             Brand = p.Brand,
-            Price = p.Price,
+            Price = useSaudiPrices ? p.SaudiPrice : p.Price,
             CategoryName = p.Category?.Name,
             ImageUrl = p.Imageurl,
             IsSelected = selectedIds.Contains(p.Id)

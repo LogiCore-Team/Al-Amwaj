@@ -11,15 +11,18 @@ public class ProductsController : Controller
 {
     private readonly NeondbContext _context;
     private readonly ProductCatalogService _catalogService;
+    private readonly ProductService _productService;
     private readonly ICapabilityEvaluator _capabilityEvaluator;
 
     public ProductsController(
         NeondbContext context,
         ProductCatalogService catalogService,
+        ProductService productService,
         ICapabilityEvaluator capabilityEvaluator)
     {
         _context = context;
         _catalogService = catalogService;
+        _productService = productService;
         _capabilityEvaluator = capabilityEvaluator;
     }
 
@@ -73,6 +76,7 @@ public class ProductsController : Controller
             foreach (var product in model.Products)
                 product.RetailPrices = [];
         }
+        await _productService.AttachPromotionsDataAsync(model.Products, cancellationToken);
         return View(model);
     }
 
@@ -97,6 +101,7 @@ public class ProductsController : Controller
         product.RetailPrices = _capabilityEvaluator.IsFeatureEnabled(CapabilityFeatureCodes.RetailSelling)
             ? ProductRetailAvailability.GetCustomerUsablePrices(product).ToList()
             : [];
+        await _productService.AttachPromotionDataAsync(product, cancellationToken: HttpContext.RequestAborted);
         ViewData["FooterCategories"] = await _catalogService.GetCategoriesAsync(HttpContext.RequestAborted);
         return View(product);
     }
@@ -130,6 +135,8 @@ public class ProductsController : Controller
                 orderedProducts.Add(p);
             }
         }
+
+        await _productService.AttachPromotionsDataAsync(orderedProducts, HttpContext.RequestAborted);
 
         return PartialView("_RecentlyViewedCard", orderedProducts);
     }
