@@ -5,14 +5,8 @@ using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Logging.Abstractions;
-using AlAmwaj.Core.Capabilities;
-using AlAmwaj.Filters;
-using AlAmwaj.Integration.Capabilities;
-using AlAmwaj.Models;
-using AlAmwaj.Services.Integration;
-using AlAmwaj.Services.Promotions;
-using AdminPromotionsController = AlAmwaj.Areas.Admin.Controllers.PromotionsController;
-using StorefrontOffersController = AlAmwaj.Controllers.OffersController;
+using AdminPromotionsController = AlAmwaj.Presentation.Areas.Admin.Controllers.PromotionsController;
+using StorefrontOffersController = AlAmwaj.Presentation.Controllers.OffersController;
 using Xunit;
 
 namespace AlAmwaj.Capabilities.Tests;

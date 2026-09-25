@@ -1,4 +1,4 @@
-@model AlAmwaj.Models.UsersDatabase.User
+@model AlAmwaj.Core.Entities.Users.User
 @inject AlAmwaj.Core.Capabilities.ICapabilityEvaluator CapabilityEvaluator
 @{
     ViewData["Title"] = $"تفاصيل المستخدم #{Model.Id}";
@@ -347,3 +347,4 @@
     <script src="~/js/admin/users/details.js" asp-append-version="true"></script>
     <script src="~/js/admin/users/block.js" asp-append-version="true"></script>
 }
+

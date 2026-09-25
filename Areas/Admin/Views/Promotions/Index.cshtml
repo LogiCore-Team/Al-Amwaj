@@ -1,10 +1,10 @@
-@model AlAmwaj.Models.Admin.PromotionListViewModel
+@model AlAmwaj.Presentation.ViewModels.Admin.PromotionListViewModel
 @{
     ViewData["Title"] = "العروض والخصومات";
     ViewData["AdminPageTitle"] = "العروض والخصومات";
     ViewData["AdminPageDescription"] = "أنشئ وأدر العروض الترويجية والخصومات، وحدد المنتجات والتصنيفات المستهدفة وفترات الصلاحية.";
     var iconSprite = Url.Content("~/images/icons/lucide-admin.svg?v=c6698be8f36d");
-    var currencySymbol = AlAmwaj.Services.CurrencyHelper.GetActiveCurrencySymbol();
+    var currencySymbol = AlAmwaj.Application.Helpers.CurrencyHelper.GetActiveCurrencySymbol();
 }
 
 @section Styles {
@@ -347,3 +347,4 @@
 @section Scripts {
     <script src="~/js/pages/admin-promotions.js" asp-append-version="true"></script>
 }
+

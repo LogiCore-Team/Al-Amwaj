@@ -1,4 +1,4 @@
-@model AlAmwaj.Models.Admin.SalesDayLedgerViewModel
+@model AlAmwaj.Presentation.ViewModels.Admin.SalesDayLedgerViewModel
 @inject AlAmwaj.Core.Capabilities.ICapabilityEvaluator CapabilityEvaluator
 @{
     ViewData["Title"] = $"دفتر اليوم - {Model.SalesDay.Date:yyyy/MM/dd}";
@@ -510,3 +510,4 @@
         }
     </script>
 }
+

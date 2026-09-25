@@ -1,6 +1,6 @@
-@using AlAmwaj.Models.Admin
+@using AlAmwaj.Presentation.ViewModels.Admin
 @model AdminProductImagesInputViewModel
-@inject Microsoft.Extensions.Options.IOptions<AlAmwaj.Services.ImageProcessingOptions> ImageOptions
+@inject Microsoft.Extensions.Options.IOptions<AlAmwaj.Infrastructure.External.Storage.ImageProcessingOptions> ImageOptions
 @{
     var sprite = Url.Content("~/images/icons/lucide-admin.svg?v=c6698be8f36d");
     var prefix = ViewData.TemplateInfo.HtmlFieldPrefix;
@@ -46,3 +46,4 @@
         <article class="admin-image-item" data-image-item data-image-kind="new"><div class="admin-image-item__preview"><img alt="معاينة صورة جديدة" width="600" height="600" loading="lazy" decoding="async" /></div><div class="admin-image-item__badge" data-primary-badge hidden>الصورة الرئيسية</div><div class="admin-image-item__controls"><button type="button" class="admin-icon-button" data-make-primary aria-label="تعيين كصورة رئيسية"><svg aria-hidden="true"><use href="@(sprite)#star"></use></svg></button><button type="button" class="admin-icon-button" data-move-before aria-label="تحريك الصورة إلى موضع سابق"><svg aria-hidden="true"><use href="@(sprite)#arrow-up"></use></svg></button><button type="button" class="admin-icon-button" data-move-after aria-label="تحريك الصورة إلى موضع لاحق"><svg aria-hidden="true"><use href="@(sprite)#arrow-down"></use></svg></button><button type="button" class="admin-icon-button admin-icon-button--danger" data-remove-image aria-label="إزالة الصورة"><svg aria-hidden="true"><use href="@(sprite)#trash-2"></use></svg></button></div></article>
     </template>
 </section>
+

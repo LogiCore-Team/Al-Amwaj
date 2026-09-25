@@ -1,10 +1,10 @@
-@model AlAmwaj.Models.Admin.PromotionFormVM
+@model AlAmwaj.Presentation.ViewModels.Admin.PromotionFormVM
 @{
     ViewData["Title"] = "تعديل العرض الترويجي";
     ViewData["AdminPageTitle"] = "تعديل العرض";
     ViewData["AdminPageDescription"] = "قم بتعديل بيانات العرض، الشروط، النطاق المستهدف، أو فترة الصلاحية.";
     var iconSprite = Url.Content("~/images/icons/lucide-admin.svg?v=c6698be8f36d");
-    var currencySymbol = AlAmwaj.Services.CurrencyHelper.GetActiveCurrencySymbol();
+    var currencySymbol = AlAmwaj.Application.Helpers.CurrencyHelper.GetActiveCurrencySymbol();
 }
 
 @section Styles {
@@ -448,3 +448,4 @@
     <partial name="_ValidationScriptsPartial" />
     <script src="~/js/pages/admin-promotions.js" asp-append-version="true"></script>
 }
+

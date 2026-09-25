@@ -1,4 +1,4 @@
-@model AlAmwaj.Models.ProductsCatalogViewModel
+@model AlAmwaj.Presentation.ViewModels.Storefront.ProductsCatalogViewModel
 @{
     var searchTerm = Model.Request.Search?.Trim();
     var hasSearch = !string.IsNullOrWhiteSpace(searchTerm);
@@ -134,3 +134,4 @@
 </section>
 
 <partial name="_Footer" model="Model.Categories" />
+

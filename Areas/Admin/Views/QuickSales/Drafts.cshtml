@@ -1,8 +1,8 @@
-@model List<AlAmwaj.Models.Sale>
+@model List<AlAmwaj.Core.Entities.Sale>
 @inject AlAmwaj.Core.Capabilities.ICapabilityEvaluator CapabilityEvaluator
 @{
     ViewData["Title"] = "مسودات المبيعات";
-    var openSalesDay = ViewBag.OpenSalesDay as AlAmwaj.Models.SalesDay;
+    var openSalesDay = ViewBag.OpenSalesDay as AlAmwaj.Core.Entities.SalesDay;
     var cashierEnabled = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.PosCashier);
     var invoicesEnabled = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.PosInvoices);
 }
@@ -121,3 +121,4 @@
         </div>
     }
 </div>
+

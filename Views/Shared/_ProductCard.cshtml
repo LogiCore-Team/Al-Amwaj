@@ -1,4 +1,4 @@
-@model AlAmwaj.Models.Product
+@model AlAmwaj.Core.Entities.Product
 @using AlAmwaj.Services
 @{
     var isAvailable = ProductRetailAvailability.IsSellable(Model);
@@ -172,4 +172,5 @@
         </button>
     </div>
 </article>
+
 
