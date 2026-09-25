@@ -1,4 +1,4 @@
-@model AlAmwaj.Models.Product
+@model AlAmwaj.Core.Entities.Product
 @using AlAmwaj.Services
 @{
     var isAvailable = ProductRetailAvailability.IsSellable(Model);
@@ -18,8 +18,8 @@
     var formattedPrice = Model.Price.ToString("#,##0.##", System.Globalization.CultureInfo.InvariantCulture);
     var categoryName = Model.Category?.Name?.Trim();
     var hasCategory = !string.IsNullOrWhiteSpace(categoryName);
-    var footerCategories = ViewData["FooterCategories"] as IEnumerable<AlAmwaj.Models.Category>
-        ?? Enumerable.Empty<AlAmwaj.Models.Category>();
+    var footerCategories = ViewData["FooterCategories"] as IEnumerable<AlAmwaj.Core.Entities.Category>
+        ?? Enumerable.Empty<AlAmwaj.Core.Entities.Category>();
 
     ViewData["Title"] = Model.Name;
 }
@@ -144,3 +144,4 @@
 </section>
 
 <partial name="_Footer" model="footerCategories" />
+

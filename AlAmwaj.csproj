@@ -13,7 +13,6 @@
     <Compile Remove="tests\admin-product-edit\**\*.cs" />
     <Compile Remove="tests\dh03\**\*.cs" />
     <Compile Remove="tests\image-storage\**\*.cs" />
-    <Compile Remove="Database\Baseline\Archive\StoreMigrationsPreBaseline\**\*.cs" />
   </ItemGroup>
 
   <ItemGroup>

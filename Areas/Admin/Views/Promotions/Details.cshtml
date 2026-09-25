@@ -1,11 +1,11 @@
-@model AlAmwaj.Models.Admin.PromotionDetailsVM
+@model AlAmwaj.Presentation.ViewModels.Admin.PromotionDetailsVM
 @{
     ViewData["Title"] = "تفاصيل العرض الترويجي";
     ViewData["AdminPageTitle"] = "تفاصيل العرض";
     ViewData["AdminPageDescription"] = "عرض شامل لمواصفات العرض، الشروط، النطاق المستهدف، والمنتجات أو التصنيفات المرتبطة.";
     var promo = Model.Promotion;
     var iconSprite = Url.Content("~/images/icons/lucide-admin.svg?v=c6698be8f36d");
-    var currencySymbol = AlAmwaj.Services.CurrencyHelper.GetActiveCurrencySymbol();
+    var currencySymbol = AlAmwaj.Application.Helpers.CurrencyHelper.GetActiveCurrencySymbol();
 
     var statusBadgeClass = Model.StatusKey switch
     {
@@ -111,7 +111,7 @@
                     else if (promo.PromotionType == "SpendAmount")
                     {
                         <span class="discount-pill discount-pill--percent" style="font-size: 1rem;">
-                            عند الشراء بـ @((promo.MinimumAmount ?? 0).ToString("N0")) @currencySymbol احصل على @promo.DiscountValue.ToString("0.##") @(promo.SpendDiscountType == AlAmwaj.Models.DiscountValueType.Percentage ? "%" : currencySymbol)
+                            عند الشراء بـ @((promo.MinimumAmount ?? 0).ToString("N0")) @currencySymbol احصل على @promo.DiscountValue.ToString("0.##") @(promo.SpendDiscountType == AlAmwaj.Core.Entities.DiscountValueType.Percentage ? "%" : currencySymbol)
                         </span>
                     }
                 </div>
@@ -234,3 +234,4 @@
         </div>
     }
 </section>
+

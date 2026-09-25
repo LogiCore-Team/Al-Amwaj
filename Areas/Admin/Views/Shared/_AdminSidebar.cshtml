@@ -1,5 +1,5 @@
 @inject AlAmwaj.Core.Capabilities.ICapabilityEvaluator CapabilityEvaluator
-@inject AlAmwaj.Services.Integration.ISiteAccessDecisionService SiteDecisionService
+@inject AlAmwaj.Infrastructure.Integration.Services.ISiteAccessDecisionService SiteDecisionService
 @{
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
     var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
@@ -18,7 +18,7 @@
     var settingsEnabled = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.StoreSettings);
     var auditLogEnabled = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.StoreAuditLog);
     var offerManagementEnabled = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.OfferManagement);
-    var storefrontDecision = await SiteDecisionService.DecideAsync(AlAmwaj.Integration.SiteState.SiteAccessSurface.Storefront, User);
+    var storefrontDecision = await SiteDecisionService.DecideAsync(AlAmwaj.Infrastructure.Integration.SiteState.SiteAccessSurface.Storefront, User);
     var iconSprite = Url.Content("~/images/icons/lucide-admin.svg?v=c6698be8f36d");
 }
 

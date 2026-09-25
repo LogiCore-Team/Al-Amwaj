@@ -1,4 +1,4 @@
-@using AlAmwaj.Models.Admin
+@using AlAmwaj.Presentation.ViewModels.Admin
 @model AdminProductEditorViewModel
 @{
     var primary = Model.ProductImages.ExistingImages.FirstOrDefault(image => image.IsPrimary)?.ImageReference;
@@ -9,3 +9,4 @@
     <div class="admin-product-preview__frame"><img src="@(primary ?? placeholder)" data-product-primary-preview data-fallback="@placeholder" alt="معاينة صورة المنتج الرئيسية" width="600" height="600" loading="lazy" decoding="async" /></div>
     <p>المعاينة ثابتة لعرض الصورة فقط، وليست بطاقة منتج في المتجر.</p>
 </aside>
+

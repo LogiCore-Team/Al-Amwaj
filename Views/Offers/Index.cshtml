@@ -1,10 +1,10 @@
-@model AlAmwaj.Models.OffersViewModel
+@model AlAmwaj.Presentation.ViewModels.Storefront.OffersViewModel
 @{
     ViewData["Title"] = "العروض والخصومات | محلات الأمواج";
-    var categories = Model.Categories?.ToList() ?? new List<AlAmwaj.Models.Category>();
-    var products = Model.Products?.ToList() ?? new List<AlAmwaj.Models.Product>();
-    var currencySymbol = AlAmwaj.Services.CurrencyHelper.GetActiveCurrencySymbol();
-    var activeSpendPromos = ViewBag.ActiveSpendPromotions as List<AlAmwaj.Models.Promotion>;
+    var categories = Model.Categories?.ToList() ?? new List<AlAmwaj.Core.Entities.Category>();
+    var products = Model.Products?.ToList() ?? new List<AlAmwaj.Core.Entities.Product>();
+    var currencySymbol = AlAmwaj.Application.Helpers.CurrencyHelper.GetActiveCurrencySymbol();
+    var activeSpendPromos = ViewBag.ActiveSpendPromotions as List<AlAmwaj.Core.Entities.Promotion>;
 }
 
 @section Styles {
@@ -107,7 +107,7 @@
                             <h3 class="spend-promo-card__title">@spendPromo.Title</h3>
                             <p class="spend-promo-card__desc">
                                 @(string.IsNullOrWhiteSpace(spendPromo.Description)
-                                    ? (spendPromo.SpendDiscountType == AlAmwaj.Models.DiscountValueType.Percentage
+                                    ? (spendPromo.SpendDiscountType == AlAmwaj.Core.Entities.DiscountValueType.Percentage
                                         ? $"احصل على خصم {spendPromo.DiscountValue:0.##}% على إجمالي فاتورة الشراء عند الوصول للحد الأدنى."
                                         : $"احصل على خصم {spendPromo.DiscountValue:N0} {currencySymbol} على إجمالي فاتورة الشراء عند الوصول للحد الأدنى.")
                                     : spendPromo.Description)
@@ -200,3 +200,4 @@
 @section Scripts {
     <script src="~/js/pages/offers.js" asp-append-version="true"></script>
 }
+

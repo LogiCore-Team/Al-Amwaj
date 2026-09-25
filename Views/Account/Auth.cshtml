@@ -1,4 +1,4 @@
-@model AlAmwaj.Controllers.AccountController.LoginModel
+@model AlAmwaj.Presentation.Controllers.AccountController.LoginModel
 @{
     Layout = "~/Views/Shared/_AdminAuthLayout.cshtml";
     var returnUrl = ViewData["ReturnUrl"]?.ToString() ?? "/Admin";
@@ -110,3 +110,4 @@
 @section Scripts {
     <script src="~/js/pages/admin-auth.js" asp-append-version="true" defer></script>
 }
+

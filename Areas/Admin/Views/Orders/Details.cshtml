@@ -1,11 +1,11 @@
-@model AlAmwaj.Models.Order
+@model AlAmwaj.Core.Entities.Order
 @using AlAmwaj.Services
 @inject DealingAPI DealingApiService
 @inject AlAmwaj.Core.Capabilities.ICapabilityEvaluator CapabilityEvaluator
 @{
     ViewData["Title"] = $"تفاصيل الطلب #{Model.Id}";
 
-    var items = Model.Orderitems?.ToList() ?? new List<AlAmwaj.Models.Orderitem>();
+    var items = Model.Orderitems?.ToList() ?? new List<AlAmwaj.Core.Entities.Orderitem>();
     var itemCount = items.Sum(item => item.Quantity);
     var subtotal = items.Sum(item => item.Quantity * item.Unitprice);
     var totalAdjustment = Model.Totalamount - subtotal;
@@ -559,3 +559,4 @@
 @section Scripts {
     <script src="~/js/admin/orders/details.js" asp-append-version="true" defer></script>
 }
+

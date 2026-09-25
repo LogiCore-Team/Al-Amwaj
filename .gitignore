@@ -15,3 +15,15 @@ node_modules/
 .env.local
 .env.*.local
 *.env
+
+# AI & IDE Local Tools
+.codex/
+.vscode/
+artifacts/
+
+# Build & Runtime Logs
+*.log
+logs/
+App_Data/logs/
+.DS_Store
+Thumbs.db
