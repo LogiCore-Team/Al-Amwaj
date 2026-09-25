@@ -17,6 +17,13 @@ public partial class NeondbContext : DbContext, IDataProtectionKeyContext
     {
     }
 
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    {
+        base.OnConfiguring(optionsBuilder);
+        optionsBuilder.ConfigureWarnings(w =>
+            w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
+    }
+
     public virtual DbSet<DataProtectionKey> DataProtectionKeys { get; set; } = null!;
 
     public virtual DbSet<Cart> Carts { get; set; }
