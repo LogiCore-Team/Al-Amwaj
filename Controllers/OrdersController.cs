@@ -8,6 +8,7 @@ using AlAmwaj.Models;
 using AlAmwaj.Services;
 using System.Security.Claims;
 using AlAmwaj.Core.Capabilities;
+using AlAmwaj.Services.Promotions;
 
 namespace AlAmwaj.Controllers;
 
@@ -27,6 +28,7 @@ public class OrdersController : Controller
     private readonly ILogger<OrdersController> _logger;
     private readonly ReceiptStorageService _receiptStorage;
     private readonly ICapabilityEvaluator _capabilityEvaluator;
+    private readonly IPromotionEngine? _promotionEngine;
 
     public OrdersController(
         OrderService orderService,
@@ -38,7 +40,8 @@ public class OrdersController : Controller
         UsersDbContext users,
         ILogger<OrdersController> logger,
         ReceiptStorageService receiptStorage,
-        ICapabilityEvaluator capabilityEvaluator)
+        ICapabilityEvaluator capabilityEvaluator,
+        IPromotionEngine? promotionEngine = null)
     {
         _context = context;
         _orderService = orderService;
@@ -50,6 +53,7 @@ public class OrdersController : Controller
         _logger = logger;
         _receiptStorage = receiptStorage;
         _capabilityEvaluator = capabilityEvaluator;
+        _promotionEngine = promotionEngine;
     }
 
     [HttpGet]
@@ -93,6 +97,12 @@ public class OrdersController : Controller
             ViewData["CheckoutDraftJson"] = draftJson;
         }
 
+        if (_promotionEngine != null)
+        {
+            var promoResult = await _promotionEngine.CalculateCartDiscountAsync(cart);
+            ViewBag.PromotionResult = promoResult;
+        }
+
         return View(await BuildCheckoutViewModelAsync(cart));
     }
 
@@ -126,6 +136,12 @@ public class OrdersController : Controller
         {
             if (IsAjaxRequest())
                 return ValidationProblem(ModelState);
+
+            if (_promotionEngine != null)
+            {
+                var promoResult = await _promotionEngine.CalculateCartDiscountAsync(cart);
+                ViewBag.PromotionResult = promoResult;
+            }
 
             await PopulateCheckoutPaymentMethodsAsync(model);
             return View("Checkout", model);

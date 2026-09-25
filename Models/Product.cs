@@ -54,4 +54,6 @@ public partial class Product
     public virtual ICollection<ProductRetailPrice> RetailPrices { get; set; } = new List<ProductRetailPrice>();
 
     public virtual ICollection<SaleItem> SaleItems { get; set; } = new List<SaleItem>();
+
+    public virtual ICollection<PromotionProduct> PromotionProducts { get; set; } = new List<PromotionProduct>();
 }

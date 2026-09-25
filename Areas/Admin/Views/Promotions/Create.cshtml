@@ -1,0 +1,439 @@
+@model AlAmwaj.Models.Admin.PromotionFormVM
+@{
+    ViewData["Title"] = "إضافة عرض جديد";
+    ViewData["AdminPageTitle"] = "إضافة عرض جديد";
+    ViewData["AdminPageDescription"] = "قم بتعبئة تفاصيل العرض واختيار نوع الخصم والنطاق المستهدف وفترة الصلاحية.";
+    var iconSprite = Url.Content("~/images/icons/lucide-admin.svg?v=c6698be8f36d");
+    var currencySymbol = AlAmwaj.Services.CurrencyHelper.GetActiveCurrencySymbol();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/admin-promotions.css" asp-append-version="true" />
+}
+
+@section Breadcrumb {
+    <span aria-hidden="true">/</span>
+    <a asp-action="Index">العروض والخصومات</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">إضافة عرض جديد</span>
+}
+
+<section class="admin-promotions">
+    <div class="admin-promotions__heading">
+        <partial name="_AdminPageHeader" />
+        <div>
+            <a asp-action="Index" class="admin-button admin-button--secondary">
+                <svg aria-hidden="true" focusable="false"><use href="@(iconSprite)#chevron-right"></use></svg>
+                <span>العودة للقائمة</span>
+            </a>
+        </div>
+    </div>
+
+    <form asp-action="Create" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="ModelOnly" style="color: #D93025; margin-block-end: 1rem; font-weight: 600;"></div>
+
+        <!-- 1. GENERAL INFORMATION -->
+        <div class="promo-card">
+            <h3 class="promo-card__title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="inline-size: 1.25rem; block-size: 1.25rem; color: #1B5FA8;"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                <span>البيانات الأساسية للعرض</span>
+            </h3>
+
+            <div class="promo-form-grid">
+                <div class="col-8">
+                    <label asp-for="Title" class="form-label">عنوان العرض <span style="color:#D93025;">*</span></label>
+                    <input asp-for="Title" class="form-control" placeholder="مثال: خصم الصيف الكبير 20%" />
+                    <span asp-validation-for="Title" style="color:#D93025; font-size:0.8125rem;"></span>
+                </div>
+
+                <div class="col-4">
+                    <label asp-for="BannerFile" class="form-label">صورة البانر (اختياري)</label>
+                    <input asp-for="BannerFile" type="file" class="form-control" accept="image/*" />
+                    <span asp-validation-for="BannerFile" style="color:#D93025; font-size:0.8125rem;"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="Description" class="form-label">وصف العرض</label>
+                    <textarea asp-for="Description" class="form-control" rows="3" placeholder="اكتب تفاصيل وشروط العرض هنا..."></textarea>
+                    <span asp-validation-for="Description" style="color:#D93025; font-size:0.8125rem;"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. PROMOTION TYPE & VALUES -->
+        <div class="promo-card">
+            <h3 class="promo-card__title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="inline-size: 1.25rem; block-size: 1.25rem; color: #1B5FA8;"><use href="@(iconSprite)#badge-percent"></use></svg>
+                <span>نوع العرض وقيمة الخصم</span>
+            </h3>
+
+            <div class="promo-form-grid">
+                <div class="col-6">
+                    <label asp-for="PromotionType" class="form-label">نوع الخصم / العرض <span style="color:#D93025;">*</span></label>
+                    <select asp-for="PromotionType" class="form-select" id="promotionTypeSelect">
+                        <option value="Percentage">خصم نسبة مئوية (%)</option>
+                        <option value="FixedAmount">خصم مبلغ ثابت (@currencySymbol)</option>
+                        <option value="BuyXGetY">اشتر X واحصل على Y مجاناً</option>
+                        <option value="QuantityPrice">سعر خاص عند شراء كمية محددة</option>
+                        <option value="SpendAmount">خصم عند الوصول لمبلغ شراء محدد</option>
+                    </select>
+                </div>
+
+                <div class="col-6" id="discountValueGroup">
+                    <label asp-for="DiscountValue" class="form-label" id="discountValueLabel">قيمة الخصم <span style="color:#D93025;">*</span></label>
+                    <input asp-for="DiscountValue" class="form-control" type="number" step="0.01" />
+                    <span asp-validation-for="DiscountValue" style="color:#D93025; font-size:0.8125rem;"></span>
+                </div>
+
+                <div class="col-6 hidden" id="minimumAmountGroup">
+                    <label asp-for="MinimumAmount" class="form-label">الحد الأدنى لمبلغ الشراء (@currencySymbol)</label>
+                    <input asp-for="MinimumAmount" class="form-control" type="number" step="0.01" placeholder="مثال: 5000" />
+                    <span asp-validation-for="MinimumAmount" style="color:#D93025; font-size:0.8125rem;"></span>
+                </div>
+
+                <div class="col-6 hidden" id="spendDiscountTypeGroup">
+                    <label asp-for="SpendDiscountType" class="form-label">نوع خصم حد الشراء</label>
+                    <select asp-for="SpendDiscountType" class="form-select">
+                        <option value="FixedAmount">مبلغ ثابت (@currencySymbol)</option>
+                        <option value="Percentage">نسبة مئوية (%)</option>
+                    </select>
+                </div>
+
+                <div class="col-3 hidden" id="buyQtyGroup">
+                    <label asp-for="BuyQuantity" class="form-label">الكمية المطلوبة (X)</label>
+                    <input asp-for="BuyQuantity" class="form-control" type="number" placeholder="مثال: 2" />
+                    <span asp-validation-for="BuyQuantity" style="color:#D93025; font-size:0.8125rem;"></span>
+                </div>
+                <div class="col-3 hidden" id="freeQtyGroup">
+                    <label asp-for="FreeQuantity" class="form-label">الكمية المجانية (Y)</label>
+                    <input asp-for="FreeQuantity" class="form-control" type="number" placeholder="مثال: 1" />
+                    <span asp-validation-for="FreeQuantity" style="color:#D93025; font-size:0.8125rem;"></span>
+                </div>
+
+                <div class="col-6 hidden" id="offerPriceGroup">
+                    <label asp-for="OfferPrice" class="form-label" id="offerPriceLabel">سعر العرض الإجمالي (@currencySymbol)</label>
+                    <input asp-for="OfferPrice" class="form-control" type="number" step="0.01" placeholder="مثال: 15000" />
+                    <span asp-validation-for="OfferPrice" style="color:#D93025; font-size:0.8125rem;"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. TARGETING SECTION -->
+        <div class="promo-card">
+            <h3 class="promo-card__title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="inline-size: 1.25rem; block-size: 1.25rem; color: #1B5FA8;"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/></svg>
+                <span>النطاق المستهدف للعرض</span>
+            </h3>
+
+            <div class="target-options-grid">
+                <!-- All Store -->
+                <div class="target-option-card @(Model.TargetType == "All" ? "active" : "")" data-target="All">
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-weight: 700; color: #0A2A50;">
+                        <input type="radio" asp-for="TargetType" value="All" id="targetAll" />
+                        <span>🏪 المتجر بالكامل</span>
+                    </label>
+                    <p style="margin: 0.5rem 0 0 0; color: #6B7280; font-size: 0.8125rem;">يطبق العرض على كافة المنتجات والتصنيفات في المتجر.</p>
+                </div>
+
+                <!-- Products -->
+                <div class="target-option-card @(Model.TargetType == "Products" ? "active" : "")" data-target="Products">
+                    <div style="display: flex; align-items: center; justify-content: space-between;">
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-weight: 700; color: #0A2A50;">
+                            <input type="radio" asp-for="TargetType" value="Products" id="targetProducts" />
+                            <span>📦 منتجات محددة</span>
+                        </label>
+                        <span class="promo-badge promo-badge--target-prod" id="targetProductsCardBadge">0 محدد</span>
+                    </div>
+                    <p style="margin: 0.5rem 0 0 0; color: #6B7280; font-size: 0.8125rem;">حدد منتجات معينة من الكتالوج لتطبيق العرض عليها.</p>
+                    <div style="margin-block-start: 0.75rem; border-block-start: 1px solid #E3E9EF; padding-block-start: 0.75rem;">
+                        <button type="button" class="admin-button admin-button--secondary" style="inline-size: 100%; min-block-size: 2.25rem; font-size: 0.8125rem;" data-open-modal="productSelectModal">
+                            <svg aria-hidden="true" focusable="false"><use href="@(iconSprite)#plus"></use></svg>
+                            <span>اختيار المنتجات</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Categories -->
+                <div class="target-option-card @(Model.TargetType == "Categories" ? "active" : "")" data-target="Categories">
+                    <div style="display: flex; align-items: center; justify-content: space-between;">
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-weight: 700; color: #0A2A50;">
+                            <input type="radio" asp-for="TargetType" value="Categories" id="targetCategories" />
+                            <span>🏷️ تصنيفات محددة</span>
+                        </label>
+                        <span class="promo-badge promo-badge--target-cat" id="targetCategoriesCardBadge">0 محدد</span>
+                    </div>
+                    <p style="margin: 0.5rem 0 0 0; color: #6B7280; font-size: 0.8125rem;">يطبق العرض على كافة منتجات التصنيفات المحددة.</p>
+                    <div style="margin-block-start: 0.75rem; border-block-start: 1px solid #E3E9EF; padding-block-start: 0.75rem;">
+                        <button type="button" class="admin-button admin-button--secondary" style="inline-size: 100%; min-block-size: 2.25rem; font-size: 0.8125rem;" data-open-modal="categorySelectModal">
+                            <svg aria-hidden="true" focusable="false"><use href="@(iconSprite)#plus"></use></svg>
+                            <span>اختيار التصنيفات</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <span asp-validation-for="SelectedProductIds" style="color:#D93025; font-size:0.8125rem; display:block; margin-block-end:0.5rem;"></span>
+            <span asp-validation-for="SelectedCategoryIds" style="color:#D93025; font-size:0.8125rem; display:block; margin-block-end:0.5rem;"></span>
+
+            <!-- Selected Products Summary Panel -->
+            <div id="productPickerContainer" class="hidden">
+                <div style="padding: 1rem; border: 1px solid #E3E9EF; border-radius: 0.5rem; background: #F6F9FC; margin-block-end: 1rem;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; border-block-end: 1px solid #E3E9EF; padding-block-end: 0.75rem; margin-block-end: 0.75rem;">
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <strong style="color: #0A2A50;">المنتجات المحددة:</strong>
+                            <span class="promo-badge promo-badge--target-prod" id="selectedProductCountBadge">0 محدد</span>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button type="button" class="admin-button admin-button--secondary" style="min-block-size: 2.25rem; font-size: 0.8125rem;" data-open-modal="productSelectModal">
+                                <span>إضافة / تعديل</span>
+                            </button>
+                            <button type="button" class="admin-button admin-button--secondary" style="min-block-size: 2.25rem; font-size: 0.8125rem; color: #D93025;" id="deselectAllProductsBtn">
+                                <span>مسح التحديد</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="productEmptyChipsState" style="text-align: center; padding: 1.5rem; color: #6B7280;">
+                        لم يتم اختيار أي منتجات بعد.
+                    </div>
+
+                    <div id="selectedProductsChipsList" class="hidden" style="display: flex; flex-wrap: wrap; gap: 0.5rem;"></div>
+                </div>
+            </div>
+
+            <!-- Selected Categories Summary Panel -->
+            <div id="categoryPickerContainer" class="hidden">
+                <div style="padding: 1rem; border: 1px solid #E3E9EF; border-radius: 0.5rem; background: #F6F9FC; margin-block-end: 1rem;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; border-block-end: 1px solid #E3E9EF; padding-block-end: 0.75rem; margin-block-end: 0.75rem;">
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <strong style="color: #0A2A50;">التصنيفات المحددة:</strong>
+                            <span class="promo-badge promo-badge--target-cat" id="selectedCategoryCountBadge">0 محدد</span>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button type="button" class="admin-button admin-button--secondary" style="min-block-size: 2.25rem; font-size: 0.8125rem;" data-open-modal="categorySelectModal">
+                                <span>إضافة / تعديل</span>
+                            </button>
+                            <button type="button" class="admin-button admin-button--secondary" style="min-block-size: 2.25rem; font-size: 0.8125rem; color: #D93025;" id="deselectAllCategoriesBtn">
+                                <span>مسح التحديد</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="categoryEmptyChipsState" style="text-align: center; padding: 1.5rem; color: #6B7280;">
+                        لم يتم اختيار أي تصنيفات بعد.
+                    </div>
+
+                    <div id="selectedCategoriesChipsList" class="hidden" style="display: flex; flex-wrap: wrap; gap: 0.5rem;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. SCHEDULE & OPTIONS -->
+        <div class="promo-card">
+            <h3 class="promo-card__title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="inline-size: 1.25rem; block-size: 1.25rem; color: #1B5FA8;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span>فترات الصلاحية والإعدادات</span>
+            </h3>
+
+            <div class="promo-form-grid">
+                <div class="col-6">
+                    <label asp-for="StartDate" class="form-label">تاريخ ووقت البداية (توقيت اليمن) <span style="color:#D93025;">*</span></label>
+                    <input asp-for="StartDate" type="datetime-local" class="form-control" value="@Model.StartDate.ToString("yyyy-MM-ddTHH:mm")" />
+                    <span asp-validation-for="StartDate" style="color:#D93025; font-size:0.8125rem;"></span>
+                </div>
+
+                <div class="col-6">
+                    <label asp-for="EndDate" class="form-label">تاريخ ووقت النهاية (توقيت اليمن) <span style="color:#D93025;">*</span></label>
+                    <input asp-for="EndDate" type="datetime-local" class="form-control" value="@Model.EndDate.ToString("yyyy-MM-ddTHH:mm")" />
+                    <span asp-validation-for="EndDate" style="color:#D93025; font-size:0.8125rem;"></span>
+                </div>
+
+                <div class="col-4">
+                    <label asp-for="Priority" class="form-label">الأولوية (الرقم الأصغر يطبق أولاً)</label>
+                    <input asp-for="Priority" type="number" class="form-control" placeholder="10" />
+                    <span asp-validation-for="Priority" style="color:#D93025; font-size:0.8125rem;"></span>
+                </div>
+
+                <div class="col-4" style="display: flex; align-items: center; padding-block-start: 1.5rem;">
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-weight: 600; color: #1A1A1A;">
+                        <input type="checkbox" asp-for="IsActive" style="inline-size: 1.125rem; block-size: 1.125rem;" />
+                        <span>تفعيل العرض فوراً</span>
+                    </label>
+                </div>
+
+                <div class="col-4" style="display: flex; align-items: center; padding-block-start: 1.5rem;">
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-weight: 600; color: #1A1A1A;">
+                        <input type="checkbox" asp-for="CanBeCombined" style="inline-size: 1.125rem; block-size: 1.125rem;" />
+                        <span>قابل للدمج مع عروض أخرى</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- ACTIONS FOOTER -->
+        <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-block-end: 2rem;">
+            <a asp-action="Index" class="admin-button admin-button--secondary">إلغاء</a>
+            <button type="submit" class="admin-button admin-button--primary">
+                <svg aria-hidden="true" focusable="false"><use href="@(iconSprite)#save"></use></svg>
+                <span>حفظ العرض</span>
+            </button>
+        </div>
+
+        <!-- PRODUCT SELECTION MODAL -->
+        <div class="promo-modal-backdrop" id="productSelectModal" role="dialog" aria-modal="true" aria-labelledby="productModalTitle">
+            <div class="promo-modal-dialog">
+                <div class="promo-modal-header">
+                    <h3 id="productModalTitle">اختيار وتحديد المنتجات المشمولة بالعرض</h3>
+                    <button type="button" class="admin-button admin-button--secondary" style="min-block-size: 2rem; padding: 0.25rem 0.5rem;" data-modal-close>✕</button>
+                </div>
+
+                <div class="promo-modal-body">
+                    <!-- Controls -->
+                    <div style="display: flex; gap: 0.5rem; margin-block-end: 1rem;">
+                        <input type="text" id="modalProductSearch" class="form-control" placeholder="ابحث باسم المنتج..." autocomplete="off" />
+                        <select id="modalCategoryFilter" class="form-select" style="max-inline-size: 14rem;">
+                            <option value="">جميع التصنيفات</option>
+                            @if (Model.AvailableProducts != null)
+                            {
+                                var categories = Model.AvailableProducts
+                                    .Where(p => !string.IsNullOrEmpty(p.CategoryName))
+                                    .Select(p => p.CategoryName!)
+                                    .Distinct()
+                                    .OrderBy(c => c);
+                                foreach (var cat in categories)
+                                {
+                                    <option value="@cat.ToLower()">@cat</option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-block-end: 0.75rem; padding-block-end: 0.5rem; border-block-end: 1px solid #E3E9EF;">
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button type="button" class="admin-button admin-button--secondary" style="min-block-size: 2rem; font-size: 0.75rem;" id="modalSelectAllProducts">تحديد الكل المعروض</button>
+                            <button type="button" class="admin-button admin-button--secondary" style="min-block-size: 2rem; font-size: 0.75rem;" id="modalDeselectAllProducts">إلغاء التحديد</button>
+                        </div>
+                        <span class="promo-badge promo-badge--target-prod" id="modalProductCountBadge">0 محدد</span>
+                    </div>
+
+                    <div id="modalProductEmptyState" class="hidden" style="text-align: center; padding: 2rem; color: #6B7280;">
+                        لا توجد منتجات مطابقة للبحث.
+                    </div>
+
+                    <div style="max-block-size: 22rem; overflow-y: auto;">
+                        @if (Model.AvailableProducts != null && Model.AvailableProducts.Any())
+                        {
+                            foreach (var prod in Model.AvailableProducts)
+                            {
+                                <div class="modal-item-row product-item-row @(prod.IsSelected ? "is-selected" : "")"
+                                     data-id="@prod.Id"
+                                     data-name="@prod.Name.ToLower()"
+                                     data-cat="@((prod.CategoryName ?? "").ToLower())"
+                                     data-display-name="@prod.Name"
+                                     data-price="@prod.Price.ToString("N0")">
+                                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                        <input type="checkbox" name="SelectedProductIds" value="@prod.Id" class="product-checkbox" id="prod_@prod.Id" @(prod.IsSelected ? "checked" : "") style="inline-size: 1.125rem; block-size: 1.125rem;" />
+                                        <div class="product-thumb-box">
+                                            @if (!string.IsNullOrEmpty(prod.ImageUrl))
+                                            {
+                                                <img src="@prod.ImageUrl" alt="@prod.Name" loading="lazy" />
+                                            }
+                                            else
+                                            {
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="inline-size: 1.25rem; block-size: 1.25rem; color: #6B7280;"><use href="@(iconSprite)#package"></use></svg>
+                                            }
+                                        </div>
+                                        <div>
+                                            <label for="prod_@prod.Id" style="display: block; font-weight: 600; color: #1A1A1A; cursor: pointer;">@prod.Name</label>
+                                            <small style="color: #6B7280;">@(prod.CategoryName ?? "بدون تصنيف")</small>
+                                        </div>
+                                    </div>
+                                    <span style="font-weight: 700; color: #1B5FA8; font-size: 0.875rem;">
+                                        @prod.Price.ToString("N0") @currencySymbol
+                                    </span>
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+
+                <div class="promo-modal-footer">
+                    <span style="font-size: 0.8125rem; color: #6B7280;">تم تحديد <strong id="modalSelectedCountSummary">0</strong> منتج</span>
+                    <button type="button" class="admin-button admin-button--primary" data-modal-close>تأكيد التحديد وإغلاق</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CATEGORY SELECTION MODAL -->
+        <div class="promo-modal-backdrop" id="categorySelectModal" role="dialog" aria-modal="true" aria-labelledby="catModalTitle">
+            <div class="promo-modal-dialog">
+                <div class="promo-modal-header">
+                    <h3 id="catModalTitle">اختيار وتحديد التصنيفات المشمولة بالعرض</h3>
+                    <button type="button" class="admin-button admin-button--secondary" style="min-block-size: 2rem; padding: 0.25rem 0.5rem;" data-modal-close>✕</button>
+                </div>
+
+                <div class="promo-modal-body">
+                    <div style="margin-block-end: 1rem;">
+                        <input type="text" id="modalCategorySearch" class="form-control" placeholder="ابحث باسم التصنيف..." autocomplete="off" />
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-block-end: 0.75rem; padding-block-end: 0.5rem; border-block-end: 1px solid #E3E9EF;">
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button type="button" class="admin-button admin-button--secondary" style="min-block-size: 2rem; font-size: 0.75rem;" id="modalSelectAllCategories">تحديد الكل</button>
+                            <button type="button" class="admin-button admin-button--secondary" style="min-block-size: 2rem; font-size: 0.75rem;" id="modalDeselectAllCategories">إلغاء التحديد</button>
+                        </div>
+                        <span class="promo-badge promo-badge--target-cat" id="modalCategoryCountBadge">0 محدد</span>
+                    </div>
+
+                    <div id="modalCategoryEmptyState" class="hidden" style="text-align: center; padding: 2rem; color: #6B7280;">
+                        لا توجد تصنيفات مطابقة للبحث.
+                    </div>
+
+                    <div style="max-block-size: 22rem; overflow-y: auto;">
+                        @if (Model.AvailableCategories != null && Model.AvailableCategories.Any())
+                        {
+                            foreach (var cat in Model.AvailableCategories)
+                            {
+                                <div class="modal-item-row category-item-row @(cat.IsSelected ? "is-selected" : "")"
+                                     data-id="@cat.Id"
+                                     data-name="@cat.Name.ToLower()"
+                                     data-display-name="@cat.Name">
+                                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                        <input type="checkbox" name="SelectedCategoryIds" value="@cat.Id" class="category-checkbox" id="cat_@cat.Id" @(cat.IsSelected ? "checked" : "") style="inline-size: 1.125rem; block-size: 1.125rem;" />
+                                        <div class="product-thumb-box">
+                                            @if (!string.IsNullOrEmpty(cat.ImageUrl))
+                                            {
+                                                <img src="@cat.ImageUrl" alt="@cat.Name" loading="lazy" />
+                                            }
+                                            else
+                                            {
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="inline-size: 1.25rem; block-size: 1.25rem; color: #6B7280;"><use href="@(iconSprite)#tags"></use></svg>
+                                            }
+                                        </div>
+                                        <div>
+                                            <label for="cat_@cat.Id" style="display: block; font-weight: 600; color: #1A1A1A; cursor: pointer;">@cat.Name</label>
+                                            <small style="color: #6B7280;">@(cat.ProductCount) منتج متوفر</small>
+                                        </div>
+                                    </div>
+                                    <span class="promo-badge promo-badge--target-cat">
+                                        @(cat.ProductCount) منتج
+                                    </span>
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+
+                <div class="promo-modal-footer">
+                    <span style="font-size: 0.8125rem; color: #6B7280;">تم تحديد <strong id="modalSelectedCategoryCountSummary">0</strong> تصنيف</span>
+                    <button type="button" class="admin-button admin-button--primary" data-modal-close>تأكيد التحديد وإغلاق</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/pages/admin-promotions.js" asp-append-version="true"></script>
+}

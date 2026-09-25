@@ -6,6 +6,7 @@ using System.Security.Claims;
 using AlAmwaj.Filters;
 using AlAmwaj.Models;
 using AlAmwaj.Services;
+using AlAmwaj.Services.Promotions;
 using AlAmwaj.Core.Capabilities;
 
 namespace AlAmwaj.Controllers;
@@ -17,17 +18,20 @@ public class CartController : Controller
     private readonly GuestCartService _guestCartService;
     private readonly ILogger<CartController> _logger;
     private readonly ICapabilityEvaluator _capabilityEvaluator;
+    private readonly IPromotionEngine? _promotionEngine;
 
     public CartController(
         CartService cartService,
         GuestCartService guestCartService,
         ILogger<CartController> logger,
-        ICapabilityEvaluator capabilityEvaluator)
+        ICapabilityEvaluator capabilityEvaluator,
+        IPromotionEngine? promotionEngine = null)
     {
         _cartService = cartService;
         _guestCartService = guestCartService;
         _logger = logger;
         _capabilityEvaluator = capabilityEvaluator;
+        _promotionEngine = promotionEngine;
     }
 
     public async Task<IActionResult> Index()
@@ -38,6 +42,10 @@ public class CartController : Controller
         try
         {
             var cart = await GetCurrentCartAsync();
+            var promoResult = _promotionEngine != null
+                ? await _promotionEngine.CalculateCartDiscountAsync(cart)
+                : null;
+            ViewBag.PromotionResult = promoResult;
             return View(cart);
         }
         catch (OperationCanceledException) when (HttpContext.RequestAborted.IsCancellationRequested)

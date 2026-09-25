@@ -1,17 +1,17 @@
+using AlAmwaj.Services;
+
 namespace AlAmwaj.Extensions
 {
     public static class PriceFormattingExtensions
     {
-        public static string ToYaqutPrice(this decimal amount)
+        public static string ToYaqutPrice(this decimal amount, string? currencyCode = null)
         {
-            var formatted = amount.ToString("#,##0.##", System.Globalization.CultureInfo.InvariantCulture);
-            return $"{formatted} ر.س";
+            return CurrencyHelper.Format(amount, currencyCode);
         }
         
-        public static string ToYaqutPrice(this decimal? amount)
+        public static string ToYaqutPrice(this decimal? amount, string? currencyCode = null)
         {
-            if (!amount.HasValue) return "—";
-            return amount.Value.ToYaqutPrice();
+            return CurrencyHelper.Format(amount, currencyCode);
         }
 
         public static string ToYaqutAmount(this decimal amount)
@@ -27,5 +27,12 @@ namespace AlAmwaj.Extensions
                 ? amount.Value.ToYaqutAmount()
                 : "—";
         }
+
+        public static string ToAmwajPrice(this decimal amount, string? currencyCode = null) => amount.ToYaqutPrice(currencyCode);
+        public static string ToAmwajPrice(this decimal? amount, string? currencyCode = null) => amount.ToYaqutPrice(currencyCode);
+        public static string ToPrice(this decimal amount, string? currencyCode = null) => amount.ToYaqutPrice(currencyCode);
+        public static string ToPrice(this decimal? amount, string? currencyCode = null) => amount.ToYaqutPrice(currencyCode);
+        public static string ToAmount(this decimal amount) => amount.ToYaqutAmount();
+        public static string ToAmount(this decimal? amount) => amount.ToYaqutAmount();
     }
 }

@@ -1,0 +1,349 @@
+@model AlAmwaj.Models.Admin.PromotionListViewModel
+@{
+    ViewData["Title"] = "العروض والخصومات";
+    ViewData["AdminPageTitle"] = "العروض والخصومات";
+    ViewData["AdminPageDescription"] = "أنشئ وأدر العروض الترويجية والخصومات، وحدد المنتجات والتصنيفات المستهدفة وفترات الصلاحية.";
+    var iconSprite = Url.Content("~/images/icons/lucide-admin.svg?v=c6698be8f36d");
+    var currencySymbol = AlAmwaj.Services.CurrencyHelper.GetActiveCurrencySymbol();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/admin-promotions.css" asp-append-version="true" />
+}
+
+@section Breadcrumb {
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">العروض والخصومات</span>
+}
+
+<section class="admin-promotions">
+    <!-- Header with Add Action -->
+    <div class="admin-promotions__heading">
+        <partial name="_AdminPageHeader" />
+        <div>
+            <a asp-action="Create" class="admin-button admin-button--primary">
+                <svg aria-hidden="true" focusable="false"><use href="@(iconSprite)#plus"></use></svg>
+                <span>إضافة عرض جديد</span>
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="admin-feedback admin-feedback--success" role="alert" style="padding: 1rem 1.25rem; border-radius: 0.5rem; background: #DCFCE7; border: 1px solid #86EFAC; color: #166534; font-weight: 600;">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    <!-- 1. Summary Cards -->
+    <section class="admin-promotions__summary" aria-label="ملخص العروض">
+        <article class="admin-promotions__stat">
+            <span class="admin-promotions__stat-icon" style="background: rgba(27, 95, 168, 0.1); color: #1B5FA8;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="@(iconSprite)#tags"></use></svg>
+            </span>
+            <div class="admin-promotions__stat-content">
+                <p>إجمالي العروض</p>
+                <strong>@Model.TotalPromotions</strong>
+            </div>
+        </article>
+
+        <article class="admin-promotions__stat">
+            <span class="admin-promotions__stat-icon" style="background: rgba(30, 142, 62, 0.1); color: #1E8E3E;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="@(iconSprite)#circle-check"></use></svg>
+            </span>
+            <div class="admin-promotions__stat-content">
+                <p>العروض النشطة</p>
+                <strong>@Model.ActivePromotions</strong>
+            </div>
+        </article>
+
+        <article class="admin-promotions__stat">
+            <span class="admin-promotions__stat-icon" style="background: rgba(217, 119, 6, 0.1); color: #D97706;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="@(iconSprite)#badge-percent"></use></svg>
+            </span>
+            <div class="admin-promotions__stat-content">
+                <p>العروض القادمة</p>
+                <strong>@Model.UpcomingPromotions</strong>
+            </div>
+        </article>
+
+        <article class="admin-promotions__stat">
+            <span class="admin-promotions__stat-icon" style="background: rgba(217, 48, 37, 0.1); color: #D93025;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="@(iconSprite)#circle-alert"></use></svg>
+            </span>
+            <div class="admin-promotions__stat-content">
+                <p>العروض المنتهية</p>
+                <strong>@Model.ExpiredPromotions</strong>
+            </div>
+        </article>
+
+        <article class="admin-promotions__stat">
+            <span class="admin-promotions__stat-icon" style="background: rgba(107, 114, 128, 0.1); color: #6B7280;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="@(iconSprite)#rotate-ccw"></use></svg>
+            </span>
+            <div class="admin-promotions__stat-content">
+                <p>العروض المتوقفة</p>
+                <strong>@Model.DisabledPromotions</strong>
+            </div>
+        </article>
+    </section>
+
+    <!-- 2. Filter Toolbar -->
+    <form method="get" asp-action="Index" class="admin-promotions__filter-panel">
+        <div class="admin-promotions__filter-grid">
+            <div class="admin-promotions__search-field">
+                <svg aria-hidden="true" focusable="false"><use href="@(iconSprite)#search"></use></svg>
+                <input type="text" name="search" value="@Model.Search" class="admin-promotions__search-input" placeholder="ابحث باسم العرض أو الوصف..." />
+            </div>
+
+            <div>
+                <select name="type" class="admin-promotions__select">
+                    <option value="">كل أنواع العروض</option>
+                    <option value="Percentage" selected="@(Model.TypeFilter == "Percentage")">خصم نسبة مئوية (%)</option>
+                    <option value="FixedAmount" selected="@(Model.TypeFilter == "FixedAmount")">خصم مبلغ ثابت (@currencySymbol)</option>
+                    <option value="BuyXGetY" selected="@(Model.TypeFilter == "BuyXGetY")">اشتر X واحصل على Y مجاناً</option>
+                    <option value="QuantityPrice" selected="@(Model.TypeFilter == "QuantityPrice")">سعر عرض على الكمية</option>
+                    <option value="SpendAmount" selected="@(Model.TypeFilter == "SpendAmount")">خصم حد الشراء</option>
+                </select>
+            </div>
+
+            <div>
+                <select name="status" class="admin-promotions__select">
+                    <option value="">جميع الحالات</option>
+                    <option value="active" selected="@(Model.StatusFilter == "active")">نشط حالياً</option>
+                    <option value="upcoming" selected="@(Model.StatusFilter == "upcoming")">قادم قريباً</option>
+                    <option value="expired" selected="@(Model.StatusFilter == "expired")">منتهي</option>
+                    <option value="disabled" selected="@(Model.StatusFilter == "disabled")">غير مفعل</option>
+                </select>
+            </div>
+
+            <div style="display: flex; gap: 0.5rem;">
+                <button type="submit" class="admin-button admin-button--primary" title="تطبيق الفلترة">
+                    <svg aria-hidden="true" focusable="false"><use href="@(iconSprite)#filter"></use></svg>
+                    <span>تطبيق</span>
+                </button>
+                <a asp-action="Index" class="admin-button admin-button--secondary" title="إعادة ضبط الفلاتر">
+                    <svg aria-hidden="true" focusable="false"><use href="@(iconSprite)#rotate-ccw"></use></svg>
+                    <span>إعادة ضبط</span>
+                </a>
+            </div>
+        </div>
+    </form>
+
+    <!-- 3. Promotions Table -->
+    <div class="admin-promotions__table-panel">
+        <div class="admin-promotions__table-wrap">
+            <table class="admin-promotions__table">
+                <thead>
+                    <tr>
+                        <th style="min-inline-size: 16rem;">العرض</th>
+                        <th style="min-inline-size: 8rem;">نوع العرض</th>
+                        <th style="min-inline-size: 10rem;">النطاق المستهدف</th>
+                        <th style="min-inline-size: 8rem;">قيمة الخصم</th>
+                        <th style="min-inline-size: 11rem;">فترة الصلاحية</th>
+                        <th style="min-inline-size: 4rem; text-align: center;">الأولوية</th>
+                        <th style="min-inline-size: 6rem; text-align: center;">الحالة</th>
+                        <th style="min-inline-size: 9rem; text-align: end;">الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Promotions != null && Model.Promotions.Any())
+                    {
+                        @foreach (var promo in Model.Promotions)
+                        {
+                            var targetBadgeClass = promo.TargetSummary.Contains("منتجات")
+                                ? "promo-badge--target-prod"
+                                : (promo.TargetSummary.Contains("تصنيفات")
+                                    ? "promo-badge--target-cat"
+                                    : "promo-badge--target-store");
+
+                            var statusBadgeClass = promo.StatusKey switch
+                            {
+                                "active" => "promo-badge--active",
+                                "upcoming" => "promo-badge--upcoming",
+                                "expired" => "promo-badge--expired",
+                                _ => "promo-badge--disabled"
+                            };
+
+                            <tr>
+                                <!-- العرض -->
+                                <td>
+                                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                        @if (!string.IsNullOrEmpty(promo.BannerImage))
+                                        {
+                                            <img src="@promo.BannerImage" alt="@promo.Title" style="inline-size: 2.75rem; block-size: 2.75rem; border-radius: 0.375rem; object-fit: cover; border: 1px solid #E3E9EF;" />
+                                        }
+                                        else
+                                        {
+                                            <div style="inline-size: 2.75rem; block-size: 2.75rem; border-radius: 0.375rem; background: #F6F9FC; border: 1px solid #E3E9EF; display: flex; align-items: center; justify-content: center; color: #1B5FA8;">
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="inline-size: 1.25rem; block-size: 1.25rem;"><use href="@(iconSprite)#badge-percent"></use></svg>
+                                            </div>
+                                        }
+                                        <div>
+                                            <strong style="display: block; color: #0A2A50; font-size: 0.9375rem;">@promo.Title</strong>
+                                            <small style="color: #6B7280; font-size: 0.75rem;">تم الإنشاء: @promo.CreatedAt.ToString("yyyy/MM/dd")</small>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <!-- نوع العرض -->
+                                <td>
+                                    <span class="promo-badge promo-badge--type">
+                                        @switch (promo.PromotionType)
+                                        {
+                                            case "Percentage":
+                                                <span>نسبة مئوية</span>
+                                                break;
+                                            case "FixedAmount":
+                                                <span>مبلغ ثابت</span>
+                                                break;
+                                            case "BuyXGetY":
+                                                <span>اشتر X واحصل Y</span>
+                                                break;
+                                            case "QuantityPrice":
+                                                <span>سعر للكمية</span>
+                                                break;
+                                            case "SpendAmount":
+                                                <span>خصم حد الشراء</span>
+                                                break;
+                                            default:
+                                                <span>@promo.PromotionType</span>
+                                                break;
+                                        }
+                                    </span>
+                                </td>
+
+                                <!-- النطاق المستهدف -->
+                                <td>
+                                    <span class="promo-badge @targetBadgeClass">
+                                        @promo.TargetSummary
+                                    </span>
+                                </td>
+
+                                <!-- تفاصيل الخصم -->
+                                <td>
+                                    @if (promo.PromotionType == "Percentage")
+                                    {
+                                        <span class="discount-pill discount-pill--percent">%@promo.DiscountValue.ToString("0.##")</span>
+                                    }
+                                    else if (promo.PromotionType == "FixedAmount")
+                                    {
+                                        <span class="discount-pill discount-pill--fixed">@promo.DiscountValue.ToString("N0") @currencySymbol</span>
+                                    }
+                                    else if (promo.PromotionType == "BuyXGetY")
+                                    {
+                                        <span class="discount-pill discount-pill--bogo">اشتر @(promo.BuyQuantity ?? 1) احصل @(promo.FreeQuantity ?? 1)</span>
+                                    }
+                                    else if (promo.PromotionType == "QuantityPrice")
+                                    {
+                                        <span class="discount-pill discount-pill--qty">@((promo.OfferPrice ?? promo.DiscountValue).ToString("N0")) @currencySymbol</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="discount-pill discount-pill--percent">@promo.DiscountValue.ToString("N0")</span>
+                                    }
+                                </td>
+
+                                <!-- فترة الصلاحية -->
+                                <td>
+                                    <div style="font-size: 0.75rem; color: #4B5563; line-height: 1.5;">
+                                        <div><span style="color: #6B7280;">من:</span> @promo.StartDate.ToString("yyyy/MM/dd HH:mm")</div>
+                                        <div><span style="color: #6B7280;">إلى:</span> @promo.EndDate.ToString("yyyy/MM/dd HH:mm")</div>
+                                    </div>
+                                </td>
+
+                                <!-- الأولوية -->
+                                <td style="text-align: center;">
+                                    <span style="display: inline-block; padding: 0.125rem 0.5rem; background: #F6F9FC; border: 1px solid #E3E9EF; border-radius: 0.25rem; font-weight: 700; font-size: 0.75rem; color: #0A2A50;">
+                                        @promo.Priority
+                                    </span>
+                                </td>
+
+                                <!-- الحالة -->
+                                <td style="text-align: center;">
+                                    <span class="promo-badge @statusBadgeClass">
+                                        <span class="promo-badge__dot"></span>
+                                        <span>@promo.StatusBadgeText</span>
+                                    </span>
+                                </td>
+
+                                <!-- الإجراءات -->
+                                <td style="text-align: end;">
+                                    <div class="promo-actions-group">
+                                        <!-- تفعيل / إيقاف -->
+                                        <form asp-action="ToggleStatus" asp-route-id="@promo.Id" method="post" class="toggle-status-form" style="display: inline;">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit"
+                                                    class="promo-btn-action @(promo.IsActive ? "promo-btn-action--toggle-active" : "promo-btn-action--toggle-inactive")"
+                                                    title="@(promo.IsActive ? "العرض مفعل - اضغط للتعطيل" : "العرض متوقف - اضغط للتفعيل")">
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="inline-size: 1rem; block-size: 1rem;">
+                                                    <use href="@(iconSprite)#@(promo.IsActive ? "circle-check" : "circle-alert")"></use>
+                                                </svg>
+                                            </button>
+                                        </form>
+
+                                        <!-- عرض التفاصيل -->
+                                        <a asp-action="Details" asp-route-id="@promo.Id" class="promo-btn-action promo-btn-action--view" title="عرض التفاصيل">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="inline-size: 1rem; block-size: 1rem;">
+                                                <circle cx="12" cy="12" r="3" />
+                                                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                                            </svg>
+                                        </a>
+
+                                        <!-- تعديل -->
+                                        <a asp-action="Edit" asp-route-id="@promo.Id" class="promo-btn-action promo-btn-action--edit" title="تعديل العرض">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="inline-size: 1rem; block-size: 1rem;">
+                                                <use href="@(iconSprite)#pencil"></use>
+                                            </svg>
+                                        </a>
+
+                                        <!-- حذف -->
+                                        <a asp-action="Delete" asp-route-id="@promo.Id" class="promo-btn-action promo-btn-action--delete" title="حذف العرض">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="inline-size: 1rem; block-size: 1rem;">
+                                                <use href="@(iconSprite)#trash-2"></use>
+                                            </svg>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" style="text-align: center; padding: 3rem 1rem; color: #6B7280;">
+                                <div style="display: grid; place-items: center; gap: 0.5rem;">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="inline-size: 2.5rem; block-size: 2.5rem; color: #9CA3AF;"><use href="@(iconSprite)#tags"></use></svg>
+                                    <p style="margin: 0; font-size: 0.9375rem;">لا توجد عروض ترويجية مطابقة للبحث حالياً.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 4. Pagination -->
+    @if (Model.TotalPages > 1)
+    {
+        <div style="display: flex; justify-content: center; margin-block-start: 1.5rem; gap: 0.375rem;">
+            @if (Model.CurrentPage > 1)
+            {
+                <a class="admin-button admin-button--secondary" asp-action="Index" asp-route-page="@(Model.CurrentPage - 1)" asp-route-search="@Model.Search" asp-route-type="@Model.TypeFilter" asp-route-status="@Model.StatusFilter">السابق</a>
+            }
+            @for (int i = 1; i <= Model.TotalPages; i++)
+            {
+                <a class="admin-button @(Model.CurrentPage == i ? "admin-button--primary" : "admin-button--secondary")" asp-action="Index" asp-route-page="@i" asp-route-search="@Model.Search" asp-route-type="@Model.TypeFilter" asp-route-status="@Model.StatusFilter">@i</a>
+            }
+            @if (Model.CurrentPage < Model.TotalPages)
+            {
+                <a class="admin-button admin-button--secondary" asp-action="Index" asp-route-page="@(Model.CurrentPage + 1)" asp-route-search="@Model.Search" asp-route-type="@Model.TypeFilter" asp-route-status="@Model.StatusFilter">التالي</a>
+            }
+        </div>
+    }
+</section>
+
+@section Scripts {
+    <script src="~/js/pages/admin-promotions.js" asp-append-version="true"></script>
+}
