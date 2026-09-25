@@ -5,6 +5,16 @@
     if (!page) return;
 
     var fallbackImage = page.dataset.fallbackImage || "";
+    var pageSize = page.querySelector("[data-admin-page-size]");
+
+    if (pageSize) {
+        pageSize.addEventListener("change", function () {
+            var targetUrl = new URL(window.location.href);
+            targetUrl.searchParams.set("pageSize", pageSize.value);
+            targetUrl.searchParams.set("page", "1");
+            window.location.assign(targetUrl.toString());
+        });
+    }
 
     document.addEventListener("click", function (event) {
         var trigger = event.target.closest?.("[data-admin-product-delete]");

@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="~/css/components/admin-components.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
-<body class="admin-body bg-white font-sans text-[#1A1A1A]">
+<body class="admin-body bg-white font-sans text-[#1A1A1A] @(ViewData["AdminBodyClass"])">
     <a class="admin-skip-link" href="#admin-main-content">تخطي إلى المحتوى</a>
 
     <partial name="_AdminSidebar" />
