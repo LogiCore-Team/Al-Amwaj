@@ -21,9 +21,9 @@ node_modules/
 .vscode/
 artifacts/
 
-# Build & Runtime Logs
+# Build, Runtime Logs & Data
 *.log
 logs/
-App_Data/logs/
+App_Data/
 .DS_Store
 Thumbs.db

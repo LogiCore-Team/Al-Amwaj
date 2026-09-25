@@ -247,7 +247,7 @@ public async Task SendResetLinkAsync(
         catch (Exception ex)
         {
             _logger.LogError(
-                "Password reset email failed before or during SMTP delivery. Host={Host}, Port={Port}, ExceptionType={ExceptionType}; recipient and exception details suppressed.",
+                "Password reset email failed before or during SMTP delivery. Host={Host}, Port={Port}, EnableSsl={EnableSsl}, ExceptionType={ExceptionType}; recipient and exception details suppressed.",
                 smtp.Host,
                 smtp.Port,
                 smtp.EnableSsl,

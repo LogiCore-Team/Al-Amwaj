@@ -507,7 +507,7 @@ app.Use(async (context, next) =>
             context.Response.Redirect($"/Account/Auth?returnUrl={Uri.EscapeDataString(path + context.Request.QueryString)}");
             return;
         }
-        if (!context.User.IsInRole("Admin") && !context.User.IsInRole("Developer"))
+        if (context.User?.IsInRole("Admin") != true && context.User?.IsInRole("Developer") != true)
         {
             if (IsAjaxOrJsonRequest(context.Request))
             {
