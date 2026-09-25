@@ -43,6 +43,11 @@ public sealed class SiteStateWebhookAuthenticator : ISiteStateWebhookAuthenticat
     public const string DeliveryIdHeaderName = "X-AlAmwaj-Delivery-Id";
     public const string KeyIdHeaderName = "X-AlAmwaj-Key-Id";
 
+    public const string LegacySignatureHeaderName = "X-Yagot-Signature";
+    public const string LegacyTimestampHeaderName = "X-Yagot-Timestamp";
+    public const string LegacyDeliveryIdHeaderName = "X-Yagot-Delivery-Id";
+    public const string LegacyKeyIdHeaderName = "X-Yagot-Key-Id";
+
     private const string SignaturePrefix = "sha256=";
 
     private readonly SiteStateWebhookOptions _options;
@@ -60,10 +65,16 @@ public sealed class SiteStateWebhookAuthenticator : ISiteStateWebhookAuthenticat
         IHeaderDictionary headers,
         ReadOnlyMemory<byte> rawBody)
     {
-        if (!TryGetSingle(headers, SignatureHeaderName, out var signature) ||
-            !TryGetSingle(headers, TimestampHeaderName, out var timestampText) ||
-            !TryGetSingle(headers, DeliveryIdHeaderName, out var deliveryIdText) ||
-            !TryGetSingle(headers, KeyIdHeaderName, out var keyId))
+        var signatureFound = TryGetSingle(headers, SignatureHeaderName, out var signature) ||
+                             TryGetSingle(headers, LegacySignatureHeaderName, out signature);
+        var timestampFound = TryGetSingle(headers, TimestampHeaderName, out var timestampText) ||
+                             TryGetSingle(headers, LegacyTimestampHeaderName, out timestampText);
+        var deliveryIdFound = TryGetSingle(headers, DeliveryIdHeaderName, out var deliveryIdText) ||
+                              TryGetSingle(headers, LegacyDeliveryIdHeaderName, out deliveryIdText);
+        var keyIdFound = TryGetSingle(headers, KeyIdHeaderName, out var keyId) ||
+                         TryGetSingle(headers, LegacyKeyIdHeaderName, out keyId);
+
+        if (!signatureFound || !timestampFound || !deliveryIdFound || !keyIdFound)
         {
             return SiteStateWebhookAuthenticationResult.Failed(
                 SiteStateWebhookAuthenticationFailure.InvalidHeaderCardinality);

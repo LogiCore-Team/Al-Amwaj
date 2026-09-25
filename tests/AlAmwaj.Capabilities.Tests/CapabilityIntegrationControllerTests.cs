@@ -36,6 +36,18 @@ public sealed class CapabilityIntegrationControllerTests
     }
 
     [Fact]
+    public async Task ValidSignedSnapshot_WithLegacyYagotHeaders_IsApplied()
+    {
+        var apply = Apply(CapabilityApplyOutcome.Applied);
+        var response = await SendAsync(Serialize(Create()), apply, useLegacyHeaders: true);
+
+        AssertResponse(response, StatusCodes.Status200OK, "applied");
+        Assert.Equal(1, apply.Calls);
+        Assert.Equal(3, apply.Snapshot!.SiteId);
+        Assert.NotEqual(Guid.Empty, apply.Delivery!.DeliveryId);
+    }
+
+    [Fact]
     public async Task InvalidSignature_IsUnauthorizedBeforeApply()
     {
         var apply = Apply(CapabilityApplyOutcome.Applied);
@@ -139,7 +151,8 @@ public sealed class CapabilityIntegrationControllerTests
         string? signatureOverride = null,
         long? timestamp = null,
         string? deliveryId = null,
-        string? keyId = null)
+        string? keyId = null,
+        bool useLegacyHeaders = false)
     {
         var rawBody = Encoding.UTF8.GetBytes(body);
         var resolvedTimestamp = timestamp ?? _now.ToUnixTimeSeconds();
@@ -153,10 +166,15 @@ public sealed class CapabilityIntegrationControllerTests
 
         if (includeSignatureHeaders)
         {
-            httpContext.Request.Headers[SiteStateWebhookAuthenticator.SignatureHeaderName] = signature;
-            httpContext.Request.Headers[SiteStateWebhookAuthenticator.TimestampHeaderName] = resolvedTimestamp.ToString();
-            httpContext.Request.Headers[SiteStateWebhookAuthenticator.DeliveryIdHeaderName] = resolvedDeliveryId;
-            httpContext.Request.Headers[SiteStateWebhookAuthenticator.KeyIdHeaderName] = resolvedKeyId;
+            var sigHeader = useLegacyHeaders ? SiteStateWebhookAuthenticator.LegacySignatureHeaderName : SiteStateWebhookAuthenticator.SignatureHeaderName;
+            var tsHeader = useLegacyHeaders ? SiteStateWebhookAuthenticator.LegacyTimestampHeaderName : SiteStateWebhookAuthenticator.TimestampHeaderName;
+            var delHeader = useLegacyHeaders ? SiteStateWebhookAuthenticator.LegacyDeliveryIdHeaderName : SiteStateWebhookAuthenticator.DeliveryIdHeaderName;
+            var keyHeader = useLegacyHeaders ? SiteStateWebhookAuthenticator.LegacyKeyIdHeaderName : SiteStateWebhookAuthenticator.KeyIdHeaderName;
+
+            httpContext.Request.Headers[sigHeader] = signature;
+            httpContext.Request.Headers[tsHeader] = resolvedTimestamp.ToString();
+            httpContext.Request.Headers[delHeader] = resolvedDeliveryId;
+            httpContext.Request.Headers[keyHeader] = resolvedKeyId;
         }
 
         var authenticator = new SiteStateWebhookAuthenticator(
