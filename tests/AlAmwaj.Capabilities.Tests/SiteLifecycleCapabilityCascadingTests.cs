@@ -109,10 +109,10 @@ public sealed class SiteLifecycleCapabilityCascadingTests
         Assert.True(evaluator.IsModuleEnabled(CapabilityModuleCodes.ProductsInventory));
         Assert.True(evaluator.IsFeatureEnabled(CapabilityFeatureCodes.ProductView));
 
-        // Offers module in Al-Amwaj is NotImplemented
+        // Offers module in Al-Amwaj is now Implemented and active
         var offersModule = evaluator.EvaluateModule(CapabilityModuleCodes.Offers);
-        Assert.False(offersModule.IsEnabled);
-        Assert.Equal(CapabilityEvaluationReason.NotImplemented, offersModule.Reason);
+        Assert.True(offersModule.IsEnabled);
+        Assert.Equal(CapabilityEvaluationReason.Enabled, offersModule.Reason);
     }
 
     [Fact]

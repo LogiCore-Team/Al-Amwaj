@@ -1,0 +1,583 @@
+/* ==========================================================================
+   Al-Amwaj (محلات الأمواج) — Admin Promotions Management Stylesheet
+   Pure CSS adhering to DESIGN-SYSTEM.md & AGENTS.md (RTL Logical Properties)
+   ========================================================================== */
+
+.admin-promotions {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.admin-promotions__heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem;
+}
+
+/* 1. Summary Cards */
+.admin-promotions__summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 1rem;
+}
+
+.admin-promotions__stat {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem;
+    border: 1px solid #E3E9EF;
+    border-radius: 0.5rem;
+    background: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(10, 42, 80, 0.08);
+}
+
+.admin-promotions__stat-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border-radius: 0.5rem;
+    flex-shrink: 0;
+}
+
+.admin-promotions__stat-icon svg {
+    inline-size: 1.375rem;
+    block-size: 1.375rem;
+    stroke-width: 2;
+}
+
+.admin-promotions__stat-content p {
+    margin: 0;
+    color: #6B7280;
+    font-size: 0.8125rem;
+    font-weight: 500;
+}
+
+.admin-promotions__stat-content strong {
+    display: block;
+    margin-block-start: 0.25rem;
+    color: #0A2A50;
+    font-size: 1.375rem;
+    font-weight: 700;
+}
+
+/* 2. Filter Toolbar */
+.admin-promotions__filter-panel {
+    padding: 1.25rem 1.5rem;
+    border: 1px solid #E3E9EF;
+    border-radius: 0.5rem;
+    background: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(10, 42, 80, 0.08);
+}
+
+.admin-promotions__filter-grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.admin-promotions__search-field {
+    position: relative;
+    flex: 1 1 16rem;
+    min-inline-size: 14rem;
+}
+
+.admin-promotions__search-field svg {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 0.875rem;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    color: #6B7280;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.admin-promotions__search-input {
+    inline-size: 100%;
+    block-size: 2.75rem;
+    border: 1px solid #E3E9EF;
+    border-radius: 0.5rem;
+    background: #FFFFFF;
+    color: #1A1A1A;
+    padding-inline-start: 2.5rem;
+    padding-inline-end: 1rem;
+    font-family: inherit;
+    font-size: 0.875rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.admin-promotions__search-input:focus {
+    border-color: #1B5FA8;
+    box-shadow: 0 0 0 2px rgba(27, 95, 168, 0.2);
+}
+
+.admin-promotions__select {
+    block-size: 2.75rem;
+    border: 1px solid #E3E9EF;
+    border-radius: 0.5rem;
+    background: #FFFFFF;
+    color: #1A1A1A;
+    padding-inline: 0.875rem;
+    font-family: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.admin-promotions__select:focus {
+    border-color: #1B5FA8;
+    box-shadow: 0 0 0 2px rgba(27, 95, 168, 0.2);
+}
+
+/* 3. Promotions Table */
+.admin-promotions__table-panel {
+    border: 1px solid #E3E9EF;
+    border-radius: 0.5rem;
+    background: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(10, 42, 80, 0.08);
+    overflow: hidden;
+}
+
+.admin-promotions__table-wrap {
+    overflow-x: auto;
+    inline-size: 100%;
+}
+
+.admin-promotions__table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    text-align: start;
+}
+
+.admin-promotions__table th {
+    background: #F6F9FC;
+    color: #0A2A50;
+    font-weight: 700;
+    padding: 0.875rem 1rem;
+    border-block-end: 1px solid #E3E9EF;
+    white-space: nowrap;
+}
+
+.admin-promotions__table td {
+    padding: 1rem;
+    border-block-end: 1px solid #E3E9EF;
+    color: #1A1A1A;
+    vertical-align: middle;
+}
+
+.admin-promotions__table tbody tr:hover {
+    background: #F9FBFC;
+}
+
+/* Badges & Status */
+.promo-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.625rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.promo-badge--type {
+    background: rgba(27, 95, 168, 0.1);
+    color: #1B5FA8;
+    border: 1px solid rgba(27, 95, 168, 0.2);
+}
+
+.promo-badge--target-store {
+    background: rgba(107, 114, 128, 0.1);
+    color: #4B5563;
+    border: 1px solid rgba(107, 114, 128, 0.2);
+}
+
+.promo-badge--target-prod {
+    background: rgba(217, 119, 6, 0.1);
+    color: #B45309;
+    border: 1px solid rgba(217, 119, 6, 0.25);
+}
+
+.promo-badge--target-cat {
+    background: rgba(13, 148, 136, 0.1);
+    color: #0F766E;
+    border: 1px solid rgba(13, 148, 136, 0.25);
+}
+
+.promo-badge--active {
+    background: rgba(30, 142, 62, 0.1);
+    color: #1E8E3E;
+    border: 1px solid rgba(30, 142, 62, 0.2);
+}
+
+.promo-badge--upcoming {
+    background: rgba(27, 95, 168, 0.1);
+    color: #1B5FA8;
+    border: 1px solid rgba(27, 95, 168, 0.2);
+}
+
+.promo-badge--expired {
+    background: rgba(217, 48, 37, 0.1);
+    color: #D93025;
+    border: 1px solid rgba(217, 48, 37, 0.2);
+}
+
+.promo-badge--disabled {
+    background: rgba(107, 114, 128, 0.1);
+    color: #6B7280;
+    border: 1px solid rgba(107, 114, 128, 0.2);
+}
+
+.promo-badge__dot {
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: 9999px;
+    background: currentColor;
+}
+
+.discount-pill {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.375rem;
+    font-weight: 700;
+    font-size: 0.8125rem;
+}
+
+.discount-pill--percent {
+    background: #FEF3C7;
+    color: #92400E;
+}
+
+.discount-pill--fixed {
+    background: #E0E7FF;
+    color: #3730A3;
+}
+
+.discount-pill--bogo {
+    background: #D1FAE5;
+    color: #065F46;
+}
+
+.discount-pill--qty {
+    background: #FCE7F3;
+    color: #9D174D;
+}
+
+/* Actions in Table */
+.promo-actions-group {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.375rem;
+}
+
+.promo-btn-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border-radius: 0.375rem;
+    border: 1px solid #E3E9EF;
+    background: #FFFFFF;
+    color: #4B5563;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+}
+
+.promo-btn-action:hover {
+    background: #F6F9FC;
+    color: #0A2A50;
+    border-color: #CBD5E1;
+}
+
+.promo-btn-action--toggle-active {
+    color: #1E8E3E;
+    border-color: rgba(30, 142, 62, 0.3);
+}
+
+.promo-btn-action--toggle-active:hover {
+    background: rgba(30, 142, 62, 0.1);
+    color: #1E8E3E;
+}
+
+.promo-btn-action--toggle-inactive {
+    color: #9CA3AF;
+}
+
+.promo-btn-action--toggle-inactive:hover {
+    background: rgba(107, 114, 128, 0.1);
+    color: #4B5563;
+}
+
+.promo-btn-action--view:hover {
+    color: #1B5FA8;
+    border-color: #1B5FA8;
+}
+
+.promo-btn-action--edit:hover {
+    color: #D97706;
+    border-color: #D97706;
+}
+
+.promo-btn-action--delete:hover {
+    color: #D93025;
+    border-color: #D93025;
+    background: rgba(217, 48, 37, 0.05);
+}
+
+/* Form Cards (Create / Edit) */
+.promo-card {
+    border: 1px solid #E3E9EF;
+    border-radius: 0.5rem;
+    background: #FFFFFF;
+    padding: 1.5rem;
+    margin-block-end: 1.5rem;
+    box-shadow: 0 2px 8px rgba(10, 42, 80, 0.08);
+}
+
+.promo-card__title {
+    margin: 0 0 1.25rem 0;
+    color: #0A2A50;
+    font-size: 1.125rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-block-end: 1px solid #E3E9EF;
+    padding-block-end: 0.75rem;
+}
+
+.promo-form-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 1.25rem;
+}
+
+.col-12 { grid-column: span 12; }
+.col-8 { grid-column: span 8; }
+.col-6 { grid-column: span 6; }
+.col-4 { grid-column: span 4; }
+.col-3 { grid-column: span 3; }
+
+@media (max-width: 768px) {
+    .col-8, .col-6, .col-4, .col-3 {
+        grid-column: span 12;
+    }
+}
+
+.form-label {
+    display: block;
+    margin-block-end: 0.375rem;
+    color: #1A1A1A;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.form-control,
+.form-select {
+    inline-size: 100%;
+    block-size: 2.75rem;
+    border: 1px solid #E3E9EF;
+    border-radius: 0.5rem;
+    background: #FFFFFF;
+    color: #1A1A1A;
+    padding-inline: 0.875rem;
+    font-family: inherit;
+    font-size: 0.875rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+textarea.form-control {
+    block-size: auto;
+    min-block-size: 5rem;
+    padding-block: 0.625rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #1B5FA8;
+    box-shadow: 0 0 0 2px rgba(27, 95, 168, 0.2);
+}
+
+/* Target Scope Cards */
+.target-options-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 1rem;
+    margin-block-end: 1.25rem;
+}
+
+.target-option-card {
+    border: 2px solid #E3E9EF;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    cursor: pointer;
+    background: #F6F9FC;
+    transition: all 0.2s ease;
+}
+
+.target-option-card:hover {
+    border-color: #1B5FA8;
+    background: #FFFFFF;
+}
+
+.target-option-card.active {
+    border-color: #1B5FA8;
+    background: rgba(27, 95, 168, 0.04);
+}
+
+.selected-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 0.75rem;
+    background: #F6F9FC;
+    border: 1px solid #CBD5E1;
+    border-radius: 0.5rem;
+    font-size: 0.8125rem;
+    color: #1A1A1A;
+}
+
+.btn-remove-chip {
+    background: transparent;
+    border: none;
+    color: #D93025;
+    cursor: pointer;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+}
+
+/* Modal Styling */
+.promo-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 42, 80, 0.4);
+    backdrop-filter: blur(4px);
+    z-index: 1050;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+
+.promo-modal-backdrop.is-open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.promo-modal-dialog {
+    background: #FFFFFF;
+    border-radius: 0.75rem;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    inline-size: 100%;
+    max-inline-size: 44rem;
+    max-block-size: 90vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transform: scale(0.95);
+    transition: transform 0.2s ease;
+}
+
+.promo-modal-backdrop.is-open .promo-modal-dialog {
+    transform: scale(1);
+}
+
+.promo-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.5rem;
+    border-block-end: 1px solid #E3E9EF;
+    background: #F6F9FC;
+}
+
+.promo-modal-header h3 {
+    margin: 0;
+    color: #0A2A50;
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+.promo-modal-body {
+    padding: 1.25rem 1.5rem;
+    overflow-y: auto;
+    flex: 1 1 auto;
+}
+
+.promo-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.5rem;
+    border-block-start: 1px solid #E3E9EF;
+    background: #F6F9FC;
+}
+
+.modal-item-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid #E3E9EF;
+    border-radius: 0.5rem;
+    margin-block-end: 0.5rem;
+    cursor: pointer;
+    background: #FFFFFF;
+    transition: all 0.15s ease;
+}
+
+.modal-item-row:hover {
+    background: #F6F9FC;
+    border-color: #CBD5E1;
+}
+
+.modal-item-row.is-selected {
+    background: rgba(27, 95, 168, 0.06);
+    border-color: #1B5FA8;
+}
+
+.product-thumb-box {
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border-radius: 0.375rem;
+    overflow: hidden;
+    background: #F6F9FC;
+    border: 1px solid #E3E9EF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.product-thumb-box img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+}
+
+.hidden {
+    display: none !important;
+}

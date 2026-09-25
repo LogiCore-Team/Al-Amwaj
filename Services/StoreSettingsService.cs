@@ -440,6 +440,12 @@ namespace AlAmwaj.Services
             return model;
         }
 
+        public async Task<string> GetCurrencyCodeAsync()
+        {
+            var settings = await GetSettingsAsync();
+            return CurrencyHelper.Normalize(settings.CurrencyCode);
+        }
+
         private void InvalidateCache()
         {
             Interlocked.Increment(ref _cacheVersion);

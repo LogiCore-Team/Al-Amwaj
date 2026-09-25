@@ -16,4 +16,6 @@ public partial class Category
     public string? Imageurl { get; set; }
 
     public virtual ICollection<Product> Products { get; set; } = new List<Product>();
+    
+    public virtual ICollection<PromotionCategory> PromotionCategories { get; set; } = new List<PromotionCategory>();
 }

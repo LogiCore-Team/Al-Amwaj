@@ -66,16 +66,16 @@ public sealed class CapabilityFoundationTests
     }
 
     [Fact]
-    public void Offers_AlwaysEvaluatesNotImplemented()
+    public void Offers_EvaluatesImplementedAndEnabledByDefault()
     {
         var evaluator = CreateEvaluator([], []);
         var module = evaluator.EvaluateModule(CapabilityModuleCodes.Offers);
         var feature = evaluator.EvaluateFeature(CapabilityFeatureCodes.OfferDiscountPricing);
 
-        Assert.False(module.IsEnabled);
-        Assert.Equal(CapabilityEvaluationReason.NotImplemented, module.Reason);
-        Assert.False(feature.IsEnabled);
-        Assert.Equal(CapabilityEvaluationReason.NotImplemented, feature.Reason);
+        Assert.True(module.IsEnabled);
+        Assert.Equal(CapabilityEvaluationReason.Enabled, module.Reason);
+        Assert.True(feature.IsEnabled);
+        Assert.Equal(CapabilityEvaluationReason.Enabled, feature.Reason);
     }
 
     [Fact]

@@ -21,6 +21,7 @@ using AlAmwaj.Services.Caching;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.AspNetCore.DataProtection;
 using AlAmwaj.Core.Capabilities;
+using AlAmwaj.Services.Promotions;
 
 LoadDotEnv();
 
@@ -291,6 +292,7 @@ builder.Services.AddScoped<GuestCartService>();
 builder.Services.AddScoped<IInventoryService, InventoryService>();
 builder.Services.AddScoped<IDraftEditSessionService, DraftEditSessionService>();
 builder.Services.AddScoped<OrderService>();
+builder.Services.AddScoped<IPromotionEngine, PromotionEngine>();
 builder.Services.AddSingleton<ReceiptStorageService>();
 builder.Services.AddScoped<ProductService>();
 builder.Services.AddScoped<ProductCatalogService>();

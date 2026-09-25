@@ -1,8 +1,12 @@
+@inject AlAmwaj.Core.Capabilities.ICapabilityEvaluator CapabilityEvaluator
 @{
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
     var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
     var isHome = string.Equals(currentController, "Home", StringComparison.OrdinalIgnoreCase) && string.Equals(currentAction, "Index", StringComparison.OrdinalIgnoreCase);
     var isProducts = string.Equals(currentController, "Products", StringComparison.OrdinalIgnoreCase);
+    var isOffers = string.Equals(currentController, "Offers", StringComparison.OrdinalIgnoreCase);
+    var offersDisplayEnabled = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.OfferCustomerDisplay);
+    var navGridCols = offersDisplayEnabled ? "grid-cols-4" : "grid-cols-3";
 }
 
 <header class="sticky top-0 z-50 border-b border-[#E3E9EF] bg-white shadow-[0_2px_8px_rgba(10,42,80,0.08)]">
@@ -70,7 +74,7 @@
         </button>
 
         <!-- 4. Navigation: Row 2 segmented control on mobile, inline nav pill tabs on desktop -->
-        <nav class="order-4 grid w-full grid-cols-3 gap-1 rounded-xl bg-[#F6F9FC] p-1 border border-[#E3E9EF]/80 md:order-2 md:flex md:w-auto md:bg-transparent md:p-0 md:border-0 md:gap-2 lg:gap-3 shrink-0"
+        <nav class="order-4 grid w-full @navGridCols gap-1 rounded-xl bg-[#F6F9FC] p-1 border border-[#E3E9EF]/80 md:order-2 md:flex md:w-auto md:bg-transparent md:p-0 md:border-0 md:gap-2 lg:gap-3 shrink-0"
              aria-label="التنقل الرئيسي">
             <a class="inline-flex h-9 sm:min-h-10 items-center justify-center gap-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 md:min-h-11 md:px-3.5 md:py-2 lg:text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2 @(isHome ? "bg-white text-[#1B5FA8] shadow-sm md:bg-[#F6F9FC] md:shadow-none" : "text-[#0A2A50] hover:text-[#1B5FA8] hover:bg-white/60 md:hover:bg-[#F6F9FC]")"
                asp-controller="Home"
@@ -94,6 +98,22 @@
                 </svg>
                 <span>المنتجات</span>
             </a>
+
+            @if (offersDisplayEnabled)
+            {
+                <a class="inline-flex h-9 sm:min-h-10 items-center justify-center gap-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all duration-200 md:min-h-11 md:px-3.5 md:py-2 lg:text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2 @(isOffers ? "bg-white text-[#1B5FA8] shadow-sm font-semibold md:bg-[#F6F9FC] md:shadow-none" : "text-[#0A2A50] hover:text-[#1B5FA8] hover:bg-white/60 md:hover:bg-[#F6F9FC]")"
+                   asp-controller="Offers"
+                   asp-action="Index"
+                   aria-current="@(isOffers ? "page" : null)">
+                    <svg class="h-4 w-4 shrink-0 sm:h-4.5 sm:w-4.5 md:h-5 md:w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" />
+                        <path d="m15 9-6 6" />
+                        <path d="M9 9h.01" />
+                        <path d="M15 15h.01" />
+                    </svg>
+                    <span>العروض</span>
+                </a>
+            }
 
             <a class="inline-flex h-9 sm:min-h-10 items-center justify-center gap-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all duration-200 text-[#0A2A50] hover:text-[#1B5FA8] hover:bg-white/60 md:hover:bg-[#F6F9FC] md:min-h-11 md:px-3.5 md:py-2 lg:text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
                href="/#categories">

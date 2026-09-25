@@ -62,6 +62,26 @@
         </svg>
     </button>
 
+    @if (Model.HasPromotion)
+    {
+        <div class="absolute top-3 end-3 z-20 flex flex-col items-end gap-1">
+            <span class="inline-flex items-center gap-1 rounded-full bg-[#D93025] px-2.5 py-1 text-xs font-bold text-white shadow-sm">
+                @if (Model.PromotionType == "Percentage")
+                {
+                    <span>خصم %@((Model.PromoDiscountValue ?? Model.DiscountPercentage ?? 0m).ToString("0.##"))</span>
+                }
+                else if (Model.PromotionType == "BuyXGetY")
+                {
+                    <span>اشتر @(Model.BuyQuantity ?? 1) احصل @(Model.FreeQuantity ?? 1)</span>
+                }
+                else
+                {
+                    <span>عرض خاص</span>
+                }
+            </span>
+        </div>
+    }
+
     <!-- Image Area: clickable link to product details -->
     <a class="relative block aspect-square w-full overflow-hidden rounded-t-2xl bg-[#F6F9FC] p-4 sm:p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
        asp-controller="Products"
@@ -93,20 +113,25 @@
         </h3>
 
         <!-- Price -->
-        <p class="flex items-baseline justify-center gap-1.5 text-center" aria-label="السعر: @formattedPrice">
-            <span class="sr-only">السعر</span>
-            <data class="text-base sm:text-lg font-extrabold text-[#0A2A50]" value="@Model.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)">
-                <bdi>@formattedPrice</bdi>
-            </data>
-            @if (!string.IsNullOrWhiteSpace(currencyLabel))
+        <div class="flex items-baseline justify-center gap-2 text-center" aria-label="السعر: @(Model.HasPromotion && Model.FinalPrice < Model.Price ? Model.FinalPrice.ToString("#,##0.##") : formattedPrice)">
+            @if (Model.HasPromotion && Model.FinalPrice < Model.Price)
             {
-                <span class="text-xs font-semibold text-[#6B7280]" data-product-currency>@currencyLabel</span>
+                <span class="text-base sm:text-lg font-extrabold text-[#D93025]">
+                    <bdi>@Model.FinalPrice.ToString("#,##0.##", System.Globalization.CultureInfo.InvariantCulture)</bdi>
+                    <span class="text-xs font-semibold text-[#6B7280]">@(currencyLabel ?? "ر.ي")</span>
+                </span>
+                <span class="text-xs font-medium text-[#9CA3AF] line-through">
+                    <bdi>@formattedPrice</bdi>
+                </span>
             }
             else
             {
-                <span class="text-xs font-semibold text-[#6B7280]" data-product-currency>ر.ي</span>
+                <data class="text-base sm:text-lg font-extrabold text-[#0A2A50]" value="@Model.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                    <bdi>@formattedPrice</bdi>
+                </data>
+                <span class="text-xs font-semibold text-[#6B7280]" data-product-currency>@(currencyLabel ?? "ر.ي")</span>
             }
-        </p>
+        </div>
 
         <!-- Add to Cart Button -->
         <button type="button"

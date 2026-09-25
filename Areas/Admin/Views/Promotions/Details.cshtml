@@ -1,0 +1,236 @@
+@model AlAmwaj.Models.Admin.PromotionDetailsVM
+@{
+    ViewData["Title"] = "تفاصيل العرض الترويجي";
+    ViewData["AdminPageTitle"] = "تفاصيل العرض";
+    ViewData["AdminPageDescription"] = "عرض شامل لمواصفات العرض، الشروط، النطاق المستهدف، والمنتجات أو التصنيفات المرتبطة.";
+    var promo = Model.Promotion;
+    var iconSprite = Url.Content("~/images/icons/lucide-admin.svg?v=c6698be8f36d");
+    var currencySymbol = AlAmwaj.Services.CurrencyHelper.GetActiveCurrencySymbol();
+
+    var statusBadgeClass = Model.StatusKey switch
+    {
+        "active" => "promo-badge--active",
+        "upcoming" => "promo-badge--upcoming",
+        "expired" => "promo-badge--expired",
+        _ => "promo-badge--disabled"
+    };
+    var statusBadgeText = Model.StatusKey switch
+    {
+        "active" => "نشط حالياً",
+        "upcoming" => "قادم قريباً",
+        "expired" => "منتهي الصلاحية",
+        _ => "غير مفعل"
+    };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/admin-promotions.css" asp-append-version="true" />
+}
+
+@section Breadcrumb {
+    <span aria-hidden="true">/</span>
+    <a asp-action="Index">العروض والخصومات</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">تفاصيل العرض</span>
+}
+
+<section class="admin-promotions">
+    <div class="admin-promotions__heading">
+        <partial name="_AdminPageHeader" />
+        <div style="display: flex; gap: 0.5rem;">
+            <a asp-action="Edit" asp-route-id="@promo.Id" class="admin-button admin-button--primary">
+                <svg aria-hidden="true" focusable="false"><use href="@(iconSprite)#pencil"></use></svg>
+                <span>تعديل العرض</span>
+            </a>
+            <a asp-action="Index" class="admin-button admin-button--secondary">
+                <svg aria-hidden="true" focusable="false"><use href="@(iconSprite)#chevron-right"></use></svg>
+                <span>العودة للقائمة</span>
+            </a>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(promo.BannerImage))
+    {
+        <div class="promo-card" style="text-align: center; padding: 1rem;">
+            <img src="@promo.BannerImage" alt="@promo.Title" style="max-block-size: 14rem; inline-size: 100%; object-fit: cover; border-radius: 0.5rem;" />
+        </div>
+    }
+
+    <!-- METADATA CARD -->
+    <div class="promo-card">
+        <h3 class="promo-card__title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="inline-size: 1.25rem; block-size: 1.25rem; color: #1B5FA8;"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+            <span>تفاصيل العرض الأساسية</span>
+        </h3>
+
+        <div class="promo-form-grid">
+            <div class="col-4">
+                <span class="form-label" style="color: #6B7280;">حالة العرض</span>
+                <div>
+                    <span class="promo-badge @statusBadgeClass" style="font-size: 0.875rem;">
+                        <span class="promo-badge__dot"></span>
+                        <span>@statusBadgeText</span>
+                    </span>
+                </div>
+            </div>
+
+            <div class="col-4">
+                <span class="form-label" style="color: #6B7280;">نوع الخصم</span>
+                <strong style="color: #0A2A50; font-size: 1rem;">
+                    @switch (promo.PromotionType)
+                    {
+                        case "Percentage": <span>نسبة مئوية (%)</span>; break;
+                        case "FixedAmount": <span>مبلغ ثابت (@currencySymbol)</span>; break;
+                        case "BuyXGetY": <span>اشتر X واحصل على Y مجاناً</span>; break;
+                        case "QuantityPrice": <span>سعر خاص عند شراء كمية</span>; break;
+                        case "SpendAmount": <span>خصم حد الشراء</span>; break;
+                        default: <span>@promo.PromotionType</span>; break;
+                    }
+                </strong>
+            </div>
+
+            <div class="col-4">
+                <span class="form-label" style="color: #6B7280;">قيمة الخصم</span>
+                <div>
+                    @if (promo.PromotionType == "Percentage")
+                    {
+                        <span class="discount-pill discount-pill--percent" style="font-size: 1rem;">%@promo.DiscountValue.ToString("0.##")</span>
+                    }
+                    else if (promo.PromotionType == "FixedAmount")
+                    {
+                        <span class="discount-pill discount-pill--fixed" style="font-size: 1rem;">@promo.DiscountValue.ToString("N0") @currencySymbol</span>
+                    }
+                    else if (promo.PromotionType == "BuyXGetY")
+                    {
+                        <span class="discount-pill discount-pill--bogo" style="font-size: 1rem;">اشتر @(promo.BuyQuantity ?? 1) احصل @(promo.FreeQuantity ?? 1) مجاناً</span>
+                    }
+                    else if (promo.PromotionType == "QuantityPrice")
+                    {
+                        <span class="discount-pill discount-pill--qty" style="font-size: 1rem;">الكمية: @(promo.BuyQuantity ?? 1) بسعر @((promo.OfferPrice ?? promo.DiscountValue).ToString("N0")) @currencySymbol</span>
+                    }
+                    else if (promo.PromotionType == "SpendAmount")
+                    {
+                        <span class="discount-pill discount-pill--percent" style="font-size: 1rem;">
+                            عند الشراء بـ @((promo.MinimumAmount ?? 0).ToString("N0")) @currencySymbol احصل على @promo.DiscountValue.ToString("0.##") @(promo.SpendDiscountType == AlAmwaj.Models.DiscountValueType.Percentage ? "%" : currencySymbol)
+                        </span>
+                    }
+                </div>
+            </div>
+
+            <div class="col-4">
+                <span class="form-label" style="color: #6B7280;">النطاق المستهدف</span>
+                <span class="promo-badge promo-badge--type" style="font-size: 0.875rem;">
+                    @Model.TargetSummary
+                </span>
+            </div>
+
+            <div class="col-4">
+                <span class="form-label" style="color: #6B7280;">تاريخ البداية (توقيت اليمن)</span>
+                <strong style="color: #1A1A1A;">@Model.StartDateLocal.ToString("yyyy/MM/dd HH:mm")</strong>
+            </div>
+
+            <div class="col-4">
+                <span class="form-label" style="color: #6B7280;">تاريخ النهاية (توقيت اليمن)</span>
+                <strong style="color: #1A1A1A;">@Model.EndDateLocal.ToString("yyyy/MM/dd HH:mm")</strong>
+            </div>
+
+            <div class="col-4">
+                <span class="form-label" style="color: #6B7280;">الأولوية</span>
+                <strong style="color: #1A1A1A;">@promo.Priority</strong>
+            </div>
+
+            <div class="col-4">
+                <span class="form-label" style="color: #6B7280;">الدمج مع عروض أخرى</span>
+                <strong style="color: @(promo.CanBeCombined ? "#1E8E3E" : "#6B7280");">
+                    @(promo.CanBeCombined ? "نعم، قابل للدمج" : "لا، غير قابل للدمج")
+                </strong>
+            </div>
+
+            <div class="col-4">
+                <span class="form-label" style="color: #6B7280;">تاريخ الإنشاء</span>
+                <span style="color: #6B7280;">@promo.CreatedAt.ToString("yyyy/MM/dd HH:mm")</span>
+            </div>
+
+            @if (!string.IsNullOrEmpty(promo.Description))
+            {
+                <div class="col-12" style="border-block-start: 1px solid #E3E9EF; padding-block-start: 1rem;">
+                    <span class="form-label" style="color: #6B7280;">وصف وشروط العرض:</span>
+                    <p style="margin: 0; color: #1A1A1A; line-height: 1.7;">@promo.Description</p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- LINKED PRODUCTS -->
+    @if (Model.LinkedProducts != null && Model.LinkedProducts.Any())
+    {
+        <div class="promo-card">
+            <h3 class="promo-card__title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="inline-size: 1.25rem; block-size: 1.25rem; color: #1B5FA8;"><use href="@(iconSprite)#package"></use></svg>
+                <span>المنتجات المشمولة في هذا العرض (@Model.LinkedProducts.Count)</span>
+            </h3>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 0.75rem;">
+                @foreach (var prod in Model.LinkedProducts)
+                {
+                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.75rem; border: 1px solid #E3E9EF; border-radius: 0.5rem; background: #F6F9FC;">
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <div class="product-thumb-box">
+                                @if (!string.IsNullOrEmpty(prod.Imageurl))
+                                {
+                                    <img src="@prod.Imageurl" alt="@prod.Name" loading="lazy" />
+                                }
+                                else
+                                {
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="inline-size: 1.25rem; block-size: 1.25rem; color: #6B7280;"><use href="@(iconSprite)#package"></use></svg>
+                                }
+                            </div>
+                            <div>
+                                <strong style="display: block; font-size: 0.875rem; color: #0A2A50;">@prod.Name</strong>
+                                <small style="color: #6B7280;">@(prod.Category?.Name ?? "بدون تصنيف")</small>
+                            </div>
+                        </div>
+                        <span style="font-weight: 700; color: #1B5FA8; font-size: 0.875rem;">
+                            @prod.Price.ToString("N0") @currencySymbol
+                        </span>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    <!-- LINKED CATEGORIES -->
+    @if (Model.LinkedCategories != null && Model.LinkedCategories.Any())
+    {
+        <div class="promo-card">
+            <h3 class="promo-card__title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="inline-size: 1.25rem; block-size: 1.25rem; color: #1B5FA8;"><use href="@(iconSprite)#tags"></use></svg>
+                <span>التصنيفات المشمولة في هذا العرض (@Model.LinkedCategories.Count)</span>
+            </h3>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 0.75rem;">
+                @foreach (var cat in Model.LinkedCategories)
+                {
+                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.75rem; border: 1px solid #E3E9EF; border-radius: 0.5rem; background: #F6F9FC;">
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <div class="product-thumb-box">
+                                @if (!string.IsNullOrEmpty(cat.Imageurl))
+                                {
+                                    <img src="@cat.Imageurl" alt="@cat.Name" loading="lazy" />
+                                }
+                                else
+                                {
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="inline-size: 1.25rem; block-size: 1.25rem; color: #6B7280;"><use href="@(iconSprite)#tags"></use></svg>
+                                }
+                            </div>
+                            <strong style="font-size: 0.875rem; color: #0A2A50;">@cat.Name</strong>
+                        </div>
+                        <span class="promo-badge promo-badge--target-cat">
+                            @(cat.Products?.Count ?? 0) منتج
+                        </span>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</section>

@@ -17,6 +17,7 @@
     var userManagementEnabled = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.StoreUserEmployeeManagement);
     var settingsEnabled = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.StoreSettings);
     var auditLogEnabled = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.StoreAuditLog);
+    var offerManagementEnabled = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.OfferManagement);
     var storefrontDecision = await SiteDecisionService.DecideAsync(AlAmwaj.Integration.SiteState.SiteAccessSurface.Storefront, User);
     var iconSprite = Url.Content("~/images/icons/lucide-admin.svg?v=c6698be8f36d");
 }
@@ -64,7 +65,7 @@
             </a>
         }
 
-        @if (productViewEnabled || categoryViewEnabled || auditLogEnabled)
+        @if (productViewEnabled || categoryViewEnabled || offerManagementEnabled || auditLogEnabled)
         {
             <p class="admin-navigation__group" data-admin-nav-label>الكتالوج</p>
         }
@@ -88,6 +89,17 @@
                     <use href="@(iconSprite)#tags"></use>
                 </svg>
                 <span data-admin-nav-label>التصنيفات</span>
+            </a>
+        }
+        @if (offerManagementEnabled)
+        {
+            <a class="admin-navigation__link @(IsActive("Promotions") ? "is-active" : null)"
+               asp-area="Admin" asp-controller="Promotions" asp-action="Index"
+               aria-current="@(IsActive("Promotions") ? "page" : null)">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <use href="@(iconSprite)#badge-percent"></use>
+                </svg>
+                <span data-admin-nav-label>العروض والخصومات</span>
             </a>
         }
         @if (auditLogEnabled)
