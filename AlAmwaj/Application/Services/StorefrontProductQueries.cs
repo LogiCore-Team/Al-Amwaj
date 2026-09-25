@@ -18,6 +18,7 @@ internal static class StorefrontProductQueries
                 Name = product.Name,
                 Description = product.Description,
                 Price = product.Price,
+                SaudiPrice = product.SaudiPrice,
                 StockQuantity = product.Stockquantity,
                 StockUnit = product.StockUnit,
                 VolumeMl = product.VolumeMl,
@@ -67,6 +68,7 @@ internal static class StorefrontProductQueries
         Name = row.Name,
         Description = row.Description,
         Price = row.Price,
+        SaudiPrice = row.SaudiPrice,
         Stockquantity = row.StockQuantity,
         StockUnit = row.StockUnit,
         VolumeMl = row.VolumeMl,
@@ -100,6 +102,7 @@ internal static class StorefrontProductQueries
         public string Name { get; init; } = string.Empty;
         public string? Description { get; init; }
         public decimal Price { get; init; }
+        public decimal SaudiPrice { get; init; }
         public int StockQuantity { get; init; }
         public string StockUnit { get; init; } = "Piece";
         public int? VolumeMl { get; init; }

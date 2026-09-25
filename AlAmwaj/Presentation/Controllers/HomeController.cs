@@ -17,6 +17,7 @@ public class HomeController : Controller
     private readonly IVisitService _visitService;
     private readonly StoreSettingsService _storeSettingsService;
     private readonly ProductCatalogService _catalogService;
+    private readonly ProductService _productService;
     private readonly IStorefrontCacheService _storefrontCacheService;
     private readonly ICapabilityEvaluator _capabilityEvaluator;
 
@@ -25,6 +26,7 @@ public class HomeController : Controller
         IVisitService visitService,
         StoreSettingsService storeSettingsService,
         ProductCatalogService catalogService,
+        ProductService productService,
         IStorefrontCacheService storefrontCacheService,
         ICapabilityEvaluator capabilityEvaluator)
     {
@@ -32,6 +34,7 @@ public class HomeController : Controller
         _visitService = visitService;
         _storeSettingsService = storeSettingsService;
         _catalogService = catalogService;
+        _productService = productService;
         _storefrontCacheService = storefrontCacheService;
         _capabilityEvaluator = capabilityEvaluator;
     }
@@ -56,6 +59,9 @@ public class HomeController : Controller
             Categories = categoriesFromDb,
             StoreSettings = await _storeSettingsService.GetSettingsAsync()
         };
+        await _productService.AttachPromotionsDataAsync(
+            model.NewArrivals.Concat(model.BestSellingProducts),
+            HttpContext.RequestAborted);
         ViewBag.SelectedCategoryId = categoryId;
 
         if (categoryId.HasValue)

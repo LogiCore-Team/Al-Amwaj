@@ -7,7 +7,7 @@ using AlAmwaj.Models;
 using AlAmwaj.Services.Promotions;
 namespace AlAmwaj.Application.Services;
 
-public class ProductService 
+public class ProductService
 {
     private readonly NeondbContext _context;
     private readonly IPromotionEngine? _promotionEngine;
@@ -83,7 +83,12 @@ public class ProductService
         CancellationToken cancellationToken = default)
     {
         if (product == null || _promotionEngine == null) return;
-        var promoResult = await _promotionEngine.CalculateProductDiscountAsync(product, 1, null, activePromotions, cancellationToken);
+        var promoResult = await _promotionEngine.CalculateProductDiscountAsync(
+            product,
+            1,
+            null,
+            activePromotions,
+            cancellationToken);
         if (promoResult.HasPromotion)
         {
             product.HasPromotion = true;

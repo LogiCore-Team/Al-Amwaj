@@ -15,8 +15,13 @@
     var imageAlt = hasProductImage
         ? Model.Name
         : $"صورة بديلة لمنتج {Model.Name}";
-    var currencyLabel = ViewData["ProductCurrencyLabel"] as string ?? AlAmwaj.Application.Helpers.CurrencyHelper.GetActiveCurrencySymbol();
-    var formattedPrice = Model.Price.ToString("#,##0.##", System.Globalization.CultureInfo.InvariantCulture);
+    var currencyCode = AlAmwaj.Application.Helpers.CurrencyHelper.CurrencySaudiRiyal;
+    var currencyName = AlAmwaj.Application.Helpers.CurrencyHelper.GetNameAr(currencyCode);
+    var currencyLabel = currencyName;
+    var formattedPrice = Model.SaudiPrice.ToString("#,##0.##", System.Globalization.CultureInfo.InvariantCulture);
+    var discountedSaudiPrice = Math.Max(0m, Model.SaudiPrice - Model.DiscountAmount);
+    var formattedDiscountedPrice = discountedSaudiPrice.ToString("#,##0.##", System.Globalization.CultureInfo.InvariantCulture);
+    var hasDiscountedPrice = Model.HasPromotion && discountedSaudiPrice < Model.SaudiPrice;
 
     // Build list of all image URLs for hover cycling
     var allImageUrls = new List<string>();
@@ -113,11 +118,11 @@
         </h3>
 
         <!-- Price -->
-        <div class="flex items-baseline justify-center gap-2 text-center" aria-label="السعر: @(Model.HasPromotion && Model.FinalPrice < Model.Price ? Model.FinalPrice.ToString("#,##0.##") : formattedPrice)">
-            @if (Model.HasPromotion && Model.FinalPrice < Model.Price)
+        <div class="flex items-baseline justify-center gap-2 text-center" aria-label="السعر: @(hasDiscountedPrice? formattedDiscountedPrice : formattedPrice) @currencyName">
+            @if (hasDiscountedPrice)
             {
                 <span class="text-base sm:text-lg font-extrabold text-[#D93025]">
-                    <bdi>@Model.FinalPrice.ToString("#,##0.##", System.Globalization.CultureInfo.InvariantCulture)</bdi>
+                    <bdi>@formattedDiscountedPrice</bdi>
                     <span class="text-xs font-semibold text-[#6B7280]">@currencyLabel</span>
                 </span>
                 <span class="text-xs font-medium text-[#9CA3AF] line-through">
@@ -126,7 +131,7 @@
             }
             else
             {
-                <data class="text-base sm:text-lg font-extrabold text-[#0A2A50]" value="@Model.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                <data class="text-base sm:text-lg font-extrabold text-[#0A2A50]" value="@Model.SaudiPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)">
                     <bdi>@formattedPrice</bdi>
                 </data>
                 <span class="text-xs font-semibold text-[#6B7280]" data-product-currency>@currencyLabel</span>

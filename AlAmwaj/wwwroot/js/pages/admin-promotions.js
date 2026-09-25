@@ -49,6 +49,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const offerPriceGroup = document.getElementById("offerPriceGroup");
     const offerPriceLabel = document.getElementById("offerPriceLabel");
     const spendDiscountTypeGroup = document.getElementById("spendDiscountTypeGroup");
+    const currencySymbol = typeSelect?.closest("form")?.dataset.currencySymbol || "ر.ي";
 
     function updateTypeFields() {
         if (!typeSelect) return;
@@ -65,7 +66,7 @@ document.addEventListener("DOMContentLoaded", function () {
             if (discountLabel) discountLabel.innerHTML = 'نسبة الخصم (%) <span class="text-danger" style="color:#D93025;">*</span>';
         } else if (val === "FixedAmount") {
             if (discountGroup) discountGroup.classList.remove("hidden");
-            if (discountLabel) discountLabel.innerHTML = 'مبلغ الخصم (ر.ي) <span class="text-danger" style="color:#D93025;">*</span>';
+            if (discountLabel) discountLabel.innerHTML = `مبلغ الخصم (${currencySymbol}) <span class="text-danger" style="color:#D93025;">*</span>`;
         } else if (val === "BuyXGetY") {
             if (buyQtyGroup) buyQtyGroup.classList.remove("hidden");
             if (freeQtyGroup) freeQtyGroup.classList.remove("hidden");
@@ -73,7 +74,7 @@ document.addEventListener("DOMContentLoaded", function () {
             if (buyQtyGroup) buyQtyGroup.classList.remove("hidden");
             if (offerPriceGroup) offerPriceGroup.classList.remove("hidden");
             if (offerPriceLabel) {
-                offerPriceLabel.innerHTML = 'إجمالي سعر الباقة للكمية المحددة (ر.ي) <span class="text-danger" style="color:#D93025;">*</span>';
+                offerPriceLabel.innerHTML = `إجمالي سعر الباقة للكمية المحددة (${currencySymbol}) <span class="text-danger" style="color:#D93025;">*</span>`;
             }
         } else if (val === "SpendAmount") {
             if (minAmountGroup) minAmountGroup.classList.remove("hidden");
@@ -236,7 +237,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     chip.className = "selected-chip";
                     chip.innerHTML = `
                         <span style="font-weight:600;">${name}</span>
-                        <span style="color:#1B5FA8; font-size:0.75rem;">(${price} ر.ي)</span>
+                        <span style="color:#1B5FA8; font-size:0.75rem;">(${price} ${currencySymbol})</span>
                         <button type="button" class="btn-remove-chip" data-remove-id="${id}" title="إلغاء هذا المنتج">
                             ✕
                         </button>

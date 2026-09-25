@@ -73,10 +73,10 @@ public sealed class ProductCatalogService
         }
 
         if (request.MinPrice.HasValue)
-            query = query.Where(product => product.Price >= request.MinPrice);
+            query = query.Where(product => product.SaudiPrice >= request.MinPrice);
 
         if (request.MaxPrice.HasValue)
-            query = query.Where(product => product.Price <= request.MaxPrice);
+            query = query.Where(product => product.SaudiPrice <= request.MaxPrice);
 
         if (request.Availability == "available")
             query = query.WhereSellable(available: true);
@@ -208,8 +208,8 @@ public sealed class ProductCatalogService
     {
         return sort switch
         {
-            "price-asc" => query.OrderBy(product => product.Price).ThenBy(product => product.Id),
-            "price-desc" => query.OrderByDescending(product => product.Price).ThenBy(product => product.Id),
+            "price-asc" => query.OrderBy(product => product.SaudiPrice).ThenBy(product => product.Id),
+            "price-desc" => query.OrderByDescending(product => product.SaudiPrice).ThenBy(product => product.Id),
             "name" => query.OrderBy(product => product.Name).ThenBy(product => product.Id),
             _ => query.OrderByDescending(product => product.Createdat ?? DateTime.MinValue)
                 .ThenByDescending(product => product.Id)

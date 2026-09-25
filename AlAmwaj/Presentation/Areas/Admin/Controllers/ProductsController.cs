@@ -215,7 +215,7 @@ public class ProductsController : Controller
                     YemeniPrice = input.YemeniPrice.Value,
                     SaudiPrice = input.SaudiPrice!.Value,
                     IsActive = input.IsActive,
-                    Stockquantity = 0,
+                    Stockquantity = 5,
                     StockUnit = "Piece",
                     VolumeMl = null,
                     IsRetailEnabled = false,

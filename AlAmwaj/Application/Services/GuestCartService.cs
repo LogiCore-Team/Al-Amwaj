@@ -122,7 +122,7 @@ public class GuestCartService
         var priceRows = await _context.Products
             .AsNoTracking()
             .Where(product => productIds.Contains(product.Id))
-            .Select(product => new { Kind = 0, product.Id, product.Price })
+            .Select(product => new { Kind = 0, product.Id, Price = product.SaudiPrice })
             .Concat(_context.ProductRetailPrices
                 .AsNoTracking()
                 .Where(price => retailPriceIds.Contains(price.Id))

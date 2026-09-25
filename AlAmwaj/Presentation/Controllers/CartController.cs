@@ -279,7 +279,7 @@ public class CartController : Controller
             totalQuantity = summary.TotalQuantity,
             uniqueItemCount = summary.UniqueItemCount,
             subtotal = summary.Subtotal,
-            subtotalText = $"{summary.Subtotal.ToYaqutPrice()}",
+            subtotalText = $"{summary.Subtotal.ToYaqutPrice(CurrencyHelper.CurrencySaudiRiyal)}",
             item = summary.Item == null
                 ? null
                 : new
@@ -289,7 +289,7 @@ public class CartController : Controller
                     retailPriceId = summary.Item.RetailPriceId,
                     quantity = summary.Item.Quantity,
                     lineTotal,
-                    lineTotalText = $"{lineTotal.ToYaqutPrice()}"
+                    lineTotalText = $"{lineTotal.ToYaqutPrice(CurrencyHelper.CurrencySaudiRiyal)}"
                 }
         };
     }

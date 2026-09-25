@@ -93,16 +93,12 @@ public class OrderService
                 PromotionCalculationResult? promoResult = null;
                 if (_promotionEngine != null)
                 {
-                    var currencyCode = _storeSettingsService != null
-                        ? await _storeSettingsService.GetCurrencyCodeAsync()
-                        : CurrencyHelper.ActiveCurrencyCode;
-
                     var promoContext = new PromotionCalculationContext
                     {
                         Channel = "Online",
                         CustomerId = userId.ToString(),
                         BypassCache = true,
-                        CurrencyCode = currencyCode,
+                        CurrencyCode = CurrencyHelper.CurrencySaudiRiyal,
                         Items = cart.Cartitems.Select(item => new PromotionCalculationLineItem
                         {
                             LineIdentifier = item.Id.ToString(),
@@ -111,7 +107,7 @@ public class OrderService
                             RetailPriceId = item.RetailPriceId,
                             RetailSizeMl = item.RetailPrice?.SizeMl,
                             Quantity = item.Quantity,
-                            UnitPrice = _inventoryService.GetUnitPrice(products[item.Productid], item.RetailPrice)
+                            UnitPrice = _inventoryService.GetCustomerUnitPrice(products[item.Productid], item.RetailPrice)
                         }).ToList()
                     };
 
@@ -124,8 +120,7 @@ public class OrderService
                     ? promoResult.NetTotal + ShippingPolicy.CalculateCharge(promoResult.NetTotal)
                     : CalculateOrderTotal(cart.Cartitems, products);
 
-                var currency = promoResult?.CurrencyCode
-                    ?? (_storeSettingsService != null ? await _storeSettingsService.GetCurrencyCodeAsync() : CurrencyHelper.ActiveCurrencyCode);
+                var currency = CurrencyHelper.CurrencySaudiRiyal;
 
                 var order = new Order
                 {
@@ -169,7 +164,7 @@ public class OrderService
                     var appliedJson = linePromo != null && linePromo.AppliedPromotions.Any()
                         ? System.Text.Json.JsonSerializer.Serialize(linePromo.AppliedPromotions)
                         : null;
-                    var baseUnitPrice = _inventoryService.GetUnitPrice(products[item.Productid], item.RetailPrice);
+                    var baseUnitPrice = _inventoryService.GetCustomerUnitPrice(products[item.Productid], item.RetailPrice);
                     var finalUnitPrice = linePromo != null ? linePromo.FinalUnitPrice : baseUnitPrice;
                     var discountAmount = linePromo?.TotalDiscount ?? 0.00m;
                     var freeQty = (int)(linePromo?.FreeQuantity ?? 0);
@@ -278,7 +273,7 @@ public class OrderService
                     ProductId = group.Key.Productid,
                     group.Key.RetailPriceId,
                     Quantity = CheckedQuantitySum(group.Select(item => item.Quantity)),
-                    UnitPrice = _inventoryService.GetUnitPrice(products[group.Key.Productid], sample.RetailPrice)
+                    UnitPrice = _inventoryService.GetCustomerUnitPrice(products[group.Key.Productid], sample.RetailPrice)
                 };
             })
             .OrderBy(item => item.ProductId)
@@ -876,7 +871,7 @@ public class OrderService
         checked
         {
             foreach (var item in cartItems)
-                total += item.Quantity * _inventoryService.GetUnitPrice(products[item.Productid], item.RetailPrice);
+                total += item.Quantity * _inventoryService.GetCustomerUnitPrice(products[item.Productid], item.RetailPrice);
         }
 
         if (total > 1000000.00m)
