@@ -14,10 +14,6 @@
     @await RenderSectionAsync("PageStyles", required: false)
 </head>
 <body class="bg-white font-sans text-[#1A1A1A]">
-    <a class="fixed start-4 top-4 z-[100] -translate-y-24 rounded-lg bg-[#0A2A50] px-4 py-3 font-semibold text-white opacity-0 shadow-md transition-transform duration-200 focus:translate-y-0 focus:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
-       href="#main-content">
-        تخطي إلى المحتوى
-    </a>
     <partial name="_Header" />
     <main id="main-content" tabindex="-1" class="pb-20 lg:pb-0">
         @RenderBody()
