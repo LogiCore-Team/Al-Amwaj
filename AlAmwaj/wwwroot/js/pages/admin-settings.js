@@ -1,99 +1,120 @@
 /**
- * Admin Settings Page Scripts — Al-Amwaj (محلات الأمواج)
- * Vanilla JS tab switching, live logo preview, and dirty state tracking.
+ * Admin Settings Center
+ * Accessible tab switching, logo preview, validation routing, and dirty state.
  */
 (function () {
     'use strict';
 
-    // -------------------------------------------------------------------------
-    // 1. Tab Navigation
-    // -------------------------------------------------------------------------
-    const tabs = document.querySelectorAll('[data-settings-tab]');
-    const panels = document.querySelectorAll('[data-settings-panel]');
+    const page = document.querySelector('[data-admin-settings-page]');
+    if (!page) return;
 
-    function switchTab(targetId) {
+    const tabs = Array.from(page.querySelectorAll('[data-settings-tab]'));
+    const panels = Array.from(page.querySelectorAll('[data-settings-panel]'));
+
+    function activateTab(targetId, options) {
+        const settings = options || {};
+        const activeTab = tabs.find((tab) => tab.dataset.settingsTab === targetId);
+        const activePanel = panels.find((panel) => panel.dataset.settingsPanel === targetId);
+        if (!activeTab || !activePanel) return;
+
         tabs.forEach((tab) => {
-            const isMatch = tab.getAttribute('data-settings-tab') === targetId;
-            tab.setAttribute('aria-selected', isMatch ? 'true' : 'false');
-            tab.classList.toggle('is-active', isMatch);
+            const isActive = tab === activeTab;
+            tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+            tab.setAttribute('tabindex', isActive ? '0' : '-1');
+            tab.classList.toggle('is-active', isActive);
         });
 
         panels.forEach((panel) => {
-            const isMatch = panel.getAttribute('data-settings-panel') === targetId;
-            if (isMatch) {
-                panel.removeAttribute('hidden');
-            } else {
-                panel.setAttribute('hidden', '');
-            }
+            panel.hidden = panel !== activePanel;
         });
+
+        if (settings.focusTab) activeTab.focus();
+        if (settings.focusPanel) activePanel.focus();
     }
 
-    tabs.forEach((tab) => {
-        tab.addEventListener('click', () => {
-            const targetId = tab.getAttribute('data-settings-tab');
-            if (targetId) {
-                switchTab(targetId);
-            }
+    tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => activateTab(tab.dataset.settingsTab));
+        tab.addEventListener('keydown', (event) => {
+            let nextIndex;
+            if (event.key === 'ArrowLeft') nextIndex = (index + 1) % tabs.length;
+            if (event.key === 'ArrowRight') nextIndex = (index - 1 + tabs.length) % tabs.length;
+            if (event.key === 'Home') nextIndex = 0;
+            if (event.key === 'End') nextIndex = tabs.length - 1;
+            if (nextIndex === undefined) return;
+
+            event.preventDefault();
+            activateTab(tabs[nextIndex].dataset.settingsTab, { focusTab: true });
         });
     });
 
-    // -------------------------------------------------------------------------
-    // 2. Logo Preview
-    // -------------------------------------------------------------------------
-    const logoInput = document.querySelector('[data-logo-input]');
-    const logoPreview = document.querySelector('[data-logo-preview]');
-    const defaultLogoUrl = '/images/al-amwaj-logo.webp';
+    const firstInvalidField = page.querySelector('.input-validation-error, .field-validation-error:not(:empty)');
+    const invalidPanel = firstInvalidField?.closest('[data-settings-panel]');
+    if (invalidPanel) activateTab(invalidPanel.dataset.settingsPanel);
+
+    const logoInput = page.querySelector('[data-logo-input]');
+    const logoPreview = page.querySelector('[data-logo-preview]');
+    const logoFallback = logoPreview?.dataset.logoFallback || '/images/al-amwaj-logo.webp';
 
     function updateLogoPreview() {
         if (!logoPreview) return;
-        const val = logoInput?.value?.trim();
-        logoPreview.src = val || defaultLogoUrl;
+        logoPreview.src = logoInput?.value.trim() || logoFallback;
     }
 
     if (logoInput && logoPreview) {
         logoInput.addEventListener('input', updateLogoPreview);
         logoInput.addEventListener('change', updateLogoPreview);
+        logoPreview.addEventListener('error', () => {
+            if (logoPreview.src !== new URL(logoFallback, window.location.href).href) {
+                logoPreview.src = logoFallback;
+            }
+        });
     }
 
-    // -------------------------------------------------------------------------
-    // 3. Form Dirty State & Submit Activation
-    // -------------------------------------------------------------------------
-    const form = document.querySelector('[data-admin-settings-form]');
-    const submitBtn = form?.querySelector('[data-settings-submit]');
+    const form = page.querySelector('[data-admin-settings-form]');
+    const submitButton = form?.querySelector('[data-settings-submit]');
+    const resetButton = form?.querySelector('[data-settings-reset]');
+    const changeStatus = form?.querySelector('[data-settings-change-status]');
+    const changeStatusText = changeStatus?.querySelector('p');
+    if (!form || !submitButton) return;
 
-    if (!form || !submitBtn) return;
+    function normalizeControl(control) {
+        if (control.type === 'checkbox' || control.type === 'radio') return control.checked;
+        return typeof control.value === 'string' ? control.value.trim() : control.value;
+    }
 
     function getFormState() {
-        return Array.from(form.elements)
-            .filter((el) => {
-                if (!el.name || el.disabled) return false;
-                if (['submit', 'reset', 'button'].includes(el.type)) return false;
-                return true;
-            })
-            .map((el) => [el.name, el.type === 'checkbox' ? el.checked : el.value.trim()])
-            .map(([k, v]) => `${k}=${v}`)
-            .join('&');
+        return JSON.stringify(Array.from(form.elements)
+            .filter((control) => control.name && !control.disabled
+                && !['submit', 'reset', 'button'].includes(control.type))
+            .map((control) => [control.name, normalizeControl(control)]));
     }
 
     const initialState = getFormState();
 
     function syncDirtyState() {
-        const currentState = getFormState();
-        const isDirty = currentState !== initialState;
-        const isValid = form.checkValidity();
-        submitBtn.disabled = !isDirty || !isValid;
+        const isDirty = getFormState() !== initialState;
+        submitButton.disabled = !isDirty;
+        if (resetButton) resetButton.disabled = !isDirty;
+        if (changeStatus) changeStatus.classList.toggle('is-dirty', isDirty);
+        if (changeStatusText) {
+            changeStatusText.textContent = isDirty
+                ? 'لديك تغييرات غير محفوظة'
+                : 'لا توجد تغييرات غير محفوظة';
+        }
     }
 
     form.addEventListener('input', syncDirtyState);
     form.addEventListener('change', syncDirtyState);
-
     form.addEventListener('reset', () => {
         window.setTimeout(() => {
             updateLogoPreview();
             syncDirtyState();
         }, 0);
     });
+    form.addEventListener('submit', () => {
+        submitButton.disabled = true;
+        submitButton.setAttribute('aria-busy', 'true');
+    });
 
-    // Initial check
     syncDirtyState();
-})();
+}());
