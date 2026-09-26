@@ -4,6 +4,23 @@
     var page = document.querySelector("[data-admin-categories-page]");
     if (!page) return;
 
+    var pageSize = page.querySelector("[data-admin-page-size]");
+    if (pageSize) {
+        pageSize.addEventListener("change", function () {
+            if (pageSize.form) pageSize.form.submit();
+        });
+    }
+
+    page.querySelectorAll("[data-admin-category-image]").forEach(function (image) {
+        image.addEventListener("error", function () {
+            var fallback = image.nextElementSibling;
+            image.hidden = true;
+            if (fallback?.matches("[data-admin-category-image-fallback]")) {
+                fallback.hidden = false;
+            }
+        }, { once: true });
+    });
+
     document.addEventListener("click", function (event) {
         var trigger = event.target.closest?.("[data-admin-category-delete]");
         if (!trigger || !page.contains(trigger)) return;
