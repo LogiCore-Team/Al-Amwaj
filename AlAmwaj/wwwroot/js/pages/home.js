@@ -1,5 +1,12 @@
+/**
+ * Al-Amwaj Fishing Store — Homepage Client Controller
+ * Strict Separation of Concerns (Zero inline JavaScript in Razor)
+ * Pure Vanilla JS - Zero dependencies.
+ */
 (() => {
-    // 1. Fallback image handling
+    'use strict';
+
+    // 1. Fallback Image Handling for Categories
     document.querySelectorAll('[data-home-category-image]').forEach((image) => {
         image.addEventListener('error', () => {
             const fallbackSource = image.dataset.fallbackSrc;
@@ -12,13 +19,14 @@
         }, { once: true });
     });
 
+    // 2. Active Category Link State
     document.querySelectorAll('[data-home-category-link]').forEach((link) => {
         link.addEventListener('click', () => {
             link.setAttribute('aria-current', 'page');
         }, { once: true });
     });
 
-    // 2. Category Carousel Navigation
+    // 3. Interactive Category Carousel Controls
     const scrollContainer = document.querySelector('[data-category-scroll]');
     if (!scrollContainer) {
         return;
@@ -31,7 +39,7 @@
         const firstCard = scrollContainer.querySelector('li');
         if (firstCard) {
             const cardWidth = firstCard.offsetWidth;
-            return (cardWidth + 20) * 2;
+            return (cardWidth + 16) * 2;
         }
         return 340;
     };
@@ -68,11 +76,17 @@
     };
 
     nextButtons.forEach((btn) => {
-        btn.addEventListener('click', () => scrollCarousel(1));
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            scrollCarousel(1);
+        });
     });
 
     prevButtons.forEach((btn) => {
-        btn.addEventListener('click', () => scrollCarousel(-1));
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            scrollCarousel(-1);
+        });
     });
 
     scrollContainer.addEventListener('scroll', updateControlsState, { passive: true });
@@ -81,26 +95,25 @@
     // Initial check
     setTimeout(updateControlsState, 150);
 
-    // Mouse Drag to Scroll for Desktop
+    // 4. Desktop Mouse Drag-and-Snap
     let isDown = false;
     let startX = 0;
     let scrollStart = 0;
     let hasDragged = false;
 
     scrollContainer.addEventListener('mousedown', (e) => {
-        // Only trigger on primary button
         if (e.button !== 0) return;
         isDown = true;
         startX = e.pageX - scrollContainer.offsetLeft;
         scrollStart = scrollContainer.scrollLeft;
         hasDragged = false;
-        scrollContainer.style.cursor = 'grabbing';
+        scrollContainer.classList.add('cursor-grabbing');
     });
 
     window.addEventListener('mouseup', () => {
         if (!isDown) return;
         isDown = false;
-        scrollContainer.style.cursor = '';
+        scrollContainer.classList.remove('cursor-grabbing');
         setTimeout(() => {
             hasDragged = false;
         }, 50);
@@ -110,13 +123,13 @@
         if (!isDown) return;
         const x = e.pageX - scrollContainer.offsetLeft;
         const walk = x - startX;
-        if (Math.abs(walk) > 5) {
+        if (Math.abs(walk) > 6) {
             hasDragged = true;
         }
         scrollContainer.scrollLeft = scrollStart - walk;
     });
 
-    // Prevent clicking links when dragging
+    // Prevent accidental link opening while dragging
     scrollContainer.querySelectorAll('a').forEach((a) => {
         a.addEventListener('click', (e) => {
             if (hasDragged) {
@@ -124,5 +137,17 @@
                 e.stopPropagation();
             }
         });
+    });
+
+    // 5. Accessible Keyboard Navigation (Arrow Keys)
+    scrollContainer.setAttribute('tabindex', '0');
+    scrollContainer.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            scrollCarousel(1);
+        } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            scrollCarousel(-1);
+        }
     });
 })();

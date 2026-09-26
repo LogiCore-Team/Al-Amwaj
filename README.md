@@ -86,11 +86,10 @@ graph TD
 LogiCore-Team/Al-Amwaj (GitHub Root)
 ├── AlAmwaj/                                # The isolated .NET 9 Web Application project
 │   ├── Application/                        # Application services, DTOs, promotions
-│   ├── Areas/                              # Admin area views and controllers
 │   ├── Core/                               # Domain entities, capabilities, interfaces
 │   ├── Infrastructure/                     # Persistence, integration, webhooks
-│   ├── Presentation/                       # MVC & API controllers, ViewModels, filters
-│   ├── Views/                              # Storefront Razor views
+│   ├── Presentation/                       # MVC & API controllers (Admin & Storefront), ViewModels, filters
+│   ├── Views/                              # Razor views (Storefront & Admin)
 │   ├── wwwroot/                            # Static assets (CSS, JS, images)
 │   ├── App_Data/                           # Local app data & dynamic image storage
 │   ├── Properties/                         # launchSettings.json

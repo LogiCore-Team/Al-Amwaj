@@ -649,19 +649,21 @@ namespace AlAmwaj.Application.Services.Promotions{
             return matching.Where(p => p.CanBeCombined).ToList();
         }
 
-        private async Task<string> GetPromotionValueCurrencyCodeAsync()
+        private async Task<string?> GetPromotionValueCurrencyCodeAsync()
         {
             return _settingsService != null
                 ? await _settingsService.GetCurrencyCodeAsync()
-                : CurrencyHelper.ActiveCurrencyCode;
+                : null;
         }
 
         private static List<Promotion> FilterPromotionsForCurrency(
             IEnumerable<Promotion> promotions,
-            string promotionValueCurrencyCode,
-            string calculationCurrencyCode)
+            string? promotionValueCurrencyCode,
+            string? calculationCurrencyCode)
         {
-            if (string.Equals(
+            if (string.IsNullOrWhiteSpace(promotionValueCurrencyCode) ||
+                string.IsNullOrWhiteSpace(calculationCurrencyCode) ||
+                string.Equals(
                     CurrencyHelper.Normalize(promotionValueCurrencyCode),
                     CurrencyHelper.Normalize(calculationCurrencyCode),
                     StringComparison.OrdinalIgnoreCase))

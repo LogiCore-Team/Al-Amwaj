@@ -4,7 +4,7 @@ using AlAmwaj.Models.Admin;
 using AlAmwaj.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-namespace AlAmwaj.Presentation.Areas.Admin.Controllers;
+namespace AlAmwaj.Presentation.Controllers.Admin;
 
 [Area("Admin")]
 [Authorize(Roles = "Admin,Developer")]

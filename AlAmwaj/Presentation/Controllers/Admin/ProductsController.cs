@@ -11,7 +11,7 @@ using AlAmwaj.Services;
 using AlAmwaj.Services.Caching;
 using Npgsql;
 using System.Security.Claims;
-namespace AlAmwaj.Presentation.Areas.Admin.Controllers;
+namespace AlAmwaj.Presentation.Controllers.Admin;
 
 [Area("Admin")]
 [Authorize(Roles = "Admin,Developer")]
