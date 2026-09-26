@@ -329,10 +329,10 @@
 
     function updateCounter(cart) {
         var totalQuantity = getTotalQuantity(cart);
-        var countElement = document.querySelector('[data-cart-count]');
+        var countElements = document.querySelectorAll('[data-cart-count]');
         var countLabel = document.getElementById('storefront-cart-count-label');
 
-        if (countElement) {
+        countElements.forEach(function (countElement) {
             var maxDisplay = countElement.getAttribute('data-max-display') || '99+';
             var visibleCount = totalQuantity > 99 ? maxDisplay : String(totalQuantity);
             var countValue = countElement.querySelector('bdi');
@@ -342,7 +342,7 @@
             } else {
                 countElement.textContent = visibleCount;
             }
-        }
+        });
 
         if (countLabel) {
             countLabel.textContent = 'عدد العناصر في قائمة الطلبات: ' + totalQuantity;
@@ -352,8 +352,8 @@
     function animateCounter() {
         if (reducedMotion.matches) return;
 
-        var countElement = document.querySelector('[data-cart-count]');
-        if (!countElement) return;
+        var countElements = document.querySelectorAll('[data-cart-count]');
+        if (!countElements.length) return;
 
         counterFeedbackVersion += 1;
         var feedbackVersion = counterFeedbackVersion;
@@ -363,15 +363,21 @@
             counterFeedbackTimer = null;
         }
 
-        countElement.removeAttribute('data-cart-counter-active');
+        countElements.forEach(function (countElement) {
+            countElement.removeAttribute('data-cart-counter-active');
+        });
         requestFrame(function () {
             if (feedbackVersion !== counterFeedbackVersion) return;
 
-            countElement.setAttribute('data-cart-counter-active', 'true');
+            countElements.forEach(function (countElement) {
+                countElement.setAttribute('data-cart-counter-active', 'true');
+            });
             counterFeedbackTimer = window.setTimeout(function () {
                 if (feedbackVersion !== counterFeedbackVersion) return;
 
-                countElement.removeAttribute('data-cart-counter-active');
+                countElements.forEach(function (countElement) {
+                    countElement.removeAttribute('data-cart-counter-active');
+                });
                 counterFeedbackTimer = null;
             }, COUNTER_FEEDBACK_DURATION_MS);
         });
@@ -910,7 +916,10 @@
             isOpen = false;
             dialog.setAttribute('data-open', 'false');
             backdrop.setAttribute('data-open', 'false');
-            headerTrigger.setAttribute('aria-expanded', 'false');
+            var cartTriggers = document.querySelectorAll('[data-cart-trigger]');
+            cartTriggers.forEach(function (trigger) {
+                trigger.setAttribute('aria-expanded', 'false');
+            });
 
             if (closeTimer !== null) {
                 window.clearTimeout(closeTimer);
@@ -959,7 +968,10 @@
             layer.hidden = false;
             setBackgroundInert(true);
             lockBodyScroll();
-            headerTrigger.setAttribute('aria-expanded', 'true');
+            var cartTriggers = document.querySelectorAll('[data-cart-trigger]');
+            cartTriggers.forEach(function (trigger) {
+                trigger.setAttribute('aria-expanded', 'true');
+            });
             isOpen = true;
             closeButton.focus();
 
@@ -1040,8 +1052,11 @@
             }
         }
 
-        headerTrigger.addEventListener('click', function () {
-            open(headerTrigger, false);
+        var cartTriggers = document.querySelectorAll('[data-cart-trigger]');
+        cartTriggers.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                open(btn, false);
+            });
         });
 
         closeButton.addEventListener('click', function () {
