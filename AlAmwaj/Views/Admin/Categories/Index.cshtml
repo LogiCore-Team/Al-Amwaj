@@ -5,6 +5,7 @@
     ViewData["Title"] = "إدارة التصنيفات";
     ViewData["AdminPageTitle"] = "التصنيفات";
     ViewData["AdminPageDescription"] = "نظّم تصنيفات الكتالوج وراجع الصور والأوصاف وعدد المنتجات المرتبطة بكل تصنيف.";
+    ViewData["AdminBodyClass"] = "admin-categories-page";
 
     var categories = Model.Categories.Items;
     var canCreate = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.CategoryCreate);
@@ -12,10 +13,13 @@
     var canDelete = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.CategoryDelete);
     var canViewImages = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.CategoryImages);
     var iconSprite = Url.Content("~/images/icons/lucide-admin.svg?v=c6698be8f36d");
+    var hasSearch = !string.IsNullOrWhiteSpace(Model.Search);
+    var currentListUrl = $"{Context.Request.PathBase}{Context.Request.Path}{Context.Request.QueryString}";
     var pagerViewData = new ViewDataDictionary(ViewData)
     {
-        ["RouteValues"] = new Dictionary<string, object?>(),
-        ["Action"] = "Index"
+        ["RouteValues"] = new Dictionary<string, object?> { ["search"] = Model.Search },
+        ["Action"] = "Index",
+        ["UseAdaptivePageSize"] = false
     };
     var deleteDialogViewData = new ViewDataDictionary(ViewData)
     {
@@ -27,8 +31,18 @@
         ["AdminDialogActionUrl"] = Url.Action("Delete", "Categories", new { area = "Admin" }),
         ["AdminDialogEntityFieldName"] = "id",
         ["AdminDialogEntityFieldValue"] = string.Empty,
-        ["AdminDialogReturnUrl"] = Url.Action("Index", "Categories", new { area = "Admin" })
+        ["AdminDialogReturnUrl"] = currentListUrl
     };
+
+    string? ResolveImageUrl(string? imageReference)
+    {
+        if (string.IsNullOrWhiteSpace(imageReference)) return null;
+        var reference = imageReference.Trim().Replace('\\', '/');
+        if (reference.StartsWith("/images/", StringComparison.OrdinalIgnoreCase)) return reference;
+        if (reference.StartsWith("images/", StringComparison.OrdinalIgnoreCase)) return "/" + reference;
+        var fileName = System.IO.Path.GetFileName(reference);
+        return string.IsNullOrWhiteSpace(fileName) ? null : Url.Content("~/images/categories/" + fileName);
+    }
 }
 
 @section Styles {
@@ -41,52 +55,76 @@
 }
 
 <section class="admin-categories" data-admin-categories-page>
-    <div class="admin-categories__heading @(canCreate ? "has-action" : null)">
-        <partial name="_AdminPageHeader" />
-
+    <header class="admin-categories__hero">
+        <div class="admin-categories__hero-copy">
+            <p class="admin-categories__eyebrow">إدارة الكتالوج</p>
+            <div class="admin-categories__title-row">
+                <span class="admin-categories__title-icon" aria-hidden="true"><svg focusable="false"><use href="@(iconSprite)#tags"></use></svg></span>
+                <h1>التصنيفات</h1>
+            </div>
+            <p>نظّم تصنيفات الكتالوج وراجع الصور والأوصاف وعدد المنتجات المرتبطة بكل تصنيف.</p>
+        </div>
         @if (canCreate)
         {
             <a asp-action="Create" class="admin-button admin-button--primary admin-categories__create">
-                <svg aria-hidden="true" focusable="false">
-                    <use href="@(iconSprite)#plus"></use>
-                </svg>
-                <span>إضافة تصنيف</span>
+                <svg aria-hidden="true" focusable="false"><use href="@(iconSprite)#plus"></use></svg>
+                <span>إضافة تصنيف جديد</span>
             </a>
         }
-    </div>
+    </header>
 
-    <section class="admin-categories__summary" aria-label="ملخص التصنيفات">
-        <article class="admin-categories__stat">
-            <span class="admin-categories__stat-icon" aria-hidden="true">
-                <svg focusable="false">
-                    <use href="@(iconSprite)#tags"></use>
-                </svg>
-            </span>
-            <div>
-                <p>إجمالي التصنيفات</p>
-                <strong>@Model.TotalCategories</strong>
+    <section class="admin-categories__summary" aria-labelledby="categories-summary-title">
+        <h2 id="categories-summary-title" class="admin-categories__visually-hidden">ملخص التصنيفات</h2>
+        <dl class="admin-categories__summary-list">
+            <div class="admin-categories__stat">
+                <dt><span class="admin-categories__summary-icon" aria-hidden="true"><svg focusable="false"><use href="@(iconSprite)#tags"></use></svg></span><span>إجمالي التصنيفات</span></dt>
+                <dd>@Model.TotalCategories</dd>
+                <p>تصنيف في الكتالوج</p>
             </div>
-        </article>
-        <article class="admin-categories__stat">
-            <span class="admin-categories__stat-icon" aria-hidden="true">
-                <svg focusable="false">
-                    <use href="@(iconSprite)#package"></use>
-                </svg>
-            </span>
-            <div>
-                <p>إجمالي المنتجات المرتبطة</p>
-                <strong>@Model.TotalProducts</strong>
+            <div class="admin-categories__stat admin-categories__stat--products">
+                <dt><span class="admin-categories__summary-icon" aria-hidden="true"><svg focusable="false"><use href="@(iconSprite)#package"></use></svg></span><span>إجمالي المنتجات المرتبطة</span></dt>
+                <dd>@Model.TotalProducts</dd>
+                <p>منتج موزّع على التصنيفات</p>
             </div>
-        </article>
+        </dl>
+    </section>
+
+    <section class="admin-categories__search-panel" aria-labelledby="categories-search-title">
+        <div>
+            <h2 id="categories-search-title">البحث في التصنيفات</h2>
+            <p>ابحث بالاسم أو بالكلمات الموجودة في الوصف.</p>
+        </div>
+        <form method="get" class="admin-categories__search" role="search" aria-label="البحث في التصنيفات">
+            <input type="hidden" name="pageSize" value="@Model.Categories.PageSize" />
+            <div class="admin-categories__search-field">
+                <label class="admin-categories__visually-hidden" for="categories-search">اسم التصنيف أو الوصف</label>
+                <svg aria-hidden="true" focusable="false"><use href="@(iconSprite)#search"></use></svg>
+                <input id="categories-search" class="admin-control" type="search" name="search" value="@Model.Search" maxlength="200" placeholder="ابحث باسم التصنيف أو الوصف..." autocomplete="off" />
+            </div>
+            <button type="submit" class="admin-button admin-button--primary"><svg aria-hidden="true" focusable="false"><use href="@(iconSprite)#search"></use></svg><span>بحث</span></button>
+            @if (hasSearch)
+            {
+                <a asp-action="Index" asp-route-pageSize="@Model.Categories.PageSize" class="admin-button admin-button--quiet">إعادة تعيين</a>
+            }
+        </form>
     </section>
 
     <section class="admin-categories__panel" aria-labelledby="categories-list-title">
         <header class="admin-categories__panel-header">
             <div>
-                <p class="admin-categories__eyebrow">قائمة الكتالوج</p>
                 <h2 id="categories-list-title">جميع التصنيفات</h2>
+                <p class="admin-categories__result-count">@(hasSearch ? $"إجمالي النتائج: {Model.Categories.TotalItems}" : $"إجمالي التصنيفات: {Model.Categories.TotalItems}")</p>
             </div>
-            <p>مرتبة أبجدياً حسب اسم التصنيف.</p>
+            <form method="get" class="admin-categories__page-size" aria-label="عدد التصنيفات في الصفحة">
+                <input type="hidden" name="search" value="@Model.Search" />
+                <label for="categories-page-size">إظهار</label>
+                <select id="categories-page-size" class="admin-control" name="pageSize" data-admin-page-size>
+                    <option value="5" selected="@(Model.Categories.PageSize == 5 ? "selected" : null)">5</option>
+                    <option value="10" selected="@(Model.Categories.PageSize == 10 ? "selected" : null)">10</option>
+                </select>
+                <span>من كل صفحة</span>
+                <noscript><button type="submit" class="admin-button admin-button--quiet">تطبيق</button></noscript>
+            </form>
         </header>
 
         @if (categories.Any())
@@ -108,93 +146,50 @@
                         @foreach (var row in categories)
                         {
                             var category = row.Category;
-                            var imageUrl = canViewImages && !string.IsNullOrWhiteSpace(category.Imageurl)
-                                ? Url.Content(category.Imageurl.StartsWith("/") ? "~" + category.Imageurl : "~/" + category.Imageurl)
-                                : null;
-
+                            var imageUrl = canViewImages ? ResolveImageUrl(category.Imageurl) : null;
                             <tr>
                                 <td data-label="التصنيف">
                                     <div class="admin-categories__identity">
                                         @if (!string.IsNullOrWhiteSpace(imageUrl))
                                         {
-                                            <img src="@imageUrl"
-                                                 alt="@category.Name"
-                                                 width="64"
-                                                 height="64"
-                                                 loading="lazy"
-                                                 decoding="async" />
+                                            <img src="@imageUrl" alt="صورة تصنيف @category.Name" width="56" height="56" loading="lazy" decoding="async" data-admin-category-image />
+                                            <span class="admin-categories__image-placeholder" aria-hidden="true" hidden data-admin-category-image-fallback><svg focusable="false"><use href="@(iconSprite)#image"></use></svg></span>
                                         }
                                         else
                                         {
-                                            <span class="admin-categories__image-placeholder" aria-hidden="true">
-                                                <svg focusable="false">
-                                                    <use href="@(iconSprite)#tags"></use>
-                                                </svg>
-                                            </span>
+                                            <span class="admin-categories__image-placeholder" aria-hidden="true"><svg focusable="false"><use href="@(iconSprite)#image"></use></svg></span>
                                         }
-                                        <div>
-                                            <strong>@category.Name</strong>
-                                            <small>رقم التصنيف: @category.Id</small>
-                                        </div>
+                                        <div><strong title="@category.Name">@category.Name</strong><small>رقم التصنيف: @category.Id</small></div>
                                     </div>
                                 </td>
                                 <td data-label="الوصف">
                                     @if (!string.IsNullOrWhiteSpace(category.Description))
                                     {
-                                        <p class="admin-categories__description">@category.Description</p>
+                                        <p class="admin-categories__description" title="@category.Description">@category.Description</p>
                                     }
                                     else
                                     {
                                         <span class="admin-categories__muted">لا يوجد وصف</span>
                                     }
                                 </td>
-                                <td data-label="عدد المنتجات">
-                                    <span class="admin-badge admin-badge--neutral">@row.ProductCount منتج</span>
-                                </td>
+                                <td data-label="عدد المنتجات"><span class="admin-categories__count">@row.ProductCount منتج</span></td>
                                 @if (canEdit || canDelete)
                                 {
                                     <td data-label="الإجراءات">
                                         <div class="admin-table__actions">
                                             @if (canEdit)
                                             {
-                                                <a asp-action="Edit"
-                                                   asp-route-id="@category.Id"
-                                                   class="admin-categories__action admin-categories__action--edit"
-                                                   aria-label="تعديل التصنيف @category.Name"
-                                                   title="تعديل التصنيف">
-                                                    <svg aria-hidden="true" focusable="false">
-                                                        <use href="@(iconSprite)#pencil"></use>
-                                                    </svg>
-                                                </a>
+                                                <a asp-action="Edit" asp-route-id="@category.Id" class="admin-categories__action admin-categories__action--edit" aria-label="تعديل التصنيف @category.Name" title="تعديل التصنيف"><svg aria-hidden="true" focusable="false"><use href="@(iconSprite)#pencil"></use></svg></a>
                                             }
                                             @if (canDelete)
                                             {
                                                 @if (row.ProductCount > 0)
                                                 {
-                                                    <button type="button"
-                                                            class="admin-categories__action admin-categories__action--delete"
-                                                            disabled
-                                                            aria-label="لا يمكن حذف التصنيف @category.Name لوجود منتجات مرتبطة به"
-                                                            title="لا يمكن حذف التصنيف لوجود منتجات مرتبطة به">
-                                                        <svg aria-hidden="true" focusable="false">
-                                                            <use href="@(iconSprite)#trash-2"></use>
-                                                        </svg>
-                                                    </button>
+                                                    <button type="button" class="admin-categories__action admin-categories__action--delete" disabled aria-label="لا يمكن حذف التصنيف @category.Name لوجود منتجات مرتبطة به" title="لا يمكن حذف التصنيف لوجود منتجات مرتبطة به"><svg aria-hidden="true" focusable="false"><use href="@(iconSprite)#trash-2"></use></svg></button>
                                                 }
                                                 else
                                                 {
-                                                    <button type="button"
-                                                            class="admin-categories__action admin-categories__action--delete"
-                                                            aria-label="حذف التصنيف @category.Name"
-                                                            title="حذف التصنيف"
-                                                            data-admin-dialog-open="category-delete-dialog"
-                                                            data-admin-category-delete
-                                                            data-category-id="@category.Id"
-                                                            data-category-name="@category.Name">
-                                                        <svg aria-hidden="true" focusable="false">
-                                                            <use href="@(iconSprite)#trash-2"></use>
-                                                        </svg>
-                                                    </button>
+                                                    <button type="button" class="admin-categories__action admin-categories__action--delete" aria-label="حذف التصنيف @category.Name" title="حذف التصنيف" data-admin-dialog-open="category-delete-dialog" data-admin-category-delete data-category-id="@category.Id" data-category-name="@category.Name"><svg aria-hidden="true" focusable="false"><use href="@(iconSprite)#trash-2"></use></svg></button>
                                                 }
                                             }
                                         </div>
@@ -211,21 +206,21 @@
         else
         {
             <div class="admin-categories__empty" role="status">
-                <span class="admin-categories__empty-icon" aria-hidden="true">
-                    <svg focusable="false">
-                        <use href="@(iconSprite)#tags"></use>
-                    </svg>
-                </span>
-                <h2>لا توجد تصنيفات بعد</h2>
-                <p>ستظهر التصنيفات هنا بعد إضافتها إلى الكتالوج.</p>
-                @if (canCreate)
+                <span class="admin-categories__empty-icon" aria-hidden="true"><svg focusable="false"><use href="@(iconSprite)#@(hasSearch ? "search" : "tags")"></use></svg></span>
+                @if (hasSearch)
                 {
-                    <a asp-action="Create" class="admin-button admin-button--primary">
-                        <svg aria-hidden="true" focusable="false">
-                            <use href="@(iconSprite)#plus"></use>
-                        </svg>
-                        <span>إضافة أول تصنيف</span>
-                    </a>
+                    <h2>لا توجد تصنيفات مطابقة</h2>
+                    <p>لم نعثر على نتائج لعبارة «@Model.Search». جرّب كلمة أخرى أو أعد تعيين البحث.</p>
+                    <a asp-action="Index" asp-route-pageSize="@Model.Categories.PageSize" class="admin-button admin-button--secondary">إعادة تعيين البحث</a>
+                }
+                else
+                {
+                    <h2>لا توجد تصنيفات بعد</h2>
+                    <p>ستظهر التصنيفات هنا بعد إضافتها إلى الكتالوج.</p>
+                    @if (canCreate)
+                    {
+                        <a asp-action="Create" class="admin-button admin-button--primary"><svg aria-hidden="true" focusable="false"><use href="@(iconSprite)#plus"></use></svg><span>إضافة أول تصنيف</span></a>
+                    }
                 }
             </div>
         }
@@ -240,4 +235,3 @@
 @section Scripts {
     <script src="~/js/pages/admin-categories-index.js" asp-append-version="true" defer></script>
 }
-

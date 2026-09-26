@@ -40,16 +40,28 @@ public class CategoriesController : Controller
         _capabilityEvaluator = capabilityEvaluator;
     }
 
-    public async Task<IActionResult> Index(int page = 1, int pageSize = 10)
+    public async Task<IActionResult> Index(string? search, int page = 1, int pageSize = 10)
     {
         if (!IsEnabled(CapabilityFeatureCodes.CategoryView))
         {
             return Forbid();
         }
 
-        var categoryQuery = _context.Categories
-            .AsNoTracking()
+        search = string.IsNullOrWhiteSpace(search) ? null : search.Trim();
+
+        var categoriesQuery = _context.Categories.AsNoTracking();
+        var totalCategories = await categoriesQuery.CountAsync();
+
+        if (search != null)
+        {
+            categoriesQuery = categoriesQuery.Where(category =>
+                category.Name.Contains(search) ||
+                (!string.IsNullOrWhiteSpace(category.Description) && category.Description.Contains(search)));
+        }
+
+        var categoryQuery = categoriesQuery
             .OrderBy(c => c.Name)
+            .ThenBy(c => c.Id)
             .Select(c => new AdminCategoryListItemViewModel
             {
                 Category = c,
@@ -60,7 +72,8 @@ public class CategoriesController : Controller
         var model = new AdminCategoriesIndexViewModel
         {
             Categories = pagedCategories,
-            TotalCategories = pagedCategories.TotalItems,
+            Search = search ?? string.Empty,
+            TotalCategories = totalCategories,
             TotalProducts = await _context.Products.CountAsync()
         };
         
