@@ -1,10 +1,15 @@
 @model AlAmwaj.Application.Common.Models.StoreSettings
+@using AlAmwaj.Application.Helpers
 
 @{
     ViewData["Title"] = "إعدادات المتجر";
     ViewData["AdminPageTitle"] = "إعدادات المتجر";
     ViewData["AdminPageDescription"] = "إدارة معلومات المتجر الأساسية، إعدادات العملة والتسعير، وبيانات التواصل المعتمدة.";
+    ViewData["AdminBodyClass"] = "admin-settings-body";
     var iconSprite = Url.Content("~/images/icons/lucide-admin.svg?v=c6698be8f36d");
+    var logoPreviewUrl = string.IsNullOrWhiteSpace(Model.StoreLogoUrl)
+        ? Url.Content("~/images/al-amwaj-logo.webp")
+        : Model.StoreLogoUrl;
 }
 
 @section Styles {
@@ -16,184 +21,223 @@
     <span aria-current="page">الإعدادات</span>
 }
 
-<section class="admin-settings-page" data-admin-settings-page>
-    <partial name="_AdminPageHeader" />
+<section class="admin-settings" data-admin-settings-page>
+    <header class="admin-settings__hero">
+        <div class="admin-settings__hero-copy">
+            <p class="admin-settings__eyebrow">مركز الإعدادات</p>
+            <div class="admin-settings__title-row">
+                <span class="admin-settings__title-icon" aria-hidden="true">
+                    <svg focusable="false"><use href="@(iconSprite)#settings"></use></svg>
+                </span>
+                <h1>إعدادات المتجر</h1>
+            </div>
+            <p>تحكّم في هوية المتجر، وطريقة عرض الأسعار، وقناة التواصل المعتمدة من مكان واحد.</p>
+        </div>
+        <div class="admin-settings__hero-note" aria-label="حالة الإعدادات">
+            <span class="admin-settings__status-dot" aria-hidden="true"></span>
+            <div>
+                <strong>إعدادات المتجر الرئيسية</strong>
+                <span>تُطبّق التغييرات بعد الحفظ</span>
+            </div>
+        </div>
+    </header>
 
-    <form asp-action="Index" method="post" asp-antiforgery="true" class="admin-settings-form" data-admin-settings-form>
+    <form asp-action="Index" method="post" asp-antiforgery="true" class="admin-settings__form" data-admin-settings-form>
         <input type="hidden" asp-for="Id" />
-        <div asp-validation-summary="ModelOnly" class="admin-validation-summary" role="alert"></div>
+        <div asp-validation-summary="ModelOnly" class="admin-validation-summary admin-settings__validation" role="alert" tabindex="-1"></div>
 
-        <!-- Tabs Navigation -->
-        <nav class="admin-settings__tabs" role="tablist" data-settings-tabs aria-label="أقسام الإعدادات">
-            <button class="admin-settings__tab is-active"
-                    type="button"
-                    role="tab"
-                    id="tab-store-info"
-                    data-settings-tab="store-info"
-                    aria-controls="panel-store-info"
-                    aria-selected="true">
-                <svg aria-hidden="true" focusable="false">
-                    <use href="@(iconSprite)#house"></use>
-                </svg>
-                <span>معلومات المتجر</span>
+        <nav class="admin-settings__tabs" role="tablist" data-settings-tabs aria-label="أقسام إعدادات المتجر">
+            <button class="admin-settings__tab is-active" type="button" role="tab" id="tab-store-info"
+                    data-settings-tab="store-info" aria-controls="panel-store-info" aria-selected="true" tabindex="0">
+                <span class="admin-settings__tab-icon" aria-hidden="true">
+                    <svg focusable="false"><use href="@(iconSprite)#house"></use></svg>
+                </span>
+                <span class="admin-settings__tab-copy">
+                    <strong>معلومات المتجر</strong>
+                    <small>الاسم والوصف والشعار</small>
+                </span>
             </button>
-            <button class="admin-settings__tab"
-                    type="button"
-                    role="tab"
-                    id="tab-currency-pricing"
-                    data-settings-tab="currency-pricing"
-                    aria-controls="panel-currency-pricing"
-                    aria-selected="false">
-                <svg aria-hidden="true" focusable="false">
-                    <use href="@(iconSprite)#receipt-text"></use>
-                </svg>
-                <span>العملة والتسعير</span>
+            <button class="admin-settings__tab" type="button" role="tab" id="tab-currency-pricing"
+                    data-settings-tab="currency-pricing" aria-controls="panel-currency-pricing" aria-selected="false" tabindex="-1">
+                <span class="admin-settings__tab-icon" aria-hidden="true">
+                    <svg focusable="false"><use href="@(iconSprite)#receipt-text"></use></svg>
+                </span>
+                <span class="admin-settings__tab-copy">
+                    <strong>العملة والتسعير</strong>
+                    <small>عملة عرض الأسعار</small>
+                </span>
             </button>
-            <button class="admin-settings__tab"
-                    type="button"
-                    role="tab"
-                    id="tab-contact-info"
-                    data-settings-tab="contact-info"
-                    aria-controls="panel-contact-info"
-                    aria-selected="false">
-                <svg aria-hidden="true" focusable="false">
-                    <use href="@(iconSprite)#smartphone"></use>
-                </svg>
-                <span>بيانات التواصل</span>
+            <button class="admin-settings__tab" type="button" role="tab" id="tab-contact-info"
+                    data-settings-tab="contact-info" aria-controls="panel-contact-info" aria-selected="false" tabindex="-1">
+                <span class="admin-settings__tab-icon" aria-hidden="true">
+                    <svg focusable="false"><use href="@(iconSprite)#smartphone"></use></svg>
+                </span>
+                <span class="admin-settings__tab-copy">
+                    <strong>بيانات التواصل</strong>
+                    <small>قناة الطلبات والمبيعات</small>
+                </span>
             </button>
         </nav>
 
-        <!-- Panel 1: Store Information -->
-        <section class="admin-settings__panel"
-                 id="panel-store-info"
-                 role="tabpanel"
-                 aria-labelledby="tab-store-info"
-                 data-settings-panel="store-info">
-            <div class="admin-settings__card">
-                <header class="admin-settings__card-header">
-                    <span class="admin-settings__card-icon" aria-hidden="true">
-                        <svg focusable="false"><use href="@(iconSprite)#house"></use></svg>
-                    </span>
-                    <div>
-                        <h2 class="admin-settings__card-title">معلومات المتجر الأساسية</h2>
-                        <p class="admin-settings__card-desc">حدد اسم المتجر ووصفه العام والشعار الرسمي المستخدم في الواجهة.</p>
+        <div class="admin-settings__panels">
+            <section class="admin-settings__panel" id="panel-store-info" role="tabpanel"
+                     aria-labelledby="tab-store-info" data-settings-panel="store-info" tabindex="0">
+                <article class="admin-settings__card">
+                    <header class="admin-settings__card-header">
+                        <span class="admin-settings__card-icon" aria-hidden="true">
+                            <svg focusable="false"><use href="@(iconSprite)#house"></use></svg>
+                        </span>
+                        <div>
+                            <p class="admin-settings__section-kicker">الهوية الأساسية</p>
+                            <h2>معلومات المتجر</h2>
+                            <p>البيانات التعريفية التي تظهر للعملاء في واجهة المتجر.</p>
+                        </div>
+                    </header>
+
+                    <div class="admin-settings__store-layout">
+                        <div class="admin-settings__fields">
+                            <div class="admin-field">
+                                <label asp-for="StoreName" class="admin-field__label">اسم المتجر</label>
+                                <input asp-for="StoreName" class="admin-control" autocomplete="organization"
+                                       aria-describedby="store-name-help" />
+                                <span asp-validation-for="StoreName" class="admin-field__error"></span>
+                                <p id="store-name-help" class="admin-field__help">الاسم الرسمي الذي يظهر في واجهة المتجر وعناوين الصفحات.</p>
+                            </div>
+
+                            <div class="admin-field">
+                                <label asp-for="StoreDescription" class="admin-field__label">وصف المتجر</label>
+                                <textarea asp-for="StoreDescription" class="admin-control admin-settings__description" rows="5"
+                                          aria-describedby="store-description-help"></textarea>
+                                <span asp-validation-for="StoreDescription" class="admin-field__error"></span>
+                                <p id="store-description-help" class="admin-field__help">نبذة موجزة توضّح نشاط المتجر وتساعد العملاء على التعرّف عليه.</p>
+                            </div>
+                        </div>
+
+                        <aside class="admin-settings__identity" aria-labelledby="store-logo-heading">
+                            <div class="admin-settings__identity-heading">
+                                <span class="admin-settings__identity-icon" aria-hidden="true">
+                                    <svg focusable="false"><use href="@(iconSprite)#image"></use></svg>
+                                </span>
+                                <div>
+                                    <h3 id="store-logo-heading">شعار المتجر</h3>
+                                    <p>معاينة الهوية البصرية الحالية.</p>
+                                </div>
+                            </div>
+
+                            <div class="admin-settings__logo-preview">
+                                <img src="@logoPreviewUrl" alt="معاينة شعار المتجر" width="220" height="112" decoding="async"
+                                     data-logo-preview data-logo-fallback="@Url.Content("~/images/al-amwaj-logo.webp")" />
+                            </div>
+
+                            <div class="admin-field">
+                                <label asp-for="StoreLogoUrl" class="admin-field__label">رابط أو مسار الشعار</label>
+                                <input asp-for="StoreLogoUrl" class="admin-control admin-settings__ltr-control" dir="ltr"
+                                       autocomplete="url" aria-describedby="store-logo-help" data-logo-input />
+                                <span asp-validation-for="StoreLogoUrl" class="admin-field__error"></span>
+                                <p id="store-logo-help" class="admin-field__help">استخدم مسار صورة موجودة داخل الموقع أو رابط صورة مباشر.</p>
+                            </div>
+                        </aside>
                     </div>
-                </header>
+                </article>
+            </section>
 
-                <div class="admin-settings__grid">
-                    <div class="admin-field admin-settings__field--full">
-                        <label asp-for="StoreName" class="admin-field__label">اسم المتجر</label>
-                        <input asp-for="StoreName" class="admin-control" placeholder="محلات الأمواج" />
-                        <span asp-validation-for="StoreName" class="admin-field__error"></span>
-                        <p class="admin-field__help">الاسم الرسمي الذي يظهر في أعلى الموقع وعنوان الصفحات.</p>
-                    </div>
+            <section class="admin-settings__panel" id="panel-currency-pricing" role="tabpanel"
+                     aria-labelledby="tab-currency-pricing" data-settings-panel="currency-pricing" tabindex="0" hidden>
+                <article class="admin-settings__card">
+                    <header class="admin-settings__card-header">
+                        <span class="admin-settings__card-icon" aria-hidden="true">
+                            <svg focusable="false"><use href="@(iconSprite)#receipt-text"></use></svg>
+                        </span>
+                        <div>
+                            <p class="admin-settings__section-kicker">عرض الأسعار</p>
+                            <h2>العملة والتسعير</h2>
+                            <p>حدّد العملة الأساسية المستخدمة في عرض أسعار المنتجات داخل المتجر.</p>
+                        </div>
+                    </header>
 
-                    <div class="admin-field admin-settings__field--full">
-                        <label asp-for="StoreDescription" class="admin-field__label">وصف المتجر</label>
-                        <textarea asp-for="StoreDescription" class="admin-control" rows="3" placeholder="محلات الأمواج لمعدات الاصطياد والرحلات البحرية بالجملة والتجزئة"></textarea>
-                        <span asp-validation-for="StoreDescription" class="admin-field__error"></span>
-                        <p class="admin-field__help">نبذة تعريفية موجزة عن المتجر ونشاطه تظهر لمحركات البحث ومشاركة الروابط.</p>
-                    </div>
+                    <div class="admin-settings__focused-layout">
+                        <div class="admin-field">
+                            <label asp-for="CurrencyCode" class="admin-field__label">عملة المتجر</label>
+                            <select asp-for="CurrencyCode" class="admin-control" aria-describedby="currency-help">
+                                @foreach (var currencyCode in CurrencyHelper.AllowedCurrencies)
+                                {
+                                    <option value="@currencyCode">@CurrencyHelper.GetNameAr(currencyCode) (@currencyCode)</option>
+                                }
+                            </select>
+                            <span asp-validation-for="CurrencyCode" class="admin-field__error"></span>
+                            <p id="currency-help" class="admin-field__help">تتحكم هذه القيمة في رمز العملة المصاحب للأسعار المعروضة.</p>
+                        </div>
 
-                    <div class="admin-field admin-settings__field--full">
-                        <label asp-for="StoreLogoUrl" class="admin-field__label">رابط أو مسار الشعار (Logo)</label>
-                        <input asp-for="StoreLogoUrl" class="admin-control" dir="ltr" placeholder="/images/al-amwaj-logo.webp" data-logo-input />
-                        <span asp-validation-for="StoreLogoUrl" class="admin-field__error"></span>
-                        <p class="admin-field__help">المسار النسبي أو الرابط المباشر لشعار المتجر المعتمد.</p>
-
-                        <div class="admin-settings__logo-preview-wrap">
-                            <span class="admin-settings__logo-preview-title">معاينة الشعار:</span>
-                            <div class="admin-settings__logo-preview-box">
-                                <img src="@(string.IsNullOrWhiteSpace(Model.StoreLogoUrl) ? "/images/al-amwaj-logo.webp" : Model.StoreLogoUrl)"
-                                     alt="معاينة الشعار"
-                                     class="admin-settings__logo-preview-img"
-                                     data-logo-preview
-                                     onerror="this.src='/images/al-amwaj-logo.webp'" />
+                        <div class="admin-settings__info-card">
+                            <span class="admin-settings__info-icon" aria-hidden="true">
+                                <svg focusable="false"><use href="@(iconSprite)#circle-alert"></use></svg>
+                            </span>
+                            <div>
+                                <strong>تأثير هذا الإعداد</strong>
+                                <p>سيظهر رمز العملة المختارة بجانب أسعار المنتجات. لا يغيّر هذا الإعداد قيم الأسعار أو أي عمليات حسابية قائمة.</p>
                             </div>
                         </div>
                     </div>
-                </div>
-            </div>
-        </section>
 
-        <!-- Panel 2: Currency & Pricing -->
-        <section class="admin-settings__panel"
-                 id="panel-currency-pricing"
-                 role="tabpanel"
-                 aria-labelledby="tab-currency-pricing"
-                 data-settings-panel="currency-pricing"
-                 hidden>
-            <div class="admin-settings__card">
-                <header class="admin-settings__card-header">
-                    <span class="admin-settings__card-icon" aria-hidden="true">
-                        <svg focusable="false"><use href="@(iconSprite)#receipt-text"></use></svg>
-                    </span>
-                    <div>
-                        <h2 class="admin-settings__card-title">العملة والتسعير</h2>
-                        <p class="admin-settings__card-desc">حدد العملة الرسمية للمتجر ونمط ظهور رمز العملة بجانب أسعار المنتجات.</p>
+                    <input type="hidden" asp-for="PriceDisplaySetting" />
+                </article>
+            </section>
+
+            <section class="admin-settings__panel" id="panel-contact-info" role="tabpanel"
+                     aria-labelledby="tab-contact-info" data-settings-panel="contact-info" tabindex="0" hidden>
+                <article class="admin-settings__card">
+                    <header class="admin-settings__card-header">
+                        <span class="admin-settings__card-icon" aria-hidden="true">
+                            <svg focusable="false"><use href="@(iconSprite)#smartphone"></use></svg>
+                        </span>
+                        <div>
+                            <p class="admin-settings__section-kicker">خدمة العملاء</p>
+                            <h2>بيانات التواصل</h2>
+                            <p>الرقم المعتمد لاستقبال طلبات العملاء ومتابعتها عبر واتساب.</p>
+                        </div>
+                    </header>
+
+                    <div class="admin-settings__focused-layout">
+                        <div class="admin-field">
+                            <label asp-for="WhatsAppNumber" class="admin-field__label">رقم الواتساب لخدمة العملاء والمبيعات</label>
+                            <div class="admin-settings__input-with-icon">
+                                <svg aria-hidden="true" focusable="false"><use href="@(iconSprite)#smartphone"></use></svg>
+                                <input asp-for="WhatsAppNumber" class="admin-control admin-settings__ltr-control" type="tel" dir="ltr"
+                                       inputmode="tel" autocomplete="tel" aria-describedby="whatsapp-help" />
+                            </div>
+                            <span asp-validation-for="WhatsAppNumber" class="admin-field__error"></span>
+                            <p id="whatsapp-help" class="admin-field__help">أدخل الرقم بصيغة دولية وبأرقام فقط، من دون علامة الجمع أو مسافات.</p>
+                        </div>
+
+                        <div class="admin-settings__info-card admin-settings__info-card--success">
+                            <span class="admin-settings__info-icon" aria-hidden="true">
+                                <svg focusable="false"><use href="@(iconSprite)#circle-check"></use></svg>
+                            </span>
+                            <div>
+                                <strong>قناة الطلبات المعتمدة</strong>
+                                <p>يُستخدم هذا الرقم في روابط التواصل وإتمام طلبات الشراء من واجهة المتجر.</p>
+                            </div>
+                        </div>
                     </div>
-                </header>
+                </article>
+            </section>
+        </div>
 
-                <div class="admin-settings__grid">
-                    <div class="admin-field">
-                        <label asp-for="CurrencyCode" class="admin-field__label">عملة المتجر</label>
-                        <select asp-for="CurrencyCode" class="admin-control">
-                            <option value="YER">ريال يمني (YER)</option>
-                            <option value="SAR">ريال سعودي (SAR)</option>
-                            <option value="USD">دولار أمريكي (USD)</option>
-                        </select>
-                        <span asp-validation-for="CurrencyCode" class="admin-field__error"></span>
-                        <p class="admin-field__help">العملة الأساسية المستخدمة لعرض وتسعير المنتجات في المتجر.</p>
-                    </div>
-
-                    <input type="hidden" asp-for="PriceDisplaySetting" value="SymbolAfter" />
-                </div>
-            </div>
-        </section>
-
-        <!-- Panel 3: Contact Information -->
-        <section class="admin-settings__panel"
-                 id="panel-contact-info"
-                 role="tabpanel"
-                 aria-labelledby="tab-contact-info"
-                 data-settings-panel="contact-info"
-                 hidden>
-            <div class="admin-settings__card">
-                <header class="admin-settings__card-header">
-                    <span class="admin-settings__card-icon" aria-hidden="true">
-                        <svg focusable="false"><use href="@(iconSprite)#smartphone"></use></svg>
-                    </span>
-                    <div>
-                        <h2 class="admin-settings__card-title">بيانات التواصل</h2>
-                        <p class="admin-settings__card-desc">الرقم المعتمد لخدمة العملاء واستقبال وإتمام طلبات الشراء عبر واتساب.</p>
-                    </div>
-                </header>
-
-                <div class="admin-settings__grid">
-                    <div class="admin-field admin-settings__field--full">
-                        <label asp-for="WhatsAppNumber" class="admin-field__label">رقم الواتساب لخدمة العملاء والمبيعات</label>
-                        <input asp-for="WhatsAppNumber" class="admin-control" dir="ltr" placeholder="967777050905" />
-                        <span asp-validation-for="WhatsAppNumber" class="admin-field__error"></span>
-                        <p class="admin-field__help">الرقم المعتمد لاستقبال ومتابعة طلبات الشراء عبر واتساب (+967777050905).</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Sticky Save Actions -->
         <footer class="admin-settings__actions">
-            <button type="reset" class="admin-button admin-button--secondary">
-                <svg aria-hidden="true" focusable="false">
-                    <use href="@(iconSprite)#rotate-ccw"></use>
-                </svg>
-                <span>إلغاء التغييرات</span>
-            </button>
-            <button type="submit" class="admin-button admin-button--primary" data-settings-submit disabled>
-                <svg aria-hidden="true" focusable="false">
-                    <use href="@(iconSprite)#save"></use>
-                </svg>
-                <span>حفظ الإعدادات</span>
-            </button>
+            <div class="admin-settings__change-status" role="status" aria-live="polite" data-settings-change-status>
+                <span aria-hidden="true"></span>
+                <p>لا توجد تغييرات غير محفوظة</p>
+            </div>
+            <div class="admin-settings__action-buttons">
+                <button type="reset" class="admin-button admin-button--secondary" data-settings-reset>
+                    <svg aria-hidden="true" focusable="false"><use href="@(iconSprite)#rotate-ccw"></use></svg>
+                    <span>إلغاء التغييرات</span>
+                </button>
+                <button type="submit" class="admin-button admin-button--primary" data-settings-submit>
+                    <svg aria-hidden="true" focusable="false"><use href="@(iconSprite)#save"></use></svg>
+                    <span>حفظ الإعدادات</span>
+                </button>
+            </div>
         </footer>
     </form>
 </section>
@@ -201,4 +245,3 @@
 @section Scripts {
     <script src="~/js/pages/admin-settings.js" asp-append-version="true" defer></script>
 }
-

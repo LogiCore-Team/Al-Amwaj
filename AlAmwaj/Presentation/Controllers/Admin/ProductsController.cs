@@ -483,7 +483,7 @@ public class ProductsController : Controller
             _catalogService.InvalidateMetadataCache();
             _invalidationService.InvalidateHomeShowcase();
             TempData["Success"] = "تم حفظ تعديلات المنتج بنجاح.";
-            return RedirectToAction(nameof(Edit), new { id = input.Id });
+            return RedirectToAction(nameof(Index), new { id = input.Id });
         }
         catch (OverflowException exception)
         {
