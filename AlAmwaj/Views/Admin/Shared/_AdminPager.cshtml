@@ -5,6 +5,7 @@
     var totalPages = (int)Model.TotalPages;
     var currentPage = (int)Model.CurrentPage;
     var currentPageSize = (int)Model.PageSize;
+    var useAdaptivePageSize = ViewData["UseAdaptivePageSize"] as bool? ?? true;
     var pageItems = new List<int?>();
     var iconSprite = Url.Content("~/images/icons/lucide-admin.svg?v=c6698be8f36d");
 
@@ -63,11 +64,14 @@
     }
 }
 
-<span hidden
-      data-admin-adaptive-pager
-      data-admin-current-page-size="@currentPageSize"
-      data-admin-mobile-page-size="5"
-      data-admin-desktop-page-size="10"></span>
+@if (useAdaptivePageSize)
+{
+    <span hidden
+          data-admin-adaptive-pager
+          data-admin-current-page-size="@currentPageSize"
+          data-admin-mobile-page-size="5"
+          data-admin-desktop-page-size="10"></span>
+}
 
 @if (Model.TotalItems > currentPageSize)
 {

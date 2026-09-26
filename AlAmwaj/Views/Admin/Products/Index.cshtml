@@ -5,16 +5,16 @@
     ViewData["Title"] = "إدارة المنتجات";
     ViewData["AdminPageTitle"] = "المنتجات";
     ViewData["AdminPageDescription"] = "ابحث في كتالوج المنتجات وراجع الأسعار والمخزون وحالة العرض.";
+    ViewData["AdminBodyClass"] = "admin-products-page";
 
     var products = Model.Products.Items;
     var canCreate = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.ProductCreate);
     var canEdit = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.ProductEdit);
     var canDelete = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.ProductDelete);
     var canSearch = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.ProductSearchFilter);
-    var canManageInventory = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.InventoryManagement);
     var iconSprite = Url.Content("~/images/icons/lucide-admin.svg?v=c6698be8f36d");
     var fallbackImage = Url.Content("~/images/placeholder-product.svg");
-    var hasSearch = !string.IsNullOrWhiteSpace(Model.Search);
+    var hasFilters = !string.IsNullOrWhiteSpace(Model.Search) || Model.CategoryId.HasValue || !string.IsNullOrWhiteSpace(Model.Status);
     var currentListUrl = $"{Context.Request.PathBase}{Context.Request.Path}{Context.Request.QueryString}";
 
     if (Guid.TryParse(TempData["ProductUndoSnapshotId"]?.ToString(), out var undoSnapshotId))
@@ -26,10 +26,17 @@
         ViewData["AdminFeedbackActionReturnUrl"] = currentListUrl;
         ViewData["AdminFeedbackActionPendingLabel"] = "جارٍ الاستعادة...";
     }
+
     var pagerViewData = new ViewDataDictionary(ViewData)
     {
-        ["RouteValues"] = new Dictionary<string, object?> { ["search"] = Model.Search },
-        ["Action"] = "Index"
+        ["RouteValues"] = new Dictionary<string, object?>
+        {
+            ["search"] = Model.Search,
+            ["categoryId"] = Model.CategoryId,
+            ["status"] = Model.Status
+        },
+        ["Action"] = "Index",
+        ["UseAdaptivePageSize"] = false
     };
     var deleteDialogViewData = new ViewDataDictionary(ViewData)
     {
@@ -46,26 +53,14 @@
 
     string ResolveImageUrl(string? imageReference)
     {
-        if (string.IsNullOrWhiteSpace(imageReference))
-        {
-            return fallbackImage;
-        }
+        if (string.IsNullOrWhiteSpace(imageReference)) return fallbackImage;
 
         var reference = imageReference.Trim().Replace('\\', '/');
-        if (reference.StartsWith("/images/", StringComparison.OrdinalIgnoreCase))
-        {
-            return reference;
-        }
-
-        if (reference.StartsWith("images/", StringComparison.OrdinalIgnoreCase))
-        {
-            return "/" + reference;
-        }
+        if (reference.StartsWith("/images/", StringComparison.OrdinalIgnoreCase)) return reference;
+        if (reference.StartsWith("images/", StringComparison.OrdinalIgnoreCase)) return "/" + reference;
 
         var fileName = System.IO.Path.GetFileName(reference);
-        return string.IsNullOrWhiteSpace(fileName)
-            ? fallbackImage
-            : Url.Content("~/images/products/" + fileName);
+        return string.IsNullOrWhiteSpace(fileName) ? fallbackImage : Url.Content("~/images/products/" + fileName);
     }
 
     string FormatPrice(decimal price) => price.ToString("#,##0.##", System.Globalization.CultureInfo.InvariantCulture);
@@ -81,66 +76,106 @@
 }
 
 <section class="admin-products" data-admin-products-page data-fallback-image="@fallbackImage">
-    <div class="admin-products__heading @(canCreate ? "has-action" : null)">
-        <partial name="_AdminPageHeader" />
-
+    <header class="admin-products__hero">
+        <div class="admin-products__hero-copy">
+            <p class="admin-products__eyebrow">إدارة الكتالوج</p>
+            <h1>المنتجات</h1>
+            <p>ابحث في كتالوج المنتجات وراجع الأسعار والمخزون وحالة العرض.</p>
+        </div>
         @if (canCreate)
         {
             <a asp-action="Create" class="admin-button admin-button--primary admin-products__create">
-                <svg aria-hidden="true" focusable="false">
-                    <use href="@(iconSprite)#plus"></use>
-                </svg>
+                <svg aria-hidden="true" focusable="false"><use href="@(iconSprite)#plus"></use></svg>
                 <span>إضافة منتج</span>
             </a>
         }
-    </div>
+    </header>
+
+    <section class="admin-products__summary" aria-labelledby="catalog-summary-title">
+        <h2 id="catalog-summary-title" class="admin-products__visually-hidden">ملخص الكتالوج</h2>
+        <dl class="admin-products__summary-list">
+            <div class="admin-products__stat admin-products__stat--total">
+                <dt><span class="admin-products__summary-icon" aria-hidden="true"><svg focusable="false"><use href="@(iconSprite)#package"></use></svg></span><span>إجمالي المنتجات</span></dt>
+                <dd>@Model.TotalProducts</dd>
+            </div>
+            <div class="admin-products__stat admin-products__stat--active">
+                <dt><span class="admin-products__summary-icon" aria-hidden="true"><span class="admin-products__stat-dot"></span></span><span>منتجات نشطة</span></dt>
+                <dd>@Model.ActiveProducts</dd>
+            </div>
+            <div class="admin-products__stat admin-products__stat--inactive">
+                <dt><span class="admin-products__summary-icon" aria-hidden="true"><span class="admin-products__stat-dot"></span></span><span>منتجات غير نشطة</span></dt>
+                <dd>@Model.InactiveProducts</dd>
+            </div>
+        </dl>
+    </section>
+
+    @if (canSearch)
+    {
+        <section class="admin-products__search-panel" aria-labelledby="products-search-title">
+            <h2 id="products-search-title">البحث في المنتجات</h2>
+            <form method="get" class="admin-products__search" role="search" aria-label="البحث والتصفية في المنتجات">
+                <input type="hidden" name="pageSize" value="@Model.Products.PageSize" />
+                <div class="admin-products__filter-grid">
+                    <div class="admin-products__field admin-products__field--search">
+                        <label for="products-search">اسم المنتج أو الوصف أو التصنيف</label>
+                        <div class="admin-products__search-field">
+                            <svg aria-hidden="true" focusable="false"><use href="@(iconSprite)#search"></use></svg>
+                            <input id="products-search" class="admin-control" type="search" name="search" value="@Model.Search" maxlength="200" placeholder="اسم المنتج أو الوصف أو التصنيف..." autocomplete="off" />
+                        </div>
+                    </div>
+                    <div class="admin-products__field">
+                        <label for="products-category">التصنيف</label>
+                        <select id="products-category" class="admin-control" name="categoryId">
+                            <option value="">جميع التصنيفات</option>
+                            @foreach (var category in Model.Categories)
+                            {
+                                <option value="@category.Id" selected="@(Model.CategoryId == category.Id ? "selected" : null)">@category.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="admin-products__field">
+                        <label for="products-status">الحالة</label>
+                        <select id="products-status" class="admin-control" name="status">
+                            <option value="">جميع الحالات</option>
+                            <option value="active" selected="@(Model.Status == "active" ? "selected" : null)">نشط</option>
+                            <option value="inactive" selected="@(Model.Status == "inactive" ? "selected" : null)">غير نشط</option>
+                        </select>
+                    </div>
+                    <div class="admin-products__filter-actions">
+                        <button type="submit" class="admin-button admin-button--primary">
+                            <svg aria-hidden="true" focusable="false"><use href="@(iconSprite)#search"></use></svg><span>بحث</span>
+                        </button>
+                        @if (hasFilters)
+                        {
+                            <a asp-action="Index" asp-route-pageSize="@Model.Products.PageSize" class="admin-button admin-button--quiet">إعادة تعيين</a>
+                        }
+                    </div>
+                </div>
+            </form>
+        </section>
+    }
 
     <section class="admin-products__panel" aria-labelledby="products-list-title">
         <header class="admin-products__panel-header">
             <div>
-                <p class="admin-products__eyebrow">قائمة الكتالوج</p>
                 <h2 id="products-list-title">جميع المنتجات</h2>
-                <p class="admin-products__result-count">
-                    @if (hasSearch)
-                    {
-                        <span>تم العثور على @Model.Products.TotalItems نتيجة لعبارة «@Model.Search».</span>
-                    }
-                    else
-                    {
-                        <span>إجمالي المنتجات: @Model.Products.TotalItems</span>
-                    }
-                </p>
+                <p class="admin-products__result-count">@(hasFilters ? $"إجمالي النتائج: {Model.Products.TotalItems}" : $"إجمالي المنتجات: {Model.Products.TotalItems}")</p>
             </div>
-
-            @if (canSearch)
-            {
-                <form method="get" class="admin-products__search" role="search" aria-label="البحث في المنتجات">
-                    <input type="hidden" name="pageSize" value="@Model.Products.PageSize" />
-                    <label for="products-search">البحث في المنتجات</label>
-                    <div class="admin-products__search-controls">
-                        <div class="admin-products__search-field">
-                            <svg aria-hidden="true" focusable="false">
-                                <use href="@(iconSprite)#search"></use>
-                            </svg>
-                            <input id="products-search"
-                                   class="admin-control"
-                                   type="search"
-                                   name="search"
-                                   value="@Model.Search"
-                                   maxlength="200"
-                                   placeholder="اسم المنتج أو الوصف"
-                                   autocomplete="off" />
-                        </div>
-                        <button type="submit" class="admin-button admin-button--secondary">بحث</button>
-                        @if (hasSearch)
-                        {
-                            <a asp-action="Index"
-                               asp-route-pageSize="@Model.Products.PageSize"
-                               class="admin-button admin-button--quiet">مسح البحث</a>
-                        }
-                    </div>
-                </form>
-            }
+            <form method="get" class="admin-products__page-size" aria-label="عدد المنتجات في الصفحة">
+                <input type="hidden" name="search" value="@Model.Search" />
+                @if (Model.CategoryId.HasValue)
+                {
+                    <input type="hidden" name="categoryId" value="@Model.CategoryId" />
+                }
+                <input type="hidden" name="status" value="@Model.Status" />
+                <label for="products-page-size">إظهار</label>
+                <select id="products-page-size" class="admin-control" name="pageSize" data-admin-page-size>
+                    <option value="5" selected="@(Model.Products.PageSize == 5 ? "selected" : null)">5</option>
+                    <option value="10" selected="@(Model.Products.PageSize == 10 ? "selected" : null)">10</option>
+                </select>
+                <span>من كل صفحة</span>
+                <noscript><button type="submit" class="admin-button admin-button--quiet">تطبيق</button></noscript>
+            </form>
         </header>
 
         @if (products.Any())
@@ -149,14 +184,10 @@
                 <table class="admin-table admin-products__table">
                     <thead>
                         <tr>
+                            <th scope="col" class="admin-products__number-heading">#</th>
                             <th scope="col">المنتج</th>
                             <th scope="col">التصنيف</th>
-                            <th scope="col">السعر اليمني</th>
                             <th scope="col">السعر السعودي</th>
-                            @if (canManageInventory)
-                            {
-                                <th scope="col">المخزون</th>
-                            }
                             <th scope="col">الحالة</th>
                             @if (canEdit || canDelete)
                             {
@@ -165,23 +196,18 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var product in products)
+                        @for (var productIndex = 0; productIndex < products.Count; productIndex++)
                         {
+                            var product = products[productIndex];
                             var imageUrl = ResolveImageUrl(product.PrimaryImageReference);
                             var hasPrimaryImage = !string.IsNullOrWhiteSpace(product.PrimaryImageReference);
-
                             <tr>
+                                <td data-label="الرقم" class="admin-products__number">@(Model.Products.FirstItemNumber + productIndex)</td>
                                 <td data-label="المنتج">
                                     <div class="admin-products__identity">
-                                        <img src="@imageUrl"
-                                             alt="@(hasPrimaryImage ? product.Name : $"صورة بديلة لمنتج {product.Name}")"
-                                             width="64"
-                                             height="64"
-                                             loading="lazy"
-                                             decoding="async"
-                                             data-admin-product-image />
+                                        <img src="@imageUrl" alt="@(hasPrimaryImage ? product.Name : $"صورة بديلة لمنتج {product.Name}")" width="48" height="48" loading="lazy" decoding="async" data-admin-product-image />
                                         <div>
-                                            <strong>@product.Name</strong>
+                                            <strong title="@product.Name">@product.Name</strong>
                                             @if (!string.IsNullOrWhiteSpace(product.Company))
                                             {
                                                 <span>@product.Company</span>
@@ -190,31 +216,16 @@
                                         </div>
                                     </div>
                                 </td>
-                                <td data-label="التصنيف">
-                                    <span class="admin-products__category">@product.CategoryName</span>
-                                </td>
-                                <td data-label="السعر اليمني">
-                                    <strong class="admin-products__price"><bdi>@FormatPrice(product.YemeniPrice)</bdi> ر.ي</strong>
-                                </td>
-                                <td data-label="السعر السعودي">
-                                    <strong class="admin-products__price"><bdi>@FormatPrice(product.SaudiPrice)</bdi> ر.س</strong>
-                                </td>
-                                @if (canManageInventory)
-                                {
-                                    <td data-label="المخزون">
-                                        <span class="admin-products__stock @(product.StockQuantity <= 0 ? "is-empty" : null)">
-                                            @product.StockQuantity
-                                        </span>
-                                    </td>
-                                }
+                                <td data-label="التصنيف"><span class="admin-products__category">@(string.IsNullOrWhiteSpace(product.CategoryName) ? "—" : product.CategoryName)</span></td>
+                                <td data-label="السعر السعودي"><strong class="admin-products__price"><bdi>@FormatPrice(product.SaudiPrice)</bdi> ر.س</strong></td>
                                 <td data-label="الحالة">
                                     @if (product.IsActive)
                                     {
-                                        <span class="admin-badge admin-badge--success">نشط</span>
+                                        <span class="admin-badge admin-badge--success admin-products__status">نشط</span>
                                     }
                                     else
                                     {
-                                        <span class="admin-badge admin-badge--neutral">غير نشط</span>
+                                        <span class="admin-badge admin-badge--neutral admin-products__status">غير نشط</span>
                                     }
                                 </td>
                                 @if (canEdit || canDelete)
@@ -223,30 +234,11 @@
                                         <div class="admin-table__actions">
                                             @if (canEdit)
                                             {
-                                                <a asp-action="Edit"
-                                                   asp-route-id="@product.Id"
-                                                   class="admin-products__action admin-products__action--edit"
-                                                   aria-label="تعديل المنتج @product.Name"
-                                                   title="تعديل المنتج">
-                                                    <svg aria-hidden="true" focusable="false">
-                                                        <use href="@(iconSprite)#pencil"></use>
-                                                    </svg>
-                                                </a>
+                                                <a asp-action="Edit" asp-route-id="@product.Id" class="admin-products__action admin-products__action--edit" aria-label="تعديل المنتج @product.Name" title="تعديل المنتج"><svg aria-hidden="true" focusable="false"><use href="@(iconSprite)#pencil"></use></svg></a>
                                             }
                                             @if (canDelete)
                                             {
-                                                <button type="button"
-                                                        class="admin-products__action admin-products__action--delete"
-                                                        aria-label="حذف المنتج @product.Name"
-                                                        title="حذف المنتج"
-                                                        data-admin-dialog-open="product-delete-dialog"
-                                                        data-admin-product-delete
-                                                        data-product-id="@product.Id"
-                                                        data-product-name="@product.Name">
-                                                    <svg aria-hidden="true" focusable="false">
-                                                        <use href="@(iconSprite)#trash-2"></use>
-                                                    </svg>
-                                                </button>
+                                                <button type="button" class="admin-products__action admin-products__action--delete" aria-label="حذف المنتج @product.Name" title="حذف المنتج" data-admin-dialog-open="product-delete-dialog" data-admin-product-delete data-product-id="@product.Id" data-product-name="@product.Name"><svg aria-hidden="true" focusable="false"><use href="@(iconSprite)#trash-2"></use></svg></button>
                                             }
                                         </div>
                                     </td>
@@ -256,37 +248,25 @@
                     </tbody>
                 </table>
             </div>
-
             @await Html.PartialAsync("_AdminPager", Model.Products, pagerViewData)
         }
         else
         {
             <div class="admin-products__empty" role="status">
-                <span class="admin-products__empty-icon" aria-hidden="true">
-                    <svg focusable="false">
-                        <use href="@(iconSprite)#package"></use>
-                    </svg>
-                </span>
-                @if (hasSearch)
+                <span class="admin-products__empty-icon" aria-hidden="true"><svg focusable="false"><use href="@(iconSprite)#package"></use></svg></span>
+                @if (hasFilters && Model.TotalProducts > 0)
                 {
-                    <h2>لا توجد نتائج مطابقة</h2>
-                    <p>لم نعثر على منتجات تطابق «@Model.Search». جرّب عبارة بحث أخرى.</p>
-                    <a asp-action="Index"
-                       asp-route-pageSize="@Model.Products.PageSize"
-                       class="admin-button admin-button--secondary">عرض جميع المنتجات</a>
+                    <h2>لا توجد منتجات مطابقة</h2>
+                    <p>جرّب تغيير كلمات البحث أو الفلاتر.</p>
+                    <a asp-action="Index" asp-route-pageSize="@Model.Products.PageSize" class="admin-button admin-button--secondary">إعادة تعيين الفلاتر</a>
                 }
                 else
                 {
-                    <h2>لا توجد منتجات بعد</h2>
-                    <p>ستظهر المنتجات هنا بعد إضافتها إلى الكتالوج.</p>
+                    <h2>لا توجد منتجات</h2>
+                    <p>لم تتم إضافة أي منتجات إلى الكتالوج بعد.</p>
                     @if (canCreate)
                     {
-                        <a asp-action="Create" class="admin-button admin-button--primary">
-                            <svg aria-hidden="true" focusable="false">
-                                <use href="@(iconSprite)#plus"></use>
-                            </svg>
-                            <span>إضافة أول منتج</span>
-                        </a>
+                        <a asp-action="Create" class="admin-button admin-button--primary"><svg aria-hidden="true" focusable="false"><use href="@(iconSprite)#plus"></use></svg><span>إضافة منتج</span></a>
                     }
                 }
             </div>
@@ -302,4 +282,3 @@
 @section Scripts {
     <script src="~/js/pages/admin-products-index.js" asp-append-version="true" defer></script>
 }
-

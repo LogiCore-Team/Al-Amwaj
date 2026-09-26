@@ -56,24 +56,58 @@ public class ProductsController : Controller
         _productDeletionService = productDeletionService;
     }
 
-    public async Task<IActionResult> Index(string? search, int page = 1, int pageSize = 10)
+    public async Task<IActionResult> Index(
+        string? search,
+        int? categoryId,
+        string? status,
+        int page = 1,
+        int pageSize = 10)
     {
         if (!IsEnabled(CapabilityFeatureCodes.ProductView))
             return Forbid();
 
-        if (!IsEnabled(CapabilityFeatureCodes.ProductSearchFilter))
-            search = null;
-
-        var filteredQuery = _context.Products.AsNoTracking();
-        if (!string.IsNullOrWhiteSpace(search))
+        var canFilter = IsEnabled(CapabilityFeatureCodes.ProductSearchFilter);
+        if (!canFilter)
         {
-            search = search.Trim();
+            search = null;
+            categoryId = null;
+            status = null;
+        }
+
+        search = string.IsNullOrWhiteSpace(search) ? null : search.Trim();
+        categoryId = categoryId > 0 ? categoryId : null;
+        status = status?.Trim().ToLowerInvariant();
+        if (status is not ("active" or "inactive"))
+            status = null;
+
+        var productsQuery = _context.Products.AsNoTracking();
+        var statistics = await productsQuery
+            .GroupBy(_ => 1)
+            .Select(group => new
+            {
+                Total = group.Count(),
+                Active = group.Count(product => product.IsActive),
+                Inactive = group.Count(product => !product.IsActive)
+            })
+            .SingleOrDefaultAsync();
+
+        var filteredQuery = productsQuery;
+        if (search != null)
+        {
             filteredQuery = filteredQuery.Where(p =>
                 p.Name.Contains(search) ||
                 (!string.IsNullOrWhiteSpace(p.Description) && p.Description.Contains(search)) ||
                 (!string.IsNullOrWhiteSpace(p.Brand) && p.Brand.Contains(search)) ||
                 (p.Category != null && p.Category.Name.Contains(search)));
         }
+
+        if (categoryId.HasValue)
+            filteredQuery = filteredQuery.Where(product => product.Categoryid == categoryId.Value);
+
+        if (status == "active")
+            filteredQuery = filteredQuery.Where(product => product.IsActive);
+        else if (status == "inactive")
+            filteredQuery = filteredQuery.Where(product => !product.IsActive);
 
         var model = new AdminProductsIndexViewModel
         {
@@ -100,7 +134,23 @@ public class ProductsController : Controller
                     }),
                 page,
                 pageSize),
-            Search = search ?? string.Empty
+            Search = search ?? string.Empty,
+            CategoryId = categoryId,
+            Status = status ?? string.Empty,
+            Categories = canFilter
+                ? await _context.Categories
+                    .AsNoTracking()
+                    .OrderBy(category => category.Name)
+                    .Select(category => new AdminProductCategoryOptionViewModel
+                    {
+                        Id = category.Id,
+                        Name = category.Name
+                    })
+                    .ToListAsync()
+                : Array.Empty<AdminProductCategoryOptionViewModel>(),
+            TotalProducts = statistics?.Total ?? 0,
+            ActiveProducts = statistics?.Active ?? 0,
+            InactiveProducts = statistics?.Inactive ?? 0
         };
 
         return View(model);
