@@ -32,27 +32,27 @@ namespace AlAmwaj.Application.Common.Models{
         // ============================================
         // 2. إعدادات الواجهة (Storefront Settings)
         // ============================================
-        public string? BrandsMarquee { get; set; } = "ياقوت, ديور, شانيل, الماجد للعود, توم فورد";
+        public string? BrandsMarquee { get; set; } = "Shimano, Daiwa, Penn, Rapala, Mustad, Garmin, Abu Garcia";
         
         public int? FeaturedCategoryId { get; set; }
         
-        public string? HeroMarketingText { get; set; } = "حيث تولد الروائح كقطع فنية خالدة";
+        public string? HeroMarketingText { get; set; } = "متجر الأمواج الأول | تجهيز رحلات الصيد ومعدات المحترفين";
         
-        public string? HeroMarketingDesc { get; set; } = "اكتشف عالماً من العطور الشرقية والغربية الأصيلة، المصنوعة بأجود المكونات لتجربة فاخرة تأسر حواسك من أول رشة.";
+        public string? HeroMarketingDesc { get; set; } = "وجهتكم المتكاملة لأجود قصبات وبكرات وخيوط الصيد الأصلية من أشهر الماركات العالمية، بأسعار منافسة للأفراد والمحلات بالجملة والتجزئة.";
 
         // ============================================
         // 3. الشحن والدفع (Shipping & Payments)
         // ============================================
         public string? OmqiPaymentName { get; set; } = "العمقي";
-        public string? OmqiAccountName { get; set; } = "مؤسسة ياقوت للتجارة";
+        public string? OmqiAccountName { get; set; } = "محلات الأمواج لتجارة أدوات الصيد";
         public string? OmqiAccountNumber { get; set; } = "";
 
         public string? BusairiPaymentName { get; set; } = "البسيري";
-        public string? BusairiAccountName { get; set; } = "مؤسسة ياقوت للتجارة";
+        public string? BusairiAccountName { get; set; } = "محلات الأمواج لتجارة أدوات الصيد";
         public string? BusairiAccountNumber { get; set; } = "";
 
         public string? BinDowalPaymentName { get; set; } = "بن دول";
-        public string? BinDowalAccountName { get; set; } = "مؤسسة ياقوت للتجارة";
+        public string? BinDowalAccountName { get; set; } = "محلات الأمواج لتجارة أدوات الصيد";
         public string? BinDowalAccountNumber { get; set; } = "";
 
         public string? OtherPaymentName { get; set; } = "أخرى";
