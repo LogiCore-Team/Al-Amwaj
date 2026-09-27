@@ -6,6 +6,7 @@
  *    - Persists state in localStorage across sessions.
  *    - Animates smoothly on click with bounce effect.
  *    - Prevents navigation to product details when clicked.
+ *    - Instant sync across all pages, page transitions, and storage events.
  *
  * 2. Hover Image Cycling:
  *    - Hover immediately reveals image #2.
@@ -16,28 +17,13 @@
 (function () {
   'use strict';
 
-  var WISHLIST_KEY = 'alamwaj_wishlist_ids';
-
-  function getWishlist() {
-    try {
-      var raw = localStorage.getItem(WISHLIST_KEY);
-      return raw ? JSON.parse(raw) : [];
-    } catch (_) {
-      return [];
-    }
-  }
-
-  function saveWishlist(list) {
-    try {
-      localStorage.setItem(WISHLIST_KEY, JSON.stringify(list));
-    } catch (_) {}
-  }
-
   function setButtonState(btn, isFav, animate) {
     var icon = btn.querySelector('[data-wishlist-icon]');
+    var label = btn.querySelector('[data-wishlist-label]');
+
     if (isFav) {
-      btn.classList.add('text-red-500', 'bg-red-50/90');
-      btn.classList.remove('text-slate-400', 'bg-white/80');
+      btn.classList.add('text-red-500');
+      btn.classList.remove('text-slate-400', 'text-slate-500', 'text-[#0A2A50]');
       if (icon) {
         icon.setAttribute('fill', '#EF4444');
         icon.style.stroke = '#EF4444';
@@ -45,9 +31,14 @@
       }
       btn.setAttribute('aria-label', 'إزالة من المفضلة');
       btn.setAttribute('title', 'إزالة من المفضلة');
+      if (label) label.textContent = 'في المفضلة';
     } else {
-      btn.classList.remove('text-red-500', 'bg-red-50/90');
-      btn.classList.add('text-slate-400', 'bg-white/80');
+      btn.classList.remove('text-red-500');
+      if (btn.hasAttribute('data-detail-wishlist')) {
+        btn.classList.add('text-[#0A2A50]');
+      } else {
+        btn.classList.add('text-slate-400');
+      }
       if (icon) {
         icon.setAttribute('fill', 'none');
         icon.style.stroke = '';
@@ -55,6 +46,7 @@
       }
       btn.setAttribute('aria-label', 'إضافة للمفضلة');
       btn.setAttribute('title', 'إضافة للمفضلة');
+      if (label) label.textContent = 'إضافة للمفضلة';
     }
 
     if (animate && icon) {
@@ -65,18 +57,52 @@
     }
   }
 
-  function initWishlist() {
-    var wishlist = getWishlist();
+  function isItemInWishlist(id) {
+    if (!id) return false;
+    var numId = parseInt(id, 10);
+    if (isNaN(numId)) return false;
+
+    // Use AlAmwajWishlist API if available
+    if (window.AlAmwajWishlist && typeof window.AlAmwajWishlist.hasItem === 'function') {
+      return window.AlAmwajWishlist.hasItem(numId);
+    }
+
+    // Fallback: read directly from localStorage for initial page load sync
+    try {
+      var raw = localStorage.getItem('alamwaj:wishlist:v1');
+      if (raw) {
+        var items = JSON.parse(raw);
+        if (Array.isArray(items)) {
+          return items.some(function (it) { return parseInt(it.id, 10) === numId; });
+        }
+      }
+      // Also check legacy key
+      var legacy = localStorage.getItem('alamwaj_wishlist_ids');
+      if (legacy) {
+        var ids = JSON.parse(legacy);
+        if (Array.isArray(ids)) {
+          return ids.some(function (it) { return parseInt(it, 10) === numId; });
+        }
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function syncAllWishlistButtons() {
     var buttons = document.querySelectorAll('[data-wishlist-btn]');
-
     buttons.forEach(function (btn) {
-      var id = btn.getAttribute('data-product-id');
+      var id = parseInt(btn.getAttribute('data-product-id'), 10);
       if (!id) return;
-
-      var isFav = wishlist.indexOf(id) !== -1;
+      var isFav = isItemInWishlist(id);
       setButtonState(btn, isFav, false);
+    });
+  }
 
-      // Avoid attaching duplicate listeners if re-initialized
+  function initWishlist() {
+    syncAllWishlistButtons();
+
+    var buttons = document.querySelectorAll('[data-wishlist-btn]');
+    buttons.forEach(function (btn) {
       if (btn.dataset.wishlistAttached) return;
       btn.dataset.wishlistAttached = 'true';
 
@@ -84,27 +110,50 @@
         e.preventDefault();
         e.stopPropagation();
 
-        var current = getWishlist();
-        var index = current.indexOf(id);
-        var newlyFav = false;
+        var id = parseInt(btn.getAttribute('data-product-id'), 10);
+        if (!id) return;
 
-        if (index === -1) {
-          current.push(id);
-          newlyFav = true;
-        } else {
-          current.splice(index, 1);
-          newlyFav = false;
+        var name = btn.getAttribute('data-product-name');
+        var price = parseFloat(btn.getAttribute('data-product-price')) || 0;
+        var imageUrl = btn.getAttribute('data-product-image-url') || '';
+        var hasImage = btn.getAttribute('data-product-has-image') === 'true';
+
+        // Fallback to card attributes if missing on button
+        if (!name) {
+          var card = btn.closest('[data-product-card]');
+          if (card) {
+            var addBtn = card.querySelector('[data-add-to-order]');
+            if (addBtn) {
+              name = addBtn.getAttribute('data-product-name') || '';
+              price = parseFloat(addBtn.getAttribute('data-product-price')) || 0;
+              imageUrl = addBtn.getAttribute('data-product-image-url') || '';
+              hasImage = addBtn.getAttribute('data-product-has-image') === 'true';
+            }
+          }
         }
 
-        saveWishlist(current);
+        if (window.AlAmwajWishlist && typeof window.AlAmwajWishlist.toggleItem === 'function') {
+          var isNowFav = window.AlAmwajWishlist.toggleItem({
+            id: id,
+            name: name,
+            price: price,
+            imageUrl: imageUrl,
+            hasImage: hasImage
+          });
 
-        // Update all buttons for this product ID across the page
-        var allSame = document.querySelectorAll('[data-wishlist-btn][data-product-id="' + id + '"]');
-        allSame.forEach(function (b) {
-          setButtonState(b, newlyFav, true);
-        });
+          // Animate and update all identical product buttons on page
+          var allSame = document.querySelectorAll('[data-wishlist-btn][data-product-id="' + id + '"]');
+          allSame.forEach(function (b) {
+            setButtonState(b, isNowFav, true);
+          });
+        }
       });
     });
+
+    // Listen to changes from Drawer, other tabs, or browser navigation
+    window.addEventListener('al-amwaj:wishlist-changed', syncAllWishlistButtons);
+    window.addEventListener('storage', syncAllWishlistButtons);
+    window.addEventListener('pageshow', syncAllWishlistButtons);
   }
 
   /* --- Image Hover Cycling --- */
@@ -184,6 +233,9 @@
   }
 
   window.initProductCards = initAll;
+
+  // Immediate sync on load
+  syncAllWishlistButtons();
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initAll);

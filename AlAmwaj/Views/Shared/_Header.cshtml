@@ -6,6 +6,7 @@
     var isHome = string.Equals(currentController, "Home", StringComparison.OrdinalIgnoreCase) && string.Equals(currentAction, "Index", StringComparison.OrdinalIgnoreCase);
     var isProducts = string.Equals(currentController, "Products", StringComparison.OrdinalIgnoreCase);
     var isOffers = string.Equals(currentController, "Offers", StringComparison.OrdinalIgnoreCase);
+    var isCategories = string.Equals(currentController, "Categories", StringComparison.OrdinalIgnoreCase);
     var offersDisplayEnabled = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.OfferCustomerDisplay);
 
     var footerSettings = await StoreSettingsService.GetFooterSettingsAsync();
@@ -98,8 +99,10 @@
                 <span>المنتجات</span>
             </a>
 
-            <a class="inline-flex items-center justify-center px-4 py-1.5 text-xs sm:text-sm rounded-full transition-all duration-200 text-slate-600 hover:text-[#0A2A50] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8]"
-               href="/#categories">
+            <a class="inline-flex items-center justify-center px-4 py-1.5 text-xs sm:text-sm rounded-full transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] @(isCategories ? "bg-white text-[#0A2A50] font-bold shadow-xs" : "text-slate-600 hover:text-[#0A2A50] font-medium")"
+               asp-controller="Categories"
+               asp-action="Index"
+               aria-current="@(isCategories ? "page" : null)">
                 <span>التصنيفات</span>
             </a>
         </nav>
@@ -131,16 +134,22 @@
 
         <!-- End Block: Wishlist & Cart Actions Cluster -->
         <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-            <!-- Wishlist Button (أيقونة المفضلة لسطح المكتب) -->
-            <a asp-controller="Products"
-               asp-action="Index"
-               class="hidden lg:inline-flex group relative h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl border border-[#E3E9EF] bg-white text-[#0A2A50] shadow-2xs hover:border-rose-300 hover:bg-rose-50/80 hover:text-rose-600 active:scale-95 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8]"
-               aria-label="قائمة المفضلة"
-               title="المفضلة">
+            <!-- Wishlist Button (أيقونة المفضلة لسطح المكتب مع العداد والدرج الجانبي) -->
+            <button type="button"
+                    class="hidden lg:inline-flex group relative h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl border border-[#E3E9EF] bg-white text-[#0A2A50] shadow-2xs hover:border-rose-300 hover:bg-rose-50/80 hover:text-rose-600 active:scale-95 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8]"
+                    aria-label="فتح قائمة المفضلة"
+                    title="المفضلة"
+                    data-wishlist-trigger>
                 <svg class="h-5 w-5 shrink-0 transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
                 </svg>
-            </a>
+                <span class="absolute -start-1 -top-1 inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-[#EF4444] px-1 text-[11px] sm:text-xs font-bold leading-none text-white shadow-xs transition-transform duration-200 data-[wishlist-counter-active=true]:scale-125"
+                      aria-hidden="true"
+                      data-wishlist-count
+                      data-max-display="99+">
+                    <bdi>0</bdi>
+                </span>
+            </button>
 
             <!-- Cart Trigger Button (خاص بسطح المكتب فقط lg:inline-flex) -->
             <button type="button"
@@ -179,22 +188,11 @@
             <span>الرئيسية</span>
         </a>
 
-        <!-- 2. المنتجات -->
-        <a asp-controller="Products" asp-action="Index"
-           class="flex flex-col items-center justify-center flex-1 py-1 gap-1 text-[11px] font-medium transition-colors @(isProducts ? "text-[#1B5FA8] font-bold" : "text-slate-500 hover:text-[#0A2A50]")"
-           aria-current="@(isProducts ? "page" : null)">
-            <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect width="7" height="7" x="3" y="3" rx="1" />
-                <rect width="7" height="7" x="14" y="3" rx="1" />
-                <rect width="7" height="7" x="14" y="14" rx="1" />
-                <rect width="7" height="7" x="3" y="14" rx="1" />
-            </svg>
-            <span>المنتجات</span>
-        </a>
-
-        <!-- 3. التصنيفات -->
-        <a href="/#categories"
-           class="flex flex-col items-center justify-center flex-1 py-1 gap-1 text-[11px] font-medium text-slate-500 hover:text-[#0A2A50] transition-colors">
+        <!-- 2. التصنيفات -->
+        <a asp-controller="Categories"
+           asp-action="Index"
+           class="flex flex-col items-center justify-center flex-1 py-1 gap-1 text-[11px] font-medium transition-colors @(isCategories || isProducts ? "text-[#1B5FA8] font-bold" : "text-slate-500 hover:text-[#0A2A50]")"
+           aria-current="@(isCategories || isProducts ? "page" : null)">
             <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="10" />
                 <path d="m4.93 4.93 4.24 4.24" />
@@ -206,17 +204,26 @@
             <span>التصنيفات</span>
         </a>
 
-        <!-- 4. المفضلة -->
-        <a asp-controller="Products" asp-action="Index"
-           class="flex flex-col items-center justify-center flex-1 py-1 gap-1 text-[11px] font-medium text-slate-500 hover:text-rose-600 transition-colors"
-           aria-label="قائمة المفضلة">
-            <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
-            </svg>
+        <!-- 3. المفضلة (مع عداد المنتجات المحفوظة) -->
+        <button type="button"
+                class="relative flex flex-col items-center justify-center flex-1 py-1 gap-1 text-[11px] font-medium text-slate-500 hover:text-rose-600 transition-colors focus-visible:outline-none"
+                aria-label="فتح قائمة المفضلة"
+                data-wishlist-trigger>
+            <div class="relative">
+                <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                </svg>
+                <span class="absolute -start-2 -top-1.5 inline-flex min-h-4 min-w-4 items-center justify-center rounded-full bg-[#EF4444] px-1 text-[10px] font-bold leading-none text-white shadow-xs"
+                      aria-hidden="true"
+                      data-wishlist-count
+                      data-max-display="99+">
+                    <bdi>0</bdi>
+                </span>
+            </div>
             <span>المفضلة</span>
-        </a>
+        </button>
 
-        <!-- 5. السلة (مع عداد الطلبات) -->
+        <!-- 4. السلة (مع عداد الطلبات) -->
         <button type="button"
                 class="relative flex flex-col items-center justify-center flex-1 py-1 gap-1 text-[11px] font-medium text-slate-500 hover:text-[#1B5FA8] transition-colors focus-visible:outline-none"
                 aria-label="فتح قائمة الطلبات"

@@ -1,0 +1,68 @@
+<!-- =========================================================================
+     Al-Amwaj Marine Storefront — Brand Preloader & Page Transition Loader
+     Brand Palette: #0A2A50 (Navy), #1B5FA8 (Ocean Blue)
+     ========================================================================= -->
+
+<!-- 1. شريط التنقل العلوي النحيف فائق السرعة (يظهر أثناء الانتقال بين الصفحات) -->
+<div id="amwaj-top-bar"
+     class="fixed top-0 inset-x-0 z-[110] h-[3px] w-full pointer-events-none opacity-0 transition-opacity duration-200"
+     aria-hidden="true">
+    <div id="amwaj-top-bar-fill"
+         class="h-full w-0 bg-gradient-to-l from-[#1B5FA8] via-[#0A2A50] to-[#1B5FA8] shadow-[0_0_10px_rgba(27,95,168,0.8)] transition-all duration-300 ease-out"></div>
+</div>
+
+<!-- 2. شاشة التحميل والهوية عند الدخول الأول للمتجر (Brand Splash Screen) -->
+<div id="amwaj-splash-screen"
+     class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-white transition-all duration-500 ease-out"
+     aria-label="جاري تحميل محلات الأمواج"
+     role="status">
+
+    <div class="flex flex-col items-center text-center px-4 max-w-sm">
+        <!-- شعار المتجر مع تأثير النبض البحري الفاخر -->
+        <div class="relative mb-4 flex items-center justify-center">
+            <div class="absolute -inset-3 rounded-full bg-sky-100/70 blur-md animate-pulse"></div>
+            <img class="relative h-20 w-20 sm:h-24 sm:w-24 object-contain transition-transform duration-300"
+                 src="~/images/al-amwaj-logo.webp"
+                 asp-append-version="true"
+                 alt="شعار محلات الأمواج"
+                 width="96"
+                 height="96"
+                 priority="high" />
+        </div>
+
+        <!-- الاسم والهوية الرسمية -->
+        <h1 class="text-xl sm:text-2xl font-black text-[#0A2A50] tracking-tight">
+            محلات الأمواج
+        </h1>
+        <p class="text-xs sm:text-sm font-bold text-[#1B5FA8] mt-1">
+            لمعدات الصيد البحرية
+        </p>
+
+        <!-- مسار التحميل الملاحي المتحرك -->
+        <div class="mt-6 w-44 sm:w-52 h-1.5 rounded-full bg-slate-100 overflow-hidden relative shadow-inner">
+            <div class="amwaj-shimmer-bar absolute inset-y-0 w-2/5 rounded-full bg-gradient-to-r from-[#0A2A50] to-[#1B5FA8]"></div>
+        </div>
+
+        <!-- عبارة الانتظار الرصينة -->
+        <p class="mt-3.5 text-xs font-semibold text-slate-400">
+            جاري تجهيز المتجر...
+        </p>
+    </div>
+</div>
+
+<style>
+    /* حركة تموج مسار التحميل باتجاه RTL */
+    @@keyframes amwajShimmer {
+        0% { transform: translateX(180%); }
+        100% { transform: translateX(-220%); }
+    }
+    .amwaj-shimmer-bar {
+        animation: amwajShimmer 1.3s ease-in-out infinite;
+    }
+    /* إخفاء شاشة التحميل بسلاسة مطلقة */
+    .amwaj-splash-hidden {
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+    }
+</style>

@@ -19,7 +19,8 @@ namespace AlAmwaj.Application.Common.Models{
         // ============================================
         // 3. بيانات التواصل المعتمدة (Approved Contact Info)
         // ============================================
-        public string? WhatsAppNumber { get; set; } = "967777050905";
+        public string? WhatsAppNumber { get; set; }
+        public string? LandlinePhone { get; set; }
 
         // ============================================
         // حقول متوافقة تاريخياً (Legacy Compat Fields)

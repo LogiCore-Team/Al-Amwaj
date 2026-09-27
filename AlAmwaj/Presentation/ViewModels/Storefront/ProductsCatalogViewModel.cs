@@ -4,6 +4,7 @@ namespace AlAmwaj.Presentation.ViewModels.Storefront;
 public sealed class ProductsCatalogRequest : IValidatableObject
 {
     public int? CategoryId { get; set; }
+    public int[] CategoryIds { get; set; } = [];
 
     [StringLength(200)]
     public string? Search { get; set; }
@@ -67,6 +68,11 @@ public sealed class ProductsCatalogViewModel
     public int TotalPages { get; init; }
     public bool HasNextPage => CurrentPage < TotalPages;
     public int RemainingCount => Math.Max(0, TotalCount - (CurrentPage * PageSize));
-    public Category? SelectedCategory => Categories.FirstOrDefault(category => category.Id == Request.CategoryId);
+    public IReadOnlyList<Category> SelectedCategories => Categories
+        .Where(c => (Request.CategoryIds != null && Request.CategoryIds.Contains(c.Id)) ||
+                    (Request.CategoryId.HasValue && Request.CategoryId.Value == c.Id && Request.CategoryId.Value != -100))
+        .ToList();
+
+    public Category? SelectedCategory => SelectedCategories.Count == 1 ? SelectedCategories[0] : null;
 }
 

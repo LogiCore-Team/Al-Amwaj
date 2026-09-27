@@ -1,0 +1,283 @@
+@model AlAmwaj.Presentation.ViewModels.Storefront.ProductsCatalogViewModel
+@{
+    var selectedBrands = Model.Request.Brand?.Select(b => b.ToLowerInvariant()).ToHashSet() ?? new HashSet<string>();
+    var currentSort = Model.Request.Sort ?? "newest";
+    var selectedCatIds = (Model.Request.CategoryIds ?? [])
+        .Concat(Model.Request.CategoryId.HasValue && Model.Request.CategoryId != -100 ? [Model.Request.CategoryId.Value] : Array.Empty<int>())
+        .ToHashSet();
+    var searchTerm = Model.Request.Search?.Trim();
+    var minPrice = Model.Request.MinPrice?.ToString("0.##");
+    var maxPrice = Model.Request.MaxPrice?.ToString("0.##");
+
+    var activeFiltersCount = selectedCatIds.Count +
+                             selectedBrands.Count +
+                             (Model.Request.MinPrice.HasValue || Model.Request.MaxPrice.HasValue ? 1 : 0) +
+                             (!string.IsNullOrEmpty(currentSort) && currentSort != "newest" ? 1 : 0);
+    var isAllCatsActive = selectedCatIds.Count == 0;
+}
+
+<!-- Slide-Over Filter Drawer / Modal Layer -->
+<div id="catalog-filter-drawer" class="fixed inset-0 z-[100] overflow-y-auto" hidden data-filter-drawer>
+    <!-- Backdrop Layer -->
+    <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs opacity-0 transition-opacity duration-300"
+         data-filter-backdrop
+         data-open="false"></div>
+
+    <!-- Centering / Positioning Container (Mobile: Bottom Sheet, Desktop: Centered Modal) -->
+    <div class="fixed inset-0 z-10 flex items-end justify-center p-0 md:items-center md:p-4 pointer-events-none">
+
+        <!-- Modal / Sheet Card -->
+        <section class="pointer-events-auto flex w-full flex-col bg-white shadow-2xl transition-all duration-300 ease-out
+                        max-h-[92vh] rounded-t-3xl border-t border-slate-100
+                        md:max-h-[85vh] md:max-w-xl md:rounded-3xl md:border md:border-slate-100
+                        translate-y-full opacity-0 md:translate-y-4"
+                 role="dialog"
+                 aria-modal="true"
+                 aria-labelledby="filter-drawer-title"
+                 data-filter-panel
+                 data-open="false">
+
+            <!-- Mobile Bottom-Sheet Pull Handle Indicator -->
+            <div class="pt-2.5 pb-1 md:hidden flex justify-center shrink-0">
+                <span class="h-1.5 w-12 rounded-full bg-slate-200"></span>
+            </div>
+
+            <!-- Drawer / Modal Header -->
+            <header class="flex items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6 py-3.5 shrink-0">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-[#1B5FA8]">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="4" x2="20" y1="21" y2="21" />
+                            <line x1="4" x2="20" y1="14" y2="14" />
+                            <line x1="4" x2="20" y1="7" y2="7" />
+                            <circle cx="14" cy="21" r="2" />
+                            <circle cx="8" cy="14" r="2" />
+                            <circle cx="16" cy="7" r="2" />
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <h2 id="filter-drawer-title" class="text-base sm:text-lg font-black text-[#0A2A50] truncate">
+                                تصفية المنتجات
+                            </h2>
+                            @if (activeFiltersCount > 0)
+                            {
+                                <span class="inline-flex items-center rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-bold text-[#1B5FA8] shrink-0">
+                                    @activeFiltersCount محدد
+                                </span>
+                            }
+                        </div>
+                        <p class="text-[11px] sm:text-xs text-slate-500 font-medium truncate">تخصيص وترتيب نتائج البحث بدقة</p>
+                    </div>
+                </div>
+
+                <button type="button"
+                        class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-800 active:scale-95 transition-all"
+                        aria-label="إغلاق التصفية"
+                        data-filter-close>
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </header>
+
+            <!-- Scrollable Form Body -->
+            <form id="catalog-filter-form" method="get" asp-controller="Products" asp-action="Index" class="flex flex-1 flex-col min-h-0">
+                @if (!string.IsNullOrWhiteSpace(searchTerm))
+                {
+                    <input type="hidden" name="search" value="@searchTerm" />
+                }
+
+                <div class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 overscroll-contain">
+
+                    <!-- 1. ترتيب المنتجات (Sort By) -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2.5">
+                            <label class="block text-xs font-black uppercase tracking-wider text-[#0A2A50]">
+                                ترتيب حسب
+                            </label>
+                            <span class="text-[11px] font-semibold text-slate-400">طريقة العرض</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5" role="radiogroup" aria-label="ترتيب حسب" data-sort-group>
+                            @{
+                                var sortOptions = new[]
+                                {
+                                    new { Value = "newest", Label = "الأحدث وصولاً" },
+                                    new { Value = "price-asc", Label = "السعر: الأقل أولاً" },
+                                    new { Value = "price-desc", Label = "السعر: الأعلى أولاً" },
+                                    new { Value = "name", Label = "أبجدياً (أ - ي)" }
+                                };
+                            }
+                            @foreach (var opt in sortOptions)
+                            {
+                                var isChecked = currentSort == opt.Value;
+                                <label class="relative flex items-center justify-between p-3 min-h-[48px] rounded-2xl border cursor-pointer select-none transition-all duration-200 @(isChecked ? "bg-[#0A2A50] text-white border-[#0A2A50] shadow-xs" : "bg-white text-[#0A2A50] border-slate-300 shadow-2xs hover:border-[#1B5FA8] hover:bg-sky-50/50")"
+                                       data-sort-card>
+                                    <input type="radio" name="sort" value="@opt.Value" class="sr-only" checked="@isChecked" data-sort-input />
+                                    <span class="text-xs sm:text-sm font-bold truncate sort-title">@opt.Label</span>
+                                    <span class="radio-indicator flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-all @(isChecked ? "bg-sky-400 text-[#0A2A50]" : "border-2 border-slate-300 bg-white")">
+                                        <svg class="h-3 w-3 @(isChecked ? "opacity-100 scale-100" : "opacity-0 scale-50")" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5">
+                                            <polyline points="20 6 9 17 4 12" />
+                                        </svg>
+                                    </span>
+                                </label>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- 2. الأقسام (Categories - Multiple Selection) -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2.5">
+                            <label class="block text-xs font-black uppercase tracking-wider text-[#0A2A50]">
+                                القسم
+                            </label>
+                            <span class="text-[11px] font-bold text-[#1B5FA8] bg-sky-50 px-2 py-0.5 rounded-lg border border-sky-100">
+                                تحديد متعدد
+                            </span>
+                        </div>
+
+                        <!-- All Categories Option (عرض الكل) -->
+                        <div class="mb-2.5">
+                            <button type="button"
+                                    id="btn-all-categories"
+                                    data-all-categories
+                                    class="w-full flex items-center justify-between p-3 rounded-2xl border transition-all duration-200 select-none cursor-pointer @(isAllCatsActive ? "bg-[#0A2A50] text-white border-[#0A2A50] shadow-xs" : "bg-white text-[#0A2A50] border-slate-300 shadow-2xs hover:border-[#1B5FA8] hover:bg-sky-50/50")">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="all-check-indicator flex h-5 w-5 items-center justify-center rounded-lg @(isAllCatsActive ? "bg-sky-400 text-[#0A2A50]" : "border-2 border-slate-300 bg-white") transition-all">
+                                        <svg class="h-3.5 w-3.5 @(isAllCatsActive ? "opacity-100 scale-100" : "opacity-0 scale-50")" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5">
+                                            <polyline points="20 6 9 17 4 12" />
+                                        </svg>
+                                    </span>
+                                    <span class="text-xs sm:text-sm font-black">جميع الأقسام (عرض كافة المنتجات)</span>
+                                </div>
+                                <span class="all-badge text-[11px] font-bold @(isAllCatsActive ? "text-sky-200" : "text-slate-400")">الكل</span>
+                            </button>
+                        </div>
+
+                        <!-- Categories Grid (Symmetrical 2-column on mobile & desktop) -->
+                        <div class="grid grid-cols-2 gap-2.5 items-stretch" data-categories-grid>
+                            @foreach (var cat in Model.Categories)
+                            {
+                                var isCatChecked = selectedCatIds.Contains(cat.Id);
+                                <label class="relative flex items-center justify-between p-3 min-h-[50px] rounded-2xl border cursor-pointer select-none transition-all duration-200 @(isCatChecked ? "bg-[#0A2A50] text-white border-[#0A2A50] shadow-xs" : "bg-white text-[#0A2A50] border-slate-300 shadow-2xs hover:border-[#1B5FA8] hover:bg-sky-50/50")"
+                                       data-category-card>
+                                    <input type="checkbox" name="categoryIds" value="@cat.Id" class="sr-only" checked="@isCatChecked" data-category-input />
+                                    
+                                    <span class="text-xs sm:text-sm font-bold leading-snug line-clamp-2 min-w-0 category-title">
+                                        @cat.Name
+                                    </span>
+
+                                    <span class="checkbox-indicator flex h-5 w-5 shrink-0 items-center justify-center rounded-lg transition-all @(isCatChecked ? "bg-sky-400 text-[#0A2A50]" : "border-2 border-slate-300 bg-white")">
+                                        <svg class="h-3.5 w-3.5 @(isCatChecked ? "opacity-100 scale-100" : "opacity-0 scale-50")" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5">
+                                            <polyline points="20 6 9 17 4 12" />
+                                        </svg>
+                                    </span>
+                                </label>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- 3. الماركات العالمية (Brands - if available) -->
+                    @if (Model.Brands.Any())
+                    {
+                        <div>
+                            <div class="flex items-center justify-between mb-2.5">
+                                <label class="block text-xs font-black uppercase tracking-wider text-[#0A2A50]">
+                                    الماركة العالمية
+                                </label>
+                                <span class="text-[11px] font-semibold text-slate-400">تحديد متعدد</span>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-48 overflow-y-auto p-1.5 border border-slate-200 rounded-2xl bg-white shadow-2xs">
+                                @foreach (var brand in Model.Brands)
+                                {
+                                    var isChecked = selectedBrands.Contains(brand.ToLowerInvariant());
+                                    <label class="flex items-center gap-2 rounded-xl border p-2 text-xs font-bold cursor-pointer transition-all select-none @(isChecked ? "bg-sky-50 border-[#1B5FA8] text-[#0A2A50] shadow-2xs" : "border-slate-100 bg-[#F8FAFC] text-slate-700 hover:bg-white hover:border-slate-300")"
+                                           data-brand-option>
+                                        <input type="checkbox" name="brand" value="@brand" class="rounded border-slate-300 text-[#0A2A50] focus:ring-[#1B5FA8] h-4 w-4 accent-[#0A2A50]" checked="@isChecked" data-brand-input />
+                                        <span class="truncate">@brand</span>
+                                    </label>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <!-- 4. نطاق السعر (Price Range) -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <label class="block text-xs font-black uppercase tracking-wider text-[#0A2A50]">
+                                نطاق السعر
+                            </label>
+                            <span class="text-[11px] font-semibold text-slate-400">بالريال السعودي (ر.س)</span>
+                        </div>
+
+                        <!-- Price Inputs Side by Side -->
+                        <div class="grid grid-cols-2 gap-3 items-center">
+                            <!-- Min Price Field -->
+                            <div class="relative rounded-2xl border border-slate-300 bg-white p-2.5 focus-within:border-[#1B5FA8] focus-within:ring-2 focus-within:ring-[#1B5FA8]/10 transition-all shadow-2xs">
+                                <label for="filter-min-price" class="block text-[10px] font-bold text-slate-400 mb-0.5">الحد الأدنى (من)</label>
+                                <div class="flex items-center justify-between gap-1">
+                                    <input type="number" id="filter-min-price" name="minPrice" value="@minPrice" placeholder="0" min="0" step="1"
+                                           class="w-full bg-transparent text-sm font-black text-[#0A2A50] placeholder-slate-300 focus:outline-none" />
+                                    <span class="text-xs font-bold text-slate-400 shrink-0 select-none">ر.س</span>
+                                </div>
+                            </div>
+
+                            <!-- Max Price Field -->
+                            <div class="relative rounded-2xl border border-slate-300 bg-white p-2.5 focus-within:border-[#1B5FA8] focus-within:ring-2 focus-within:ring-[#1B5FA8]/10 transition-all shadow-2xs">
+                                <label for="filter-max-price" class="block text-[10px] font-bold text-slate-400 mb-0.5">الحد الأعلى (إلى)</label>
+                                <div class="flex items-center justify-between gap-1">
+                                    <input type="number" id="filter-max-price" name="maxPrice" value="@maxPrice" placeholder="الأعلى" min="0" step="1"
+                                           class="w-full bg-transparent text-sm font-black text-[#0A2A50] placeholder-slate-300 focus:outline-none" />
+                                    <span class="text-xs font-bold text-slate-400 shrink-0 select-none">ر.س</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Price Preset Badges (نقاط سريعة) -->
+                        <div class="flex flex-wrap gap-1.5 pt-0.5" data-price-presets>
+                            <button type="button" data-min="0" data-max="100"
+                                    class="rounded-xl border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-[#0A2A50] hover:border-[#1B5FA8] hover:text-[#1B5FA8] hover:bg-sky-50 active:scale-95 transition-all shadow-2xs">
+                                أقل من 100 ر.س
+                            </button>
+                            <button type="button" data-min="100" data-max="300"
+                                    class="rounded-xl border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-[#0A2A50] hover:border-[#1B5FA8] hover:text-[#1B5FA8] hover:bg-sky-50 active:scale-95 transition-all shadow-2xs">
+                                100 - 300 ر.س
+                            </button>
+                            <button type="button" data-min="300" data-max="600"
+                                    class="rounded-xl border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-[#0A2A50] hover:border-[#1B5FA8] hover:text-[#1B5FA8] hover:bg-sky-50 active:scale-95 transition-all shadow-2xs">
+                                300 - 600 ر.س
+                            </button>
+                            <button type="button" data-min="600" data-max=""
+                                    class="rounded-xl border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-[#0A2A50] hover:border-[#1B5FA8] hover:text-[#1B5FA8] hover:bg-sky-50 active:scale-95 transition-all shadow-2xs">
+                                أكثر من 600 ر.س
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Sticky / Docked Footer Actions -->
+                <footer class="border-t border-slate-200 bg-white p-4 sm:p-5 flex items-center gap-3 shrink-0">
+                    <a asp-controller="Products" asp-action="Index"
+                       class="inline-flex h-12 items-center justify-center gap-1.5 rounded-2xl border border-slate-300 bg-slate-50 px-5 text-xs sm:text-sm font-bold text-slate-700 hover:bg-red-50 hover:text-red-600 hover:border-red-200 active:scale-95 transition-all">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                        <span>مسح الكل</span>
+                    </a>
+                    <button type="submit"
+                            class="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-[#0A2A50] px-6 text-sm font-bold text-white shadow-lg shadow-[#0A2A50]/20 hover:bg-[#1B5FA8] active:scale-95 transition-all">
+                        <span>تطبيق الفلترة</span>
+                        @if (Model.TotalCount > 0)
+                        {
+                            <span class="inline-flex items-center justify-center rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-black text-white">
+                                @Model.TotalCount منتج
+                            </span>
+                        }
+                    </button>
+                </footer>
+            </form>
+
+        </section>
+    </div>
+</div>

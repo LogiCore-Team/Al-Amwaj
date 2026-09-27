@@ -23,7 +23,8 @@
     <article class="yq-pdp-recent__card"
              data-yq-product-card
              data-current-product-id="@product.Id"
-             data-current-product-name="@product.Name">
+             data-current-product-name="@product.Name"
+             data-current-product-price="@(hasDiscountedPrice ? discountedSaudiPrice.ToString(System.Globalization.CultureInfo.InvariantCulture) : product.SaudiPrice.ToString(System.Globalization.CultureInfo.InvariantCulture))">
         <div class="yq-pdp-recent__media">
             <a href="@Url.Action("Details", "Products", new { id = product.Id })" class="yq-pdp-recent__img-link" aria-label="عرض @product.Name">
                 <img src="@imageUrl" alt="@product.Name" loading="lazy" decoding="async" data-yaqut-fallback="/images/placeholder-product.svg" />

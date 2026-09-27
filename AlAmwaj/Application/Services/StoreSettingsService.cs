@@ -6,6 +6,7 @@ using AlAmwaj.Services.Caching;
 namespace AlAmwaj.Application.Services{
     public sealed record FooterSettings(
         string? WhatsAppNumber,
+        string? LandlinePhone,
         string? InstagramLink,
         string? TwitterLink,
         string? TikTokLink);
@@ -66,38 +67,10 @@ namespace AlAmwaj.Application.Services{
             if (!bypassCache && _cache.TryGetValue(FooterCacheKey, out FooterSettings? cachedFooter) && cachedFooter != null)
                 return cachedFooter;
 
-            if (!bypassCache && _cache.TryGetValue(SettingsCacheKey, out StoreSettings? cachedSettings) && cachedSettings != null)
-            {
-                var footer = ToFooterSettings(cachedSettings);
-                _cache.Set(FooterCacheKey, footer, _cacheOptions.SettingsDuration);
-                return footer;
-            }
-
-            try
-            {
-                var loadVersion = Volatile.Read(ref _cacheVersion);
-                var strategy = _context.Database.CreateExecutionStrategy();
-                var footerData = await strategy.ExecuteAsync(async () =>
-                    await _context.Storesettings
-                        .AsNoTracking()
-                        .OrderBy(s => s.Id)
-                        .Select(s => new FooterSettings(
-                            s.Whatsappnumber,
-                            s.Instagramlink,
-                            s.Twitterlink,
-                            s.Tiktoklink))
-                        .FirstOrDefaultAsync());
-
-                var footer = footerData ?? new FooterSettings(string.Empty, string.Empty, string.Empty, string.Empty);
-                if (loadVersion == Volatile.Read(ref _cacheVersion))
-                    _cache.Set(FooterCacheKey, footer, _cacheOptions.SettingsDuration);
-                return footer;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error reading footer settings from database.");
-                return new FooterSettings(string.Empty, string.Empty, string.Empty, string.Empty);
-            }
+            var settings = await GetSettingsAsync(bypassCache);
+            var footer = ToFooterSettings(settings);
+            _cache.Set(FooterCacheKey, footer, _cacheOptions.SettingsDuration);
+            return footer;
         }
 
         public async Task<StoreSettings> GetSettingsAsync(bool bypassCache = false)
@@ -223,11 +196,17 @@ namespace AlAmwaj.Application.Services{
             settings.StoreLogoUrl = string.IsNullOrWhiteSpace(settings.StoreLogoUrl) ? "/images/al-amwaj-logo.webp" : settings.StoreLogoUrl.Trim();
             settings.CurrencyCode = string.IsNullOrWhiteSpace(settings.CurrencyCode) ? "YER" : settings.CurrencyCode.Trim().ToUpperInvariant();
             settings.PriceDisplaySetting = string.IsNullOrWhiteSpace(settings.PriceDisplaySetting) ? "SymbolAfter" : settings.PriceDisplaySetting.Trim();
-            settings.WhatsAppNumber = string.Concat((settings.WhatsAppNumber ?? "967777050905").Where(char.IsDigit));
-            if (string.IsNullOrWhiteSpace(settings.WhatsAppNumber))
+            if (!string.IsNullOrWhiteSpace(settings.WhatsAppNumber))
             {
-                settings.WhatsAppNumber = "967777050905";
+                var digits = string.Concat(settings.WhatsAppNumber.Where(char.IsDigit));
+                settings.WhatsAppNumber = string.IsNullOrWhiteSpace(digits) ? null : digits;
             }
+            else
+            {
+                settings.WhatsAppNumber = null;
+            }
+
+            settings.LandlinePhone = string.IsNullOrWhiteSpace(settings.LandlinePhone) ? null : settings.LandlinePhone.Trim();
 
             settings.ContactEmail = (settings.ContactEmail ?? string.Empty).Trim();
             settings.InstagramLink = (settings.InstagramLink ?? string.Empty).Trim();
@@ -286,7 +265,8 @@ namespace AlAmwaj.Application.Services{
                     : source.HeroMarketingDesc.Trim(),
                 BrandsMarquee = string.IsNullOrWhiteSpace(source.BrandsMarquee)
                     ? "Shimano, Daiwa, Penn, Rapala, Mustad, Garmin, Abu Garcia"
-                    : source.BrandsMarquee.Trim()
+                    : source.BrandsMarquee.Trim(),
+                LandlinePhone = source.LandlinePhone
             };
             target.Heromarketingdesc = System.Text.Json.JsonSerializer.Serialize(metadata);
         }
@@ -311,7 +291,8 @@ namespace AlAmwaj.Application.Services{
                 PriceDisplaySetting = settings.PriceDisplaySetting,
                 HeroMarketingText = heroText,
                 HeroMarketingDesc = heroDesc,
-                BrandsMarquee = brandsMarquee
+                BrandsMarquee = brandsMarquee,
+                LandlinePhone = settings.LandlinePhone
             };
 
             return new Storesetting
@@ -437,7 +418,7 @@ namespace AlAmwaj.Application.Services{
             var model = new StoreSettings
             {
                 Id = entity.Id,
-                WhatsAppNumber = entity.Whatsappnumber ?? "967777050905",
+                WhatsAppNumber = entity.Whatsappnumber,
                 CurrencyCode = string.IsNullOrWhiteSpace(entity.Currencycode) ? "YER" : entity.Currencycode.Trim().ToUpperInvariant(),
                 ContactEmail = entity.Contactemail ?? string.Empty,
                 InstagramLink = entity.Instagramlink ?? string.Empty,
@@ -469,6 +450,7 @@ namespace AlAmwaj.Application.Services{
                         model.BrandsMarquee = !string.IsNullOrWhiteSpace(metadata.BrandsMarquee)
                             ? metadata.BrandsMarquee
                             : defaultBrands;
+                        model.LandlinePhone = metadata.LandlinePhone;
                     }
                 }
                 catch
@@ -511,6 +493,7 @@ namespace AlAmwaj.Application.Services{
 
         private static FooterSettings ToFooterSettings(StoreSettings settings) => new(
             settings.WhatsAppNumber,
+            settings.LandlinePhone,
             settings.InstagramLink,
             settings.TwitterLink,
             settings.TikTokLink);
@@ -524,6 +507,7 @@ namespace AlAmwaj.Application.Services{
             CurrencyCode = settings.CurrencyCode,
             PriceDisplaySetting = settings.PriceDisplaySetting,
             WhatsAppNumber = settings.WhatsAppNumber,
+            LandlinePhone = settings.LandlinePhone,
             ContactEmail = settings.ContactEmail,
             InstagramLink = settings.InstagramLink,
             TwitterLink = settings.TwitterLink,
@@ -715,6 +699,7 @@ namespace AlAmwaj.Application.Services{
             public string? HeroMarketingText { get; set; }
             public string? HeroMarketingDesc { get; set; }
             public string? BrandsMarquee { get; set; }
+            public string? LandlinePhone { get; set; }
         }
     }
 }

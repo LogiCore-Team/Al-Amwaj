@@ -33,8 +33,9 @@ public class ProductsController : Controller
             return NotFound();
         }
 
-        if (request.CategoryId.HasValue && request.CategoryId.Value != -100 &&
-            !_capabilityEvaluator.IsFeatureEnabled(CapabilityFeatureCodes.CategoryProductsView))
+        var hasCategoryFilter = (request.CategoryId.HasValue && request.CategoryId.Value != -100) ||
+                                (request.CategoryIds != null && request.CategoryIds.Length > 0);
+        if (hasCategoryFilter && !_capabilityEvaluator.IsFeatureEnabled(CapabilityFeatureCodes.CategoryProductsView))
         {
             return NotFound();
         }
@@ -85,9 +86,9 @@ public class ProductsController : Controller
         if (!_capabilityEvaluator.IsFeatureEnabled(CapabilityFeatureCodes.ProductView))
             return NotFound();
 
-        // تعرض تفاصيل المنتج محدد
+        // تعرض فقط المنتجات النشطة
         var product = (await _context.Products
-            .Where(p => p.Id == id)
+            .Where(p => p.Id == id && p.IsActive)
             .ToProductCardsAsync(HttpContext.RequestAborted))
             .SingleOrDefault();
         if (product == null)
@@ -102,6 +103,19 @@ public class ProductsController : Controller
             ? ProductRetailAvailability.GetCustomerUsablePrices(product).ToList()
             : [];
         await _productService.AttachPromotionDataAsync(product, cancellationToken: HttpContext.RequestAborted);
+
+        // جلب منتجات مشابهة نشطة من نفس التصنيف
+        var relatedProducts = await _context.Products
+            .Where(p => p.IsActive && p.Categoryid == product.Categoryid && p.Id != product.Id)
+            .Take(4)
+            .ToProductCardsAsync(HttpContext.RequestAborted);
+
+        if (relatedProducts.Any())
+        {
+            await _productService.AttachPromotionsDataAsync(relatedProducts, HttpContext.RequestAborted);
+        }
+        ViewData["RelatedProducts"] = relatedProducts;
+
         ViewData["FooterCategories"] = await _catalogService.GetCategoriesAsync(HttpContext.RequestAborted);
         return View(product);
     }
@@ -120,7 +134,7 @@ public class ProductsController : Controller
             return PartialView("_RecentlyViewedCard", new List<Product>());
 
         var products = await _context.Products
-            .Where(p => validIds.Contains(p.Id))
+            .Where(p => validIds.Contains(p.Id) && p.IsActive)
             .ToProductCardsAsync(HttpContext.RequestAborted);
 
         var orderedProducts = new List<Product>();
@@ -144,6 +158,7 @@ public class ProductsController : Controller
     private static void ResetSearchAndFilters(ProductsCatalogRequest request)
     {
         request.Search = null;
+        request.CategoryIds = [];
         request.Brand = [];
         request.MinPrice = null;
         request.MaxPrice = null;

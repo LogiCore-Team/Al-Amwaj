@@ -1,6 +1,6 @@
 @model AlAmwaj.Presentation.ViewModels.Storefront.HomeIndexViewModel
 @{
-    ViewData["Title"] = "محلات الأمواج | الرئيسية لمعدات الصيد البحري";
+    ViewData["Title"] = "محلات الأمواج | معدات الصيد والرحلات البحرية";
 
     const string wholesaleWhatsAppMessage = "السلام عليكم، أرغب في طلب عرض سعر للجملة لمعدات الصيد البحرية.";
     var homeWhatsAppNumber = string.Concat((Model.StoreSettings?.WhatsAppNumber ?? "967777050905").Where(char.IsDigit));
@@ -222,16 +222,17 @@
             <div class="flex items-center justify-between gap-4 mb-5 sm:mb-6">
                 <div>
                     <h2 id="home-categories-title" class="text-xl sm:text-2xl lg:text-[28px] font-bold text-[#0A2A50]">
-                        تصفّح الأقسام
+                        تصفّح التصنيفات
                     </h2>
                 </div>
 
-                <a class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#1B5FA8] hover:text-[#0A2A50] transition-colors"
+                <a class="group inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#1B5FA8] hover:text-[#0A2A50] no-underline hover:no-underline transition-colors"
                    asp-controller="Categories"
                    asp-action="Index">
                     <span>عرض الكل</span>
-                    <svg class="h-4 w-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    <svg class="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M19 12H5" />
+                        <path d="M12 19l-7-7 7-7" />
                     </svg>
                 </a>
             </div>
@@ -275,26 +276,28 @@
                                 ? categoryImagePath
                                 : Url.Content("~/" + categoryImagePath.TrimStart('/'));
 
-                        <li class="w-32 sm:w-40 lg:w-44 shrink-0 snap-start">
-                            <a class="group flex h-44 sm:h-48 w-full flex-col items-center justify-between rounded-2xl border border-slate-100 bg-white p-3 sm:p-4 text-center shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-sky-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
+                        <li class="w-36 sm:w-44 lg:w-48 shrink-0 snap-start">
+                            <a class="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-[#1B5FA8]/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
                                asp-controller="Products"
                                asp-action="Index"
                                asp-route-categoryId="@category.Id"
                                data-home-category-link>
-                                <div class="bg-slate-50/80 rounded-xl p-2.5 w-full flex items-center justify-center aspect-square transition-transform duration-300 group-hover:scale-105">
-                                    <img class="max-h-full max-w-full object-contain"
+                                <div class="relative block aspect-square w-full overflow-hidden rounded-t-2xl bg-[#F6F9FC]/80 p-2.5 sm:p-3 flex items-center justify-center">
+                                    <img class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
                                          src="@categoryImageUrl"
                                          alt="@category.Name"
-                                         width="600"
-                                         height="600"
+                                         width="300"
+                                         height="300"
                                          loading="lazy"
                                          decoding="async"
                                          data-home-category-image
                                          data-fallback-src="@Url.Content("~/images/al-amwaj-logo.webp")" />
                                 </div>
-                                <span class="w-full text-center text-xs sm:text-sm font-bold text-[#0A2A50] transition-colors duration-200 group-hover:text-[#1B5FA8] line-clamp-2 leading-snug min-h-[2.5rem] flex items-center justify-center">
-                                    @category.Name
-                                </span>
+                                <div class="p-2.5 sm:p-3 text-center flex-1 flex items-center justify-center min-h-[2.75rem]">
+                                    <span class="line-clamp-2 text-xs sm:text-sm font-bold text-[#0A2A50] transition-colors duration-200 group-hover:text-[#1B5FA8] leading-snug">
+                                        @category.Name
+                                    </span>
+                                </div>
                             </a>
                         </li>
                     }
@@ -313,12 +316,13 @@
                     أحدث المنتجات
                 </h2>
             </div>
-            <a class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#1B5FA8] hover:text-[#0A2A50] transition-colors"
+            <a class="group inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#1B5FA8] hover:text-[#0A2A50] no-underline hover:no-underline transition-colors"
                asp-controller="Products"
                asp-action="Index">
                 <span>عرض الكل</span>
-                <svg class="h-4 w-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                <svg class="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M19 12H5" />
+                    <path d="M12 19l-7-7 7-7" />
                 </svg>
             </a>
         </div>

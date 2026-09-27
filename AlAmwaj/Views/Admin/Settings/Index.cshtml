@@ -170,11 +170,18 @@
                 </header>
 
                 <div class="admin-settings__grid">
-                    <div class="admin-field admin-settings__field--full">
-                        <label asp-for="WhatsAppNumber" class="admin-field__label">رقم الواتساب لخدمة العملاء والمبيعات</label>
-                        <input asp-for="WhatsAppNumber" class="admin-control" dir="ltr" placeholder="967777050905" />
+                    <div class="admin-field">
+                        <label asp-for="WhatsAppNumber" class="admin-field__label">رقم الجوال / الواتساب</label>
+                        <input asp-for="WhatsAppNumber" class="admin-control" dir="ltr" placeholder="مثال: 967777050905" />
                         <span asp-validation-for="WhatsAppNumber" class="admin-field__error"></span>
-                        <p class="admin-field__help">الرقم المعتمد لاستقبال ومتابعة طلبات الشراء عبر واتساب (+967777050905).</p>
+                        <p class="admin-field__help">الرقم المعتمد لمحادثات الواتساب واستقبال الطلبات (اتركه فارغاً لإخفائه تماماً من الفوتر).</p>
+                    </div>
+
+                    <div class="admin-field">
+                        <label asp-for="LandlinePhone" class="admin-field__label">رقم الهاتف الثابت (أرضي)</label>
+                        <input asp-for="LandlinePhone" class="admin-control" dir="ltr" placeholder="مثال: 05300000" />
+                        <span asp-validation-for="LandlinePhone" class="admin-field__error"></span>
+                        <p class="admin-field__help">الرقم المعتمد للاتصال الهاتفي الصوتي المباشر بالمحل (اتركه فارغاً لإخفائه تماماً من الفوتر).</p>
                     </div>
                 </div>
             </div>

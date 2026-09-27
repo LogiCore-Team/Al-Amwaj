@@ -1,0 +1,159 @@
+<!-- =========================================================================
+     Al-Amwaj Marine Storefront — Wishlist Slide-Over Drawer
+     Brand Palette: #0A2A50 (Navy), #1B5FA8 (Ocean Blue), #F6F9FC (Surface)
+     ========================================================================= -->
+<div class="fixed inset-0 z-[70]"
+     data-wishlist-layer
+     hidden>
+    <!-- Backdrop Layer -->
+    <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-xs opacity-0 transition-opacity duration-200 data-[open=true]:opacity-100"
+         data-wishlist-backdrop
+         data-open="false"
+         aria-hidden="true"></div>
+
+    <!-- Slide-Over Drawer -->
+    <section id="storefront-wishlist-dialog"
+             class="absolute inset-x-0 bottom-0 flex h-[90vh] max-h-[90vh] w-full translate-y-full flex-col overflow-hidden rounded-t-2xl border-t border-[#E3E9EF] bg-white shadow-2xl transition-transform duration-200 data-[open=true]:translate-y-0 md:inset-x-auto md:inset-y-0 md:start-0 md:h-full md:max-h-none md:max-w-md md:translate-x-full md:translate-y-0 md:rounded-none md:rounded-e-2xl md:border-e md:border-t-0 md:data-[open=true]:translate-x-0"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="storefront-wishlist-title"
+             data-wishlist-dialog
+             data-open="false"
+             tabindex="-1">
+
+        <!-- Drawer Header -->
+        <header class="flex shrink-0 items-center justify-between border-b border-[#E3E9EF] bg-white px-5 py-4">
+            <div class="flex items-center gap-2.5">
+                <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-50 text-rose-500">
+                    <svg class="h-4 w-4 fill-current" viewBox="0 0 24 24">
+                        <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                    </svg>
+                </div>
+                <h2 id="storefront-wishlist-title" class="text-xl font-extrabold text-[#0A2A50]">
+                    قائمة المفضلة
+                </h2>
+                <span class="inline-flex items-center justify-center rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-bold text-rose-600"
+                      data-wishlist-header-count>
+                    0
+                </span>
+            </div>
+            <button class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-800 transition-colors active:scale-95"
+                    type="button"
+                    aria-label="إغلاق المفضلة"
+                    data-wishlist-close>
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 6L6 18M6 6l12 12" />
+                </svg>
+            </button>
+        </header>
+
+        <!-- Scrollable Products Body -->
+        <div class="min-h-0 flex-1 overflow-y-auto bg-[#F6F9FC] p-4 sm:p-5" data-wishlist-scroll-region>
+            <ul class="space-y-3" role="list" data-wishlist-items></ul>
+
+            <!-- Empty State (منسجم مع ألوان وهوية المتجر) -->
+            <div class="hidden min-h-full flex-col items-center justify-center px-4 py-12 text-center"
+                 data-wishlist-empty>
+                <div class="flex h-20 w-20 items-center justify-center rounded-2xl bg-rose-50 text-rose-500 mb-4 shadow-2xs">
+                    <svg class="h-10 w-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold text-[#0A2A50]">قائمتك للمفضلة فارغة</h3>
+                <p class="mt-2 text-sm leading-relaxed text-[#6B7280] max-w-xs">
+                    لم تقم بحفظ أي من معدات الصيد بعد. تصفح المتجر واضغط على أيقونة القلب لحفظ منتجاتك المفضلة!
+                </p>
+                <button type="button"
+                        class="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-[#0A2A50] px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#1B5FA8] active:scale-95 transition-all"
+                        data-wishlist-close
+                        data-wishlist-browse-products>
+                    تصفح المنتجات الآن
+                </button>
+            </div>
+        </div>
+
+        <!-- Footer Actions (Add all to Cart & Clear) -->
+        <footer class="shrink-0 border-t border-[#E3E9EF] bg-white p-4 sm:p-5 shadow-lg space-y-3"
+                data-wishlist-footer
+                hidden>
+            <!-- Add All to Cart Button (الربط المباشر مع السلة) -->
+            <button type="button"
+                    class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#0A2A50] px-5 py-3 text-base font-bold text-white shadow-md hover:bg-[#1B5FA8] active:scale-95 transition-all"
+                    data-wishlist-add-all-to-cart>
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 4h2l1.8 9.1a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 1.9-1.4L20 8H6" />
+                    <circle cx="9" cy="19" r="1.25" />
+                    <circle cx="17" cy="19" r="1.25" />
+                </svg>
+                <span>إضافة كل المنتجات للسلة</span>
+            </button>
+
+            <!-- Clear Wishlist Button -->
+            <div class="flex items-center justify-center pt-1 text-xs">
+                <button type="button"
+                        class="text-red-500 hover:text-red-700 font-semibold transition-colors"
+                        data-wishlist-clear-btn>
+                    إفراغ المفضلة
+                </button>
+            </div>
+        </footer>
+
+        <p class="sr-only" aria-live="polite" aria-atomic="true" data-wishlist-live></p>
+    </section>
+
+    <!-- Item Template: Clean Brand Navy Card with Direct Add-to-Cart -->
+    <template data-wishlist-item-template>
+        <li class="rounded-2xl border border-[#E3E9EF] bg-white p-3.5 shadow-xs transition-shadow hover:shadow-md"
+            data-wishlist-item>
+            <div class="flex items-center gap-3">
+                <!-- Thumbnail -->
+                <div class="h-16 w-16 shrink-0 rounded-xl border border-slate-100 bg-[#F6F9FC] p-1 flex items-center justify-center overflow-hidden">
+                    <img class="h-full w-full object-contain"
+                         data-wishlist-item-image
+                         alt=""
+                         width="64"
+                         height="64"
+                         loading="lazy" />
+                    <div class="hidden h-full w-full items-center justify-center text-[#1B5FA8]" data-wishlist-item-fallback>
+                        <svg class="h-7 w-7 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Product Details -->
+                <div class="min-w-0 flex-1">
+                    <h3 class="text-xs sm:text-sm font-bold text-[#0A2A50] line-clamp-1" data-wishlist-item-name></h3>
+                    <div class="mt-1 flex items-baseline gap-1 text-xs text-slate-500">
+                        <span data-wishlist-item-price class="font-extrabold text-[#0A2A50]">0 ر.س</span>
+                    </div>
+
+                    <!-- Actions: Add to Cart (Bridge) & Remove -->
+                    <div class="mt-2.5 flex items-center justify-between">
+                        <!-- Add to Cart Button -->
+                        <button type="button"
+                                class="inline-flex items-center gap-1.5 rounded-xl bg-[#0A2A50] px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-[#1B5FA8] active:scale-95 transition-all"
+                                data-wishlist-item-add-cart>
+                            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h2l1.8 9.1a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 1.9-1.4L20 8H6" />
+                                <circle cx="9" cy="19" r="1.2" />
+                                <circle cx="17" cy="19" r="1.2" />
+                            </svg>
+                            <span data-wishlist-btn-text>أضف للسلة</span>
+                        </button>
+
+                        <!-- Remove Button -->
+                        <button class="inline-flex h-8 w-8 items-center justify-center rounded-xl text-slate-400 hover:bg-rose-50 hover:text-rose-500 transition-colors"
+                                type="button"
+                                title="إزالة من المفضلة"
+                                data-wishlist-item-remove>
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </li>
+    </template>
+</div>
