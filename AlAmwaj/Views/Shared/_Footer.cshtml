@@ -1,122 +1,132 @@
-@model IEnumerable<AlAmwaj.Core.Entities.Category>
+@model object?
 @inject AlAmwaj.Application.Services.StoreSettingsService StoreSettingsService
 @{
-    var footerCategories = Model?.Take(6).ToList() ?? new List<AlAmwaj.Core.Entities.Category>();
     var footerSettings = await StoreSettingsService.GetFooterSettingsAsync();
-    var rawPhone = footerSettings?.WhatsAppNumber ?? "967777050905";
-    var digitsOnly = string.Concat(rawPhone.Where(char.IsDigit));
-    if (string.IsNullOrWhiteSpace(digitsOnly))
-    {
-        digitsOnly = "967777050905";
-    }
-    const string wholesaleMsg = "السلام عليكم، أرغب في طلب عرض سعر للكميات والجملة.";
-    var wholesaleWhatsAppUrl = $"https://wa.me/{digitsOnly}?text={Uri.EscapeDataString(wholesaleMsg)}";
+    
+    // فحص رقم الواتساب
+    var rawWhatsApp = footerSettings?.WhatsAppNumber?.Trim();
+    var whatsAppDigits = !string.IsNullOrWhiteSpace(rawWhatsApp) ? string.Concat(rawWhatsApp.Where(char.IsDigit)) : "";
+    var hasWhatsApp = !string.IsNullOrWhiteSpace(whatsAppDigits);
+
+    // فحص رقم الهاتف الثابت
+    var rawLandline = footerSettings?.LandlinePhone?.Trim();
+    var landlineDigits = !string.IsNullOrWhiteSpace(rawLandline) ? string.Concat(rawLandline.Where(c => char.IsDigit(c) || c == '+')) : "";
+    var hasLandline = !string.IsNullOrWhiteSpace(rawLandline);
+
+    var hasContactInfo = hasWhatsApp || hasLandline;
+
+    const string devMessage = "السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ";
+    var devWhatsAppUrl = $"https://wa.me/967775458250?text={Uri.EscapeDataString(devMessage)}";
 }
 
-<footer class="border-t border-slate-800 bg-[#05182F] text-white">
-    <div class="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:gap-12 lg:px-8 lg:py-16">
-        
-        <!-- Col 1: Store Identity & Bio -->
-        <section aria-labelledby="footer-identity-title">
-            <div class="flex items-center gap-3">
-                <img class="h-14 w-14 shrink-0 rounded-2xl bg-white object-contain p-1.5 shadow-sm"
+<footer class="border-t border-sky-900/40 bg-[#05182F] text-white">
+    <!-- Row 1: Brand Identity & Dynamic Contact Actions (منطق ياقوت) -->
+    <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-right">
+            
+            <!-- Store Identity -->
+            <div class="flex flex-col sm:flex-row items-center gap-3">
+                <img class="h-11 w-11 shrink-0 rounded-xl bg-white object-contain p-1.5 shadow-sm"
                      src="~/images/al-amwaj-logo.webp"
                      asp-append-version="true"
                      alt="شعار محلات الأمواج"
-                     width="600"
-                     height="600"
+                     width="400"
+                     height="400"
                      loading="lazy"
                      decoding="async" />
                 <div>
-                    <h2 id="footer-identity-title" class="text-xl font-bold leading-tight text-white">محلات الأمواج</h2>
-                    <p class="text-xs font-semibold text-sky-400 mt-0.5">لمعدات الصيد والمستلزمات البحرية</p>
+                    <h2 class="text-base sm:text-lg font-extrabold text-white">محلات الأمواج لمعدات الصيد البحري</h2>
+                    <p class="text-xs text-slate-300">وجهتكم الأولى لأجود أدوات ومستلزمات الصيد الأصلية وتجهيز المراكب والرحلات.</p>
                 </div>
             </div>
-            <p class="mt-4 text-sm leading-relaxed text-slate-300">
-                وجهتكم الأولى لمعدات الصيد البحرية الاحترافية والرحلات، نوفر أفضل الماركات العالمية والمحلية بأسعار تنافسية بالجملة والتجزئة.
-            </p>
-            <div class="mt-4 flex items-center gap-2 text-xs text-emerald-400 font-semibold">
-                <span class="inline-block h-2 w-2 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true"></span>
-                <span>تجهيز وشحن لكافة المحافظات والموانئ</span>
-            </div>
-        </section>
 
-        <!-- Col 2: Important Links -->
-        <nav aria-labelledby="footer-links-title">
-            <h2 id="footer-links-title" class="text-base font-bold text-white border-b border-white/10 pb-2.5">روابط سريعة</h2>
-            <ul class="mt-4 space-y-2 text-sm" role="list">
-                <li>
-                    <a class="inline-flex min-h-10 items-center text-slate-300 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 rounded-lg px-1"
-                       asp-controller="Home" asp-action="Index">الصفحة الرئيسية</a>
-                </li>
-                <li>
-                    <a class="inline-flex min-h-10 items-center text-slate-300 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 rounded-lg px-1"
-                       asp-controller="Products" asp-action="Index">جميع المنتجات والمعدات</a>
-                </li>
-                <li>
-                    <a class="inline-flex min-h-10 items-center text-slate-300 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 rounded-lg px-1"
-                       href="/#categories">تصنيفات الصيد البحرية</a>
-                </li>
-                <li>
-                    <a class="inline-flex min-h-10 items-center text-sky-300 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 rounded-lg px-1 font-semibold"
-                       href="@wholesaleWhatsAppUrl" target="_blank" rel="noopener noreferrer">طلب عروض الجملة والمحلات ⚓</a>
-                </li>
-            </ul>
-        </nav>
-
-        <!-- Col 3: Categories -->
-        <nav aria-labelledby="footer-categories-title">
-            <h2 id="footer-categories-title" class="text-base font-bold text-white border-b border-white/10 pb-2.5">أبرز الأقسام</h2>
-            @if (footerCategories.Any())
+            <!-- Customer Service Actions (تظهر وتختفي ديناميكياً 100% حسب لوحة التحكم) -->
+            @if (hasContactInfo)
             {
-                <ul class="mt-4 space-y-2 text-sm" role="list">
-                    @foreach (var category in footerCategories)
-                    {
-                        <li>
-                            <a class="inline-flex min-h-10 max-w-full items-center text-slate-300 hover:text-white transition-colors truncate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 rounded-lg px-1"
-                               asp-controller="Products"
-                               asp-action="Index"
-                               asp-route-categoryId="@category.Id">
-                                @category.Name
+                <div class="flex flex-col sm:items-end text-center sm:text-left text-xs text-slate-300 shrink-0 gap-1.5">
+                    <span class="text-slate-400 font-bold text-[11px]">خدمة العملاء والتواصل:</span>
+                    <div class="flex flex-wrap items-center justify-center sm:justify-end gap-2.5">
+                        
+                        <!-- زر الهاتف الثابت (اتصال صوتي مباشر) -->
+                        @if (hasLandline)
+                        {
+                            <a class="inline-flex items-center gap-1.5 font-bold text-sky-300 hover:text-white transition-colors bg-white/5 border border-white/10 px-3 py-1.5 rounded-xl hover:border-sky-400 active:scale-95"
+                               href="tel:@landlineDigits"
+                               title="الاتصال عبر الهاتف الثابت">
+                                <svg class="h-3.5 w-3.5 text-sky-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                                </svg>
+                                <span>هاتف:</span>
+                                <span dir="ltr">@rawLandline</span>
                             </a>
-                        </li>
-                    }
-                </ul>
-            }
-            else
-            {
-                <p class="mt-4 text-sm text-slate-400">ستظهر التصنيفات هنا عند توفرها.</p>
-            }
-        </nav>
+                        }
 
-        <!-- Col 4: Contact & WhatsApp Service -->
-        <section aria-labelledby="footer-contact-title">
-            <h2 id="footer-contact-title" class="text-base font-bold text-white border-b border-white/10 pb-2.5">خدمة العملاء والمبيعات</h2>
-            <p class="mt-4 text-sm leading-relaxed text-slate-300">للاستفسار، تجهيز طلبيات الصيد، أو طلب عرض أسعار تواصل معنا مباشرة عبر واتساب.</p>
-            
-            <a class="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#15803D] px-4 py-3 text-sm font-bold text-white shadow-md hover:bg-[#166534] active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#05182F]"
-               href="https://wa.me/@digitsOnly"
-               target="_blank"
-               rel="noopener noreferrer"
-               aria-label="تواصل مع المبيعات عبر واتساب على الرقم @digitsOnly">
-                <svg class="h-5 w-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zM12.05 19.8c-1.5 0-2.97-.4-4.25-1.16l-.3-.18-3.15.83.84-3.07-.2-.31a7.99 7.99 0 0 1-1.22-4.26c0-4.42 3.6-8.02 8.04-8.02 2.15 0 4.17.84 5.69 2.36 1.52 1.52 2.36 3.54 2.36 5.69 0 4.43-3.6 8.02-8.04 8.02zm4.4-6.02c-.24-.12-1.43-.7-1.65-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.02-.38-1.94-1.2-.72-.64-1.2-1.43-1.34-1.67-.14-.24-.01-.37.11-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42s-.54-1.3-.74-1.78c-.2-.48-.4-.41-.54-.42l-.46-.01c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.7 2.6 4.12 3.64.58.25 1.03.4 1.38.51.58.18 1.11.16 1.53.1.47-.07 1.43-.58 1.63-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28z"/>
-                </svg>
-                <span>واتساب: <bdi dir="ltr">@digitsOnly</bdi></span>
-            </a>
-        </section>
+                        <!-- زر الواتساب والمبيعات (محادثة فورية) -->
+                        @if (hasWhatsApp)
+                        {
+                            <a class="inline-flex items-center gap-1.5 font-bold text-emerald-400 hover:text-white transition-colors bg-white/5 border border-white/10 px-3 py-1.5 rounded-xl hover:border-emerald-400 active:scale-95"
+                               href="https://wa.me/@whatsAppDigits"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               title="التواصل الفوري عبر واتساب">
+                                <svg class="h-3.5 w-3.5 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zM12.05 19.8c-1.5 0-2.97-.4-4.25-1.16l-.3-.18-3.15.83.84-3.07-.2-.31a7.99 7.99 0 0 1-1.22-4.26c0-4.42 3.6-8.02 8.04-8.02 2.15 0 4.17.84 5.69 2.36 1.52 1.52 2.36 3.54 2.36 5.69 0 4.43-3.6 8.02-8.04 8.02zm4.4-6.02c-.24-.12-1.43-.7-1.65-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.02-.38-1.94-1.2-.72-.64-1.2-1.43-1.34-1.67-.14-.24-.01-.37.11-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42s-.54-1.3-.74-1.78c-.2-.48-.4-.41-.54-.42l-.46-.01c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.7 2.6 4.12 3.64.58.25 1.03.4 1.38.51.58.18 1.11.16 1.53.1.47-.07 1.43-.58 1.63-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28z"/>
+                                </svg>
+                                <span>واتساب:</span>
+                                <span dir="ltr">+@whatsAppDigits</span>
+                            </a>
+                        }
 
+                    </div>
+                </div>
+            }
+
+        </div>
     </div>
 
-    <!-- Sub-footer Bar -->
-    <div class="border-t border-white/10 bg-[#031122]">
-        <div class="mx-auto max-w-7xl flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-5 text-xs text-slate-400 sm:px-6 lg:px-8">
+    <!-- Row 2: Pure Minimalist Navigation Ribbon (Option 4) -->
+    <nav class="border-t border-white/10 bg-[#071F3D]/80 py-3 px-4 text-center" aria-label="روابط سريعة">
+        <ul class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs sm:text-sm font-semibold" role="list">
+            <li>
+                <a class="text-slate-200 hover:text-white transition-colors"
+                   asp-controller="Home" asp-action="Index">الرئيسية</a>
+            </li>
+            <li class="hidden sm:inline text-slate-500">•</li>
+            <li>
+                <a class="text-slate-200 hover:text-white transition-colors"
+                   asp-controller="Products" asp-action="Index">جميع المنتجات</a>
+            </li>
+            <li class="hidden sm:inline text-slate-500">•</li>
+            <li>
+                <a class="text-slate-200 hover:text-white transition-colors"
+                   asp-controller="Categories"
+                   asp-action="Index">التصنيفات</a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Row 3: Sub-Footer with Mobile Padding (Solves White Gap Issue 100%) -->
+    <div class="border-t border-white/10 bg-[#031122] pb-20 lg:pb-0">
+        <div class="mx-auto max-w-7xl flex flex-col md:flex-row items-center justify-between gap-4 px-4 py-3.5 text-xs text-slate-400 sm:px-6 lg:px-8 text-center md:text-right">
             <p>جميع الحقوق محفوظة لمحلات الأمواج لمعدات الصيد البحرية © @DateTime.UtcNow.Year</p>
-            <p class="flex items-center gap-2">
-                <span>⚓ أصالة معتمدة</span>
-                <span class="opacity-40">|</span>
-                <span>📦 شحن وتوصيل للمحافظات</span>
-            </p>
+
+            <!-- Developer Contact Action -->
+            <a href="@devWhatsAppUrl"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="inline-flex items-center gap-2 rounded-xl border border-[#25D366]/40 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-200 transition-all hover:border-[#25D366] hover:bg-[#25D366]/10 hover:text-white hover:shadow-[0_0_12px_rgba(37,211,102,0.2)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]"
+               aria-label="التواصل مع المطورين عبر واتساب">
+                <span>التواصل مع المطورين</span>
+                <svg class="h-4 w-4 shrink-0 fill-[#25D366]" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zM12.05 19.8c-1.5 0-2.97-.4-4.25-1.16l-.3-.18-3.15.83.84-3.07-.2-.31a7.99 7.99 0 0 1-1.22-4.26c0-4.42 3.6-8.02 8.04-8.02 2.15 0 4.17.84 5.69 2.36 1.52 1.52 2.36 3.54 2.36 5.69 0 4.43-3.6 8.02-8.04 8.02zm4.4-6.02c-.24-.12-1.43-.7-1.65-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.02-.38-1.94-1.2-.72-.64-1.2-1.43-1.34-1.67-.14-.24-.01-.37.11-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42s-.54-1.3-.74-1.78c-.2-.48-.4-.41-.54-.42l-.46-.01c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.7 2.6 4.12 3.64.58.25 1.03.4 1.38.51.58.18 1.11.16 1.53.1.47-.07 1.43-.58 1.63-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28z"/>
+                </svg>
+            </a>
+
+            <div class="flex items-center gap-3 text-sky-400/90 font-medium">
+                <span>⚓ أصالة معتمدة 100%</span>
+                <span class="text-slate-600">|</span>
+                <span>🛡️ معدات أصلية ومجرّبة</span>
+            </div>
         </div>
     </div>
 </footer>

@@ -193,20 +193,31 @@
                         <div>
                             <p class="admin-settings__section-kicker">خدمة العملاء</p>
                             <h2>بيانات التواصل</h2>
-                            <p>الرقم المعتمد لاستقبال طلبات العملاء ومتابعتها عبر واتساب.</p>
+                            <p>أرقام التواصل الرسمية المعتمدة لخدمة العملاء والاتصال المباشر والفوتر.</p>
                         </div>
                     </header>
 
                     <div class="admin-settings__focused-layout">
                         <div class="admin-field">
-                            <label asp-for="WhatsAppNumber" class="admin-field__label">رقم الواتساب لخدمة العملاء والمبيعات</label>
+                            <label asp-for="WhatsAppNumber" class="admin-field__label">رقم الجوال / الواتساب المعتمد</label>
                             <div class="admin-settings__input-with-icon">
                                 <svg aria-hidden="true" focusable="false"><use href="@(iconSprite)#smartphone"></use></svg>
                                 <input asp-for="WhatsAppNumber" class="admin-control admin-settings__ltr-control" type="tel" dir="ltr"
-                                       inputmode="tel" autocomplete="tel" aria-describedby="whatsapp-help" />
+                                       inputmode="tel" autocomplete="tel" aria-describedby="whatsapp-help" placeholder="مثال: 967777050905" />
                             </div>
                             <span asp-validation-for="WhatsAppNumber" class="admin-field__error"></span>
-                            <p id="whatsapp-help" class="admin-field__help">أدخل الرقم بصيغة دولية وبأرقام فقط، من دون علامة الجمع أو مسافات.</p>
+                            <p id="whatsapp-help" class="admin-field__help">الرقم المعتمد لمحادثات الواتساب واستقبال الطلبات (اتركه فارغاً لإخفائه تماماً من الفوتر).</p>
+                        </div>
+
+                        <div class="admin-field">
+                            <label asp-for="LandlinePhone" class="admin-field__label">رقم الهاتف الثابت (أرضي)</label>
+                            <div class="admin-settings__input-with-icon">
+                                <svg aria-hidden="true" focusable="false"><use href="@(iconSprite)#phone"></use></svg>
+                                <input asp-for="LandlinePhone" class="admin-control admin-settings__ltr-control" type="tel" dir="ltr"
+                                       inputmode="tel" autocomplete="tel" aria-describedby="landline-help" placeholder="مثال: 05300000" />
+                            </div>
+                            <span asp-validation-for="LandlinePhone" class="admin-field__error"></span>
+                            <p id="landline-help" class="admin-field__help">الرقم المعتمد للاتصال الهاتفي الصوتي المباشر بالمحل (اتركه فارغاً لإخفائه تماماً من الفوتر).</p>
                         </div>
 
                         <div class="admin-settings__info-card admin-settings__info-card--success">
@@ -214,15 +225,14 @@
                                 <svg focusable="false"><use href="@(iconSprite)#circle-check"></use></svg>
                             </span>
                             <div>
-                                <strong>قناة الطلبات المعتمدة</strong>
-                                <p>يُستخدم هذا الرقم في روابط التواصل وإتمام طلبات الشراء من واجهة المتجر.</p>
+                                <strong>قنوات الطلبات والتواصل المعتمدة</strong>
+                                <p>تُعرض هذه الأرقام ديناميكياً في فوتر الموقع ونافذة السلة بحسب ما يتم إدخاله هنا.</p>
                             </div>
                         </div>
                     </div>
                 </article>
             </section>
         </div>
-
         <footer class="admin-settings__actions">
             <div class="admin-settings__change-status" role="status" aria-live="polite" data-settings-change-status>
                 <span aria-hidden="true"></span>

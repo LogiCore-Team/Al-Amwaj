@@ -1,7 +1,5 @@
 @model AlAmwaj.Core.Entities.Product
-@using AlAmwaj.Services
 @{
-    var isAvailable = ProductRetailAvailability.IsSellable(Model);
     var productImagePath = Model.Imageurl?.Trim();
     var hasProductImage = !string.IsNullOrWhiteSpace(productImagePath);
     var isAbsoluteWebImage = hasProductImage &&
@@ -14,154 +12,536 @@
             : Url.Content("~/" + productImagePath.TrimStart('/'));
     var imageAlt = hasProductImage
         ? Model.Name
-        : $"صورة بديلة لمنتج {Model.Name}";
+        : $"صورة منتج {Model.Name}";
     var currencyCode = AlAmwaj.Application.Helpers.CurrencyHelper.CurrencySaudiRiyal;
     var currencyName = AlAmwaj.Application.Helpers.CurrencyHelper.GetNameAr(currencyCode);
     var formattedPrice = Model.SaudiPrice.ToString("#,##0.##", System.Globalization.CultureInfo.InvariantCulture);
     var discountedSaudiPrice = Math.Max(0m, Model.SaudiPrice - Model.DiscountAmount);
     var formattedDiscountedPrice = discountedSaudiPrice.ToString("#,##0.##", System.Globalization.CultureInfo.InvariantCulture);
     var hasDiscountedPrice = Model.HasPromotion && discountedSaudiPrice < Model.SaudiPrice;
+    var savingsAmount = hasDiscountedPrice ? (Model.SaudiPrice - discountedSaudiPrice) : 0m;
+    var formattedSavings = savingsAmount.ToString("#,##0.##", System.Globalization.CultureInfo.InvariantCulture);
     var categoryName = Model.Category?.Name?.Trim();
     var hasCategory = !string.IsNullOrWhiteSpace(categoryName);
     var footerCategories = ViewData["FooterCategories"] as IEnumerable<AlAmwaj.Core.Entities.Category>
         ?? Enumerable.Empty<AlAmwaj.Core.Entities.Category>();
+    var relatedProducts = ViewData["RelatedProducts"] as IEnumerable<AlAmwaj.Core.Entities.Product>
+        ?? Enumerable.Empty<AlAmwaj.Core.Entities.Product>();
 
     ViewData["Title"] = Model.Name;
+
+    // Build ordered list of product images for the gallery
+    var allImageUrls = new List<string>();
+    if (Model.ProductImages != null && Model.ProductImages.Any())
+    {
+        foreach (var img in Model.ProductImages.OrderBy(i => i.DisplayOrder))
+        {
+            var imgRef = img.ImageReference?.Trim();
+            if (!string.IsNullOrWhiteSpace(imgRef))
+            {
+                var isAbsImg = Uri.TryCreate(imgRef, UriKind.Absolute, out var imgUri) &&
+                    (imgUri.Scheme == Uri.UriSchemeHttp || imgUri.Scheme == Uri.UriSchemeHttps);
+                allImageUrls.Add(isAbsImg || imgRef.StartsWith('/') ? imgRef : Url.Content("~/" + imgRef.TrimStart('/')));
+            }
+        }
+    }
+    if (!allImageUrls.Any() && !string.IsNullOrWhiteSpace(imageUrl))
+    {
+        allImageUrls.Add(imageUrl!);
+    }
+    else if (!allImageUrls.Contains(imageUrl!) && !string.IsNullOrWhiteSpace(imageUrl))
+    {
+        allImageUrls.Insert(0, imageUrl!);
+    }
 }
 
-<section class="bg-white" aria-labelledby="product-title">
-    <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-16">
-        <nav aria-label="مسار التنقل">
-            <ol class="flex flex-wrap items-center gap-2 text-[13px] font-medium text-[#6B7280]" role="list">
-                <li>
-                    <a class="inline-flex min-h-11 items-center rounded-lg px-2 transition-shadow duration-200 hover:text-[#1B5FA8] hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
-                       asp-controller="Products"
-                       asp-action="Index">
-                        كل المعدات
-                    </a>
-                </li>
-                @if (hasCategory)
-                {
-                    <li aria-hidden="true">
-                        <svg class="h-4 w-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6" />
-                        </svg>
-                    </li>
+<!-- Compact Smart Header / Inline Breadcrumb Bar -->
+<header class="border-b border-[#E3E9EF] bg-white py-2.5 sm:py-3.5" aria-label="مسار التنقل">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between gap-3">
+            <nav aria-label="مسار التنقل" class="flex items-center gap-2 text-xs sm:text-sm min-w-0">
+                <ol class="flex items-center gap-1.5 sm:gap-2 text-slate-500 font-semibold truncate" role="list">
                     <li>
-                        <a class="inline-flex min-h-11 items-center rounded-lg px-2 transition-shadow duration-200 hover:text-[#1B5FA8] hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
+                        <a asp-controller="Home" asp-action="Index" class="transition-colors hover:text-[#1B5FA8]">الرئيسية</a>
+                    </li>
+                    <li aria-hidden="true" class="text-slate-300">/</li>
+                    <li>
+                        <a asp-controller="Products" asp-action="Index" class="transition-colors hover:text-[#1B5FA8]">المنتجات</a>
+                    </li>
+                    @if (hasCategory)
+                    {
+                        <li aria-hidden="true" class="text-slate-300">/</li>
+                        <li>
+                            <a asp-controller="Products" asp-action="Index" asp-route-categoryId="@Model.Categoryid" class="transition-colors hover:text-[#1B5FA8] truncate max-w-28 sm:max-w-xs">@categoryName</a>
+                        </li>
+                    }
+                    <li aria-hidden="true" class="text-slate-300">/</li>
+                    <li class="text-[#0A2A50] font-bold truncate max-w-36 sm:max-w-sm" aria-current="page">@Model.Name</li>
+                </ol>
+            </nav>
+
+            <div class="hidden sm:flex items-center gap-1.5 text-xs text-slate-500 font-semibold shrink-0">
+                <span class="inline-flex h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                <span>منتج بحري أصلي 100%</span>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main class="bg-white py-5 sm:py-8 lg:py-10 pb-16 sm:pb-24" aria-labelledby="product-title">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        
+        <!-- Top Main Product Area: Golden Ratio 5/7 Layout (Zero Dead Space) -->
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-10 items-start">
+            
+            <!-- 1. Product Gallery Showcase (lg:col-span-5, elegant fitted proportion) -->
+            <div class="lg:col-span-5 flex flex-col gap-3 min-w-0 max-w-lg">
+                
+                <!-- Main Showcase Well -->
+                <div class="group relative aspect-square max-h-[460px] w-full overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-100 bg-[#F6F9FC] p-4 sm:p-6 flex items-center justify-center shadow-xs"
+                     data-gallery-main>
+                    
+                    @if (Model.HasPromotion)
+                    {
+                        <div class="absolute top-3.5 start-3.5 z-20 flex flex-col items-start gap-1">
+                            <span class="inline-flex items-center gap-1 rounded-full bg-[#D93025] px-3 py-1 text-xs font-black text-white shadow-xs">
+                                @if (Model.PromotionType == "Percentage")
+                                {
+                                    <span>خصم %@((Model.PromoDiscountValue ?? Model.DiscountPercentage ?? 0m).ToString("0.##"))</span>
+                                }
+                                else if (Model.PromotionType == "BuyXGetY")
+                                {
+                                    <span>اشتر @(Model.BuyQuantity ?? 1) احصل @(Model.FreeQuantity ?? 1)</span>
+                                }
+                                else
+                                {
+                                    <span>عرض خاص</span>
+                                }
+                            </span>
+                        </div>
+                    }
+
+                    <!-- Counter Badge (Shown when > 1 image) -->
+                    @if (allImageUrls.Count > 1)
+                    {
+                        <div class="absolute top-3.5 end-3.5 z-20 inline-flex items-center gap-1 rounded-full bg-white/95 backdrop-blur-xs border border-slate-200/80 px-2.5 py-1 text-xs font-bold text-[#0A2A50] shadow-2xs">
+                            <span data-gallery-current>1</span>
+                            <span class="text-slate-400">/</span>
+                            <span>@allImageUrls.Count</span>
+                        </div>
+                    }
+
+                    <!-- Background Brand Mark Watermark -->
+                    <img class="pointer-events-none absolute h-1/2 w-1/2 object-contain opacity-[0.03] select-none"
+                         src="~/images/al-amwaj-logo.webp"
+                         asp-append-version="true"
+                         alt=""
+                         aria-hidden="true" />
+
+                    <!-- Main Display Image -->
+                    <img class="relative z-10 h-full w-full object-contain transition-all duration-300 @(hasProductImage ? "p-2 sm:p-4" : "p-12 opacity-30")"
+                         src="@(allImageUrls.FirstOrDefault() ?? imageUrl)"
+                         alt="@imageAlt"
+                         width="460"
+                         height="460"
+                         loading="eager"
+                         fetchpriority="high"
+                         decoding="async"
+                         data-gallery-display />
+
+                    <!-- Quick Arrow Navigation (Shown when > 1 image) -->
+                    @if (allImageUrls.Count > 1)
+                    {
+                        <button type="button"
+                                class="absolute start-2.5 top-1/2 -translate-y-1/2 z-20 flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-white/95 text-[#0A2A50] border border-slate-200/80 shadow-md hover:bg-white hover:scale-105 active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8]"
+                                aria-label="الصورة التالية"
+                                data-gallery-next>
+                            <svg class="h-4 w-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="15 18 9 12 15 6" />
+                            </svg>
+                        </button>
+
+                        <button type="button"
+                                class="absolute end-2.5 top-1/2 -translate-y-1/2 z-20 flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-white/95 text-[#0A2A50] border border-slate-200/80 shadow-md hover:bg-white hover:scale-105 active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8]"
+                                aria-label="الصورة السابقة"
+                                data-gallery-prev>
+                            <svg class="h-4 w-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="9 18 15 12 9 6" />
+                            </svg>
+                        </button>
+                    }
+                </div>
+
+                <!-- Thumbnails Gallery Strip (Only rendered when > 1 image) -->
+                @if (allImageUrls.Count > 1)
+                {
+                    <div class="flex items-center gap-2.5 overflow-x-auto py-1 no-scrollbar scroll-smooth"
+                         role="tablist"
+                         aria-label="معرض صور المنتج"
+                         data-gallery-thumbs>
+                        @for (var idx = 0; idx < allImageUrls.Count; idx++)
+                        {
+                            var thumbUrl = allImageUrls[idx];
+                            var isFirst = idx == 0;
+                            <button type="button"
+                                    class="group relative h-16 w-16 sm:h-18 sm:w-18 shrink-0 overflow-hidden rounded-xl border-2 p-1.5 transition-all duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] @(isFirst ? "border-[#1B5FA8] bg-sky-50/50 shadow-xs" : "border-slate-200/80 bg-[#F6F9FC] opacity-70 hover:opacity-100 hover:border-slate-300")"
+                                    data-gallery-thumb="@idx"
+                                    data-image-src="@thumbUrl"
+                                    role="tab"
+                                    aria-selected="@(isFirst ? "true" : "false")"
+                                    aria-label="عرض صورة @(idx + 1)">
+                                <img class="h-full w-full object-contain transition-transform duration-200 group-hover:scale-105"
+                                     src="@thumbUrl"
+                                     alt="@Model.Name - صورة @(idx + 1)"
+                                     width="80"
+                                     height="80"
+                                     loading="lazy"
+                                     decoding="async" />
+                            </button>
+                        }
+                    </div>
+                }
+            </div>
+
+            <!-- 2. Product Information, Buying Box, & Integrated Specs (lg:col-span-7) -->
+            <div class="lg:col-span-7 flex min-w-0 flex-col gap-4 sm:gap-5">
+                
+                <!-- Category Pill & Brand -->
+                <div class="flex items-center justify-between gap-3">
+                    @if (hasCategory)
+                    {
+                        <a class="inline-flex items-center rounded-lg bg-sky-50 px-2.5 py-1 text-xs font-bold text-[#1B5FA8] transition-colors duration-200 hover:bg-sky-100"
                            asp-controller="Products"
                            asp-action="Index"
                            asp-route-categoryId="@Model.Categoryid">
                             @categoryName
                         </a>
-                    </li>
-                }
-            </ol>
-        </nav>
-
-        <div class="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-12">
-            <figure class="aspect-square min-w-0" aria-label="صورة @Model.Name">
-                <div class="relative flex h-full w-full items-center justify-center overflow-hidden rounded-lg border border-[#E3E9EF] border-b-4 border-b-[#0A2A50] bg-[#F6F9FC] p-6 shadow-[0_2px_8px_rgba(10,42,80,0.08)] sm:p-8">
-                    <div class="absolute inset-6 rounded-lg border border-white bg-white shadow-[0_2px_8px_rgba(10,42,80,0.08)] sm:inset-8" aria-hidden="true"></div>
-                    <img class="absolute h-3/5 w-3/5 object-contain opacity-[0.06]"
-                         src="~/images/al-amwaj-logo.webp"
-                         asp-append-version="true"
-                         alt=""
-                         width="600"
-                         height="600"
-                         aria-hidden="true"
-                         decoding="async" />
-                    <img class="relative z-10 h-full w-full object-contain @(hasProductImage ? "p-4" : "p-12 opacity-30")"
-                         src="@imageUrl"
-                         alt="@imageAlt"
-                         width="600"
-                         height="600"
-                         loading="eager"
-                         fetchpriority="high"
-                         decoding="async" />
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Model.Brand))
+                    {
+                        <span class="text-xs font-medium text-slate-500">
+                            الماركة: <strong class="text-[#0A2A50] font-bold">@Model.Brand</strong>
+                        </span>
+                    }
                 </div>
-            </figure>
 
-            <div class="flex min-w-0 flex-col lg:py-8">
-                @if (hasCategory)
-                {
-                    <a class="inline-flex min-h-11 w-max max-w-full items-center rounded-lg px-2 text-[13px] font-medium text-[#1B5FA8] transition-shadow duration-200 hover:bg-[#F6F9FC] hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
-                       asp-controller="Products"
-                       asp-action="Index"
-                       asp-route-categoryId="@Model.Categoryid">
-                        @categoryName
-                    </a>
-                }
-
-                <h1 id="product-title" class="mt-3 text-[28px] font-extrabold leading-tight text-[#0A2A50] lg:text-4xl">
+                <!-- Product Title -->
+                <h1 id="product-title" class="text-xl sm:text-2xl lg:text-3xl font-black leading-tight text-[#0A2A50]">
                     @Model.Name
                 </h1>
 
-                <p class="mt-6 flex flex-wrap items-baseline gap-2 text-[#1A1A1A]"
-                   aria-label="السعر: @(hasDiscountedPrice ? formattedDiscountedPrice : formattedPrice) @currencyName">
-                    <span class="sr-only">السعر</span>
-                    @if (hasDiscountedPrice)
+                <!-- Dedicated Hero Price Box (تمييز كامل عن اسم المنتج + وضوح السعر) -->
+                <div class="rounded-2xl border border-sky-100 bg-gradient-to-br from-[#F6F9FC] via-white to-sky-50/50 p-3.5 sm:p-4 shadow-2xs">
+                    <!-- Top Meta Row: Label -->
+                    <div class="flex items-center gap-1.5 mb-1.5">
+                        <span class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500">
+                            <span class="inline-block h-2 w-2 rounded-full bg-[#1B5FA8]" aria-hidden="true"></span>
+                            <span>السعر الحالي</span>
+                        </span>
+                    </div>
+
+                    <!-- Main Price Row: Big Crisp Numbers + Distinct Marine / Promo Colors -->
+                    <div class="flex flex-wrap items-baseline gap-2.5 sm:gap-3"
+                         aria-label="السعر: @(hasDiscountedPrice ? formattedDiscountedPrice : formattedPrice) @currencyName">
+                        @if (hasDiscountedPrice)
+                        {
+                            <!-- Discounted Price (Vivid Red / Coral with clear hierarchy) -->
+                            <div class="flex items-baseline gap-1.5">
+                                <data class="text-3xl sm:text-4xl font-black text-[#D93025] tracking-tight" value="@discountedSaudiPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                                    <bdi>@formattedDiscountedPrice</bdi>
+                                </data>
+                                <span class="text-base sm:text-lg font-black text-[#D93025]">ر.س</span>
+                            </div>
+
+                            <!-- Original Strike-through Price -->
+                            <del class="text-sm sm:text-base font-semibold text-slate-400 line-through">
+                                <bdi>@formattedPrice</bdi> ر.س
+                            </del>
+
+                            <!-- Savings Badge -->
+                            <span class="inline-flex items-center gap-1 rounded-lg bg-[#D93025] px-2.5 py-0.5 text-xs font-black text-white shadow-2xs">
+                                <span>وفر @formattedSavings ر.س</span>
+                                @if (Model.PromotionType == "Percentage" && (Model.PromoDiscountValue ?? Model.DiscountPercentage).HasValue)
+                                {
+                                    <span class="opacity-90">(@((Model.PromoDiscountValue ?? Model.DiscountPercentage)!.Value.ToString("0"))%-)</span>
+                                }
+                            </span>
+                        }
+                        else
+                        {
+                            <!-- Regular Price (Vibrant Primary Brand Marine Blue #1B5FA8, highly distinct from dark title) -->
+                            <div class="flex items-baseline gap-1.5">
+                                <data class="text-3xl sm:text-4xl font-black text-[#1B5FA8] tracking-tight" value="@Model.SaudiPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                                    <bdi>@formattedPrice</bdi>
+                                </data>
+                                <span class="text-base sm:text-lg font-black text-[#1B5FA8]">ر.س</span>
+                            </div>
+                            
+                            <span class="text-xs font-bold text-slate-400">/ للقطعة</span>
+                        }
+                    </div>
+
+                    <!-- Optional Promotion Message if any -->
+                    @if (Model.HasPromotion && !string.IsNullOrWhiteSpace(Model.PromotionTitle))
                     {
-                        <data class="text-xl font-extrabold text-[#D93025]" value="@discountedSaudiPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)">
-                            <bdi>@formattedDiscountedPrice</bdi>
-                        </data>
-                        <del class="text-sm font-medium text-[#9CA3AF]"><bdi>@formattedPrice</bdi></del>
+                        <div class="mt-2.5 flex items-center gap-2 text-xs font-bold text-[#D93025] bg-rose-50/80 border border-rose-100 rounded-xl px-2.5 py-1.5">
+                            <svg class="h-3.5 w-3.5 shrink-0" width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                            </svg>
+                            <span>@Model.PromotionTitle</span>
+                        </div>
+                    }
+                </div>
+
+                <!-- Action & Buying Area -->
+                <div class="flex flex-col gap-2.5">
+                    <span class="text-[11px] font-bold text-slate-400">الكمية والإضافة</span>
+                    
+                    <!-- Row 1: Quantity Stepper + Add to Cart CTA (Full width on mobile, inline on desktop) -->
+                    <div class="flex items-center gap-2.5 sm:gap-3 w-full">
+                        
+                        <!-- Interactive Stepper -->
+                        <div class="inline-flex h-12 items-center rounded-xl border border-slate-200 bg-[#F6F9FC] p-1 shrink-0" 
+                             data-quantity-stepper>
+                            <button type="button" 
+                                    class="flex h-10 w-9 sm:w-10 items-center justify-center rounded-lg bg-white text-slate-700 shadow-2xs hover:bg-slate-50 hover:text-[#0A2A50] active:scale-95 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                                    data-quantity-decrease
+                                    aria-label="تقليل الكمية">
+                                <svg class="h-4 w-4" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                                    <line x1="5" y1="12" x2="19" y2="12" />
+                                </svg>
+                            </button>
+                            <input type="number" 
+                                   class="h-10 w-10 sm:w-12 bg-transparent text-center text-sm sm:text-base font-black text-[#0A2A50] focus:outline-none [-moz-appearance:_textfield] [&::-webkit-inner-spin-button]:m-0 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-outer-spin-button]:appearance-none"
+                                   value="1" 
+                                   min="1" 
+                                   max="99" 
+                                   data-quantity-input 
+                                   aria-label="الكمية المطلوبة" />
+                            <button type="button" 
+                                    class="flex h-10 w-9 sm:w-10 items-center justify-center rounded-lg bg-white text-slate-700 shadow-2xs hover:bg-slate-50 hover:text-[#0A2A50] active:scale-95 transition-all"
+                                    data-quantity-increase
+                                    aria-label="زيادة الكمية">
+                                <svg class="h-4 w-4" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                                    <line x1="12" y1="5" x2="12" y2="19" />
+                                    <line x1="5" y1="12" x2="19" y2="12" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <!-- Add to Cart Hero Button (Prominent, spacious, guaranteed text visibility) -->
+                        <button type="button"
+                                class="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#0A2A50] px-4 sm:px-6 text-sm sm:text-base font-black text-white shadow-xs transition-all duration-200 hover:bg-[#1B5FA8] hover:shadow-md active:scale-[0.98] data-[cart-feedback-active=true]:bg-emerald-600 data-[cart-feedback-active=true]:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8]"
+                                aria-label="أضف @Model.Name إلى السلة"
+                                data-add-to-order
+                                data-product-id="@Model.Id"
+                                data-product-name="@Model.Name"
+                                data-product-price="@(hasDiscountedPrice ? discountedSaudiPrice.ToString(System.Globalization.CultureInfo.InvariantCulture) : Model.SaudiPrice.ToString(System.Globalization.CultureInfo.InvariantCulture))"
+                                data-product-image-url="@(hasProductImage ? imageUrl : "")"
+                                data-product-has-image="@(hasProductImage ? "true" : "false")"
+                                data-product-available="true"
+                                data-product-quantity="1">
+                            <span class="grid w-full grid-cols-1 items-center justify-items-center" aria-hidden="true">
+                                <span class="col-start-1 row-start-1 flex items-center justify-center gap-2 opacity-100 transition-opacity duration-200"
+                                      data-add-to-order-label>
+                                    <svg class="h-5 w-5 shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M3 4h2l1.8 9.1a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 1.9-1.4L20 8H6" />
+                                        <circle cx="9" cy="19" r="1.25" />
+                                        <circle cx="17" cy="19" r="1.25" />
+                                    </svg>
+                                    <span class="font-bold whitespace-nowrap">أضف إلى السلة</span>
+                                </span>
+                                <span class="col-start-1 row-start-1 flex items-center justify-center gap-1.5 font-bold opacity-0 transition-opacity duration-200 text-xs sm:text-sm"
+                                      data-add-to-order-success>
+                                    <svg class="h-5 w-5 shrink-0 text-white" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="m5 12 4 4L19 6" />
+                                    </svg>
+                                    <span class="whitespace-nowrap">تمت الإضافة بنجاح ✓</span>
+                                </span>
+                            </span>
+                        </button>
+
+                        <!-- Desktop-only Wishlist Button (Icon Square 48x48) -->
+                        <button type="button"
+                                class="hidden sm:inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-2xs transition-all duration-200 hover:border-rose-200 hover:bg-rose-50/70 hover:text-red-600 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8]"
+                                data-wishlist-btn
+                                data-detail-wishlist
+                                data-product-id="@Model.Id"
+                                data-product-name="@Model.Name"
+                                data-product-price="@(hasDiscountedPrice ? discountedSaudiPrice.ToString(System.Globalization.CultureInfo.InvariantCulture) : Model.SaudiPrice.ToString(System.Globalization.CultureInfo.InvariantCulture))"
+                                data-product-image-url="@(hasProductImage ? imageUrl : "")"
+                                data-product-has-image="@(hasProductImage ? "true" : "false")"
+                                aria-label="إضافة @Model.Name إلى المفضلة"
+                                title="إضافة للمفضلة">
+                            <svg class="h-5 w-5 shrink-0 transition-transform duration-200" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true" data-wishlist-icon>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                            </svg>
+                        </button>
+
+                        <!-- Desktop-only Share Button (Icon Square 48x48) -->
+                        <button type="button"
+                                class="hidden sm:inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-2xs transition-all duration-200 hover:border-slate-300 hover:bg-slate-50 hover:text-[#0A2A50] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8]"
+                                data-share-product
+                                aria-label="مشاركة رابط المنتج"
+                                title="مشاركة الرابط">
+                            <svg class="h-5 w-5 shrink-0" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.368 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                            </svg>
+                            <span class="sr-only" data-share-label>مشاركة</span>
+                        </button>
+                    </div>
+
+                    <!-- Row 2 (Mobile Only): Balanced Dual Secondary Buttons (Wishlist & Share) -->
+                    <div class="flex sm:hidden items-center gap-2.5 w-full">
+                        <button type="button"
+                                class="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 shadow-2xs transition-all duration-200 hover:border-rose-200 hover:bg-rose-50/70 hover:text-red-600 active:scale-95"
+                                data-wishlist-btn
+                                data-detail-wishlist
+                                data-product-id="@Model.Id"
+                                data-product-name="@Model.Name"
+                                data-product-price="@(hasDiscountedPrice ? discountedSaudiPrice.ToString(System.Globalization.CultureInfo.InvariantCulture) : Model.SaudiPrice.ToString(System.Globalization.CultureInfo.InvariantCulture))"
+                                data-product-image-url="@(hasProductImage ? imageUrl : "")"
+                                data-product-has-image="@(hasProductImage ? "true" : "false")"
+                                aria-label="إضافة @Model.Name إلى المفضلة">
+                            <svg class="h-4 w-4 shrink-0 text-slate-500" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true" data-wishlist-icon>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                            </svg>
+                            <span>المفضلة</span>
+                        </button>
+
+                        <button type="button"
+                                class="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 shadow-2xs transition-all duration-200 hover:border-slate-300 hover:bg-slate-50 hover:text-[#0A2A50] active:scale-95"
+                                data-share-product
+                                aria-label="مشاركة رابط المنتج">
+                            <svg class="h-4 w-4 shrink-0 text-slate-500" width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.368 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                            </svg>
+                            <span data-share-label>مشاركة الرابط</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Marine Trust Features (Balanced Responsive Layout - Never truncated) -->
+                <div class="grid grid-cols-3 gap-2 border-t border-slate-100 pt-3.5">
+                    <div class="flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1 sm:gap-2.5 rounded-xl bg-[#F6F9FC] p-2 sm:p-2.5 text-center sm:text-start">
+                        <span class="text-lg sm:text-base shrink-0">⚓</span>
+                        <div class="min-w-0">
+                            <span class="block text-[11px] sm:text-xs font-bold text-[#0A2A50] whitespace-nowrap">أصالة 100%</span>
+                            <span class="hidden sm:block text-[10px] text-slate-400">توريد أصلي</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1 sm:gap-2.5 rounded-xl bg-[#F6F9FC] p-2 sm:p-2.5 text-center sm:text-start">
+                        <span class="text-lg sm:text-base shrink-0">🌊</span>
+                        <div class="min-w-0">
+                            <span class="block text-[11px] sm:text-xs font-bold text-[#0A2A50] whitespace-nowrap">مقاوم للملوحة</span>
+                            <span class="hidden sm:block text-[10px] text-slate-400">أداء بحري</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1 sm:gap-2.5 rounded-xl bg-[#F6F9FC] p-2 sm:p-2.5 text-center sm:text-start">
+                        <span class="text-lg sm:text-base shrink-0">⚡</span>
+                        <div class="min-w-0">
+                            <span class="block text-[11px] sm:text-xs font-bold text-[#0A2A50] whitespace-nowrap">شحن سريع</span>
+                            <span class="hidden sm:block text-[10px] text-slate-400">تغليف آمن</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Integrated Details & Specifications Card (Fills remaining height, zero dead space) -->
+                <div class="rounded-2xl border border-slate-100 bg-[#F6F9FC] p-4 sm:p-5 mt-1">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5 flex items-center gap-1.5">
+                        <span class="h-1.5 w-1.5 rounded-full bg-[#1B5FA8]"></span>
+                        <span>الوصف والمواصفات الفنية</span>
+                    </h2>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.Description))
+                    {
+                        <div class="prose prose-slate max-w-none text-xs sm:text-sm leading-relaxed text-slate-600 whitespace-pre-line pb-3 mb-3 border-b border-slate-200/60">
+                            @Model.Description
+                        </div>
                     }
                     else
                     {
-                        <data class="text-xl font-extrabold" value="@Model.SaudiPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)">
-                            <bdi>@formattedPrice</bdi>
-                        </data>
+                        <p class="text-xs sm:text-sm leading-relaxed text-slate-500 pb-3 mb-3 border-b border-slate-200/60">
+                            تم تصنيع هذه القطعة البحرية وفق أعلى معايير الجودة للاستخدام الموثوق في الرحلات البحرية وعمليات الصيد الاحترافية.
+                        </p>
                     }
-                    <span class="text-[13px] font-medium text-[#6B7280]">@currencyName</span>
-                </p>
 
-                @if (Model.HasPromotion && !string.IsNullOrWhiteSpace(Model.PromotionTitle))
-                {
-                    <p class="mt-2 text-sm font-semibold text-[#D93025]">@Model.PromotionTitle</p>
-                }
+                    <!-- Key Specs Compact Fitted Grid -->
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+                        <div class="rounded-xl bg-white p-2.5 border border-slate-200/50 shadow-2xs">
+                            <span class="block text-slate-400 text-[10px] font-medium">رقم المنتج</span>
+                            <span class="block font-bold font-mono text-slate-700 text-xs sm:text-sm mt-0.5">#@Model.Id</span>
+                        </div>
+                        @if (hasCategory)
+                        {
+                            <div class="rounded-xl bg-white p-2.5 border border-slate-200/50 shadow-2xs">
+                                <span class="block text-slate-400 text-[10px] font-medium">القسم</span>
+                                <span class="block font-bold text-[#0A2A50] text-xs sm:text-sm mt-0.5 truncate" title="@categoryName">@categoryName</span>
+                            </div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(Model.Brand))
+                        {
+                            <div class="rounded-xl bg-white p-2.5 border border-slate-200/50 shadow-2xs">
+                                <span class="block text-slate-400 text-[10px] font-medium">الماركة</span>
+                                <span class="block font-bold text-[#0A2A50] text-xs sm:text-sm mt-0.5 truncate" title="@Model.Brand">@Model.Brand</span>
+                            </div>
+                        }
+                        @if (Model.VolumeMl.HasValue && Model.VolumeMl.Value > 0)
+                        {
+                            <div class="rounded-xl bg-white p-2.5 border border-slate-200/50 shadow-2xs">
+                                <span class="block text-slate-400 text-[10px] font-medium">السعة / الحجم</span>
+                                <span class="block font-bold text-slate-700 text-xs sm:text-sm mt-0.5">@Model.VolumeMl مل</span>
+                            </div>
+                        }
+                    </div>
+                </div>
 
-                @if (!string.IsNullOrWhiteSpace(Model.Description))
-                {
-                    <section class="mt-8" aria-labelledby="product-description-title">
-                        <h2 id="product-description-title" class="text-2xl font-semibold leading-tight text-[#0A2A50]">الوصف</h2>
-                        <p class="mt-3 whitespace-pre-line text-base leading-8 text-[#6B7280]">@Model.Description</p>
-                    </section>
-                }
-
-                <p class="mt-8 flex min-h-11 items-center gap-3 rounded-lg border px-4 py-2 text-base font-medium @(isAvailable ? "border-[#1E8E3E] bg-[#EAF7EE] text-[#1A1A1A]" : "border-[#E3E9EF] bg-[#F6F9FC] text-[#D93025]")">
-                    <span class="h-3 w-3 shrink-0 rounded-full @(isAvailable ? "bg-[#1E8E3E]" : "bg-[#D93025]")" aria-hidden="true"></span>
-                    @(isAvailable ? "متوفر للطلب" : "غير متوفر حالياً")
-                </p>
-
-                <button type="button"
-                        class="mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[#0A2A50] px-4 py-3 text-base font-medium text-white shadow-[0_2px_8px_rgba(10,42,80,0.08)] transition-shadow duration-200 hover:bg-[#1B5FA8] hover:shadow-md active:scale-95 data-[cart-feedback-active=true]:bg-[#EAF7EE] data-[cart-feedback-active=true]:text-[#1A1A1A] data-[cart-feedback-active=true]:hover:bg-[#EAF7EE] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-[#0A2A50] disabled:hover:shadow-[0_2px_8px_rgba(10,42,80,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2 sm:w-auto sm:min-w-48"
-                        disabled="@(!isAvailable)"
-                        aria-disabled="@(!isAvailable ? "true" : "false")"
-                        aria-label="@(isAvailable ? $"أضف {Model.Name} إلى الطلب" : $"{Model.Name} غير متوفر حالياً")"
-                        data-add-to-order
-                        data-product-id="@Model.Id"
-                        data-product-name="@Model.Name"
-                        data-product-image-url="@imageUrl"
-                        data-product-available="@(isAvailable ? "true" : "false")">
-                    <span class="grid w-full grid-cols-1 items-center" aria-hidden="true">
-                        <span class="col-start-1 row-start-1 opacity-100 transition-opacity duration-200 motion-reduce:transition-none"
-                              data-add-to-order-label>
-                            @(isAvailable ? "أضف إلى الطلب" : "غير متوفر حالياً")
-                        </span>
-                        <span class="col-start-1 row-start-1 flex items-center justify-center gap-2 text-[#1A1A1A] opacity-0 transition-opacity duration-200 motion-reduce:transition-none"
-                              data-add-to-order-success>
-                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6" />
-                            </svg>
-                            <span>تمت الإضافة</span>
-                        </span>
-                    </span>
-                </button>
             </div>
         </div>
+
+        <!-- Related Products Section: 1-Row Header + Horizontal Scroll Strip on Mobile -->
+        @if (relatedProducts.Any())
+        {
+            <section class="mt-12 sm:mt-16 border-t border-slate-100 pt-8 sm:pt-12" aria-labelledby="related-products-title">
+                
+                <!-- Section Header: Strictly 1 line on mobile without wrapping -->
+                <div class="flex items-center justify-between gap-3 mb-5">
+                    <div class="min-w-0">
+                        <h2 id="related-products-title" class="text-base sm:text-xl font-black text-[#0A2A50] truncate">
+                            منتجات مشابهة قد تهمك
+                        </h2>
+                    </div>
+                    @if (hasCategory)
+                    {
+                        <a asp-controller="Products" asp-action="Index" asp-route-categoryId="@Model.Categoryid"
+                           class="group shrink-0 inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#1B5FA8] hover:text-[#0A2A50] no-underline hover:no-underline transition-colors">
+                            <span>عرض الكل</span>
+                            <svg class="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M19 12H5" />
+                                <path d="M12 19l-7-7 7-7" />
+                            </svg>
+                        </a>
+                    }
+                </div>
+
+                <!-- Responsive Products Display: Horizontal Snap Carousel on Mobile, 4-Col Grid on Desktop -->
+                <div class="flex items-stretch gap-3.5 overflow-x-auto pb-4 no-scrollbar scroll-smooth snap-x snap-mandatory md:grid md:grid-cols-4 md:gap-5 md:overflow-visible md:pb-0">
+                    @foreach (var related in relatedProducts)
+                    {
+                        <div class="w-[170px] sm:w-[210px] shrink-0 snap-start md:w-auto flex flex-col">
+                            <partial name="_ProductCard" model="related" />
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+
     </div>
-</section>
+</main>
 
 <partial name="_Footer" model="footerCategories" />
 
+@section PageScripts {
+    <script src="~/js/components/product-gallery.js" asp-append-version="true"></script>
+    <script src="~/js/components/product-details.js" asp-append-version="true"></script>
+}

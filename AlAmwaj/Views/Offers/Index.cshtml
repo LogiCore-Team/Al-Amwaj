@@ -1,6 +1,6 @@
 @model AlAmwaj.Presentation.ViewModels.Storefront.OffersViewModel
 @{
-    ViewData["Title"] = "العروض والخصومات | محلات الأمواج";
+    ViewData["Title"] = "العروض والتخفيضات";
     var categories = Model.Categories?.ToList() ?? new List<AlAmwaj.Core.Entities.Category>();
     var products = Model.Products?.ToList() ?? new List<AlAmwaj.Core.Entities.Product>();
     var currencyLabel = AlAmwaj.Application.Helpers.CurrencyHelper.GetNameAr(AlAmwaj.Application.Helpers.CurrencyHelper.CurrencySaudiRiyal);
@@ -81,13 +81,13 @@
     <!-- 3. OFFERS & PRODUCTS GRID -->
     @if (products.Any() || (activeSpendPromos != null && activeSpendPromos.Any()))
     {
-        <div class="offers-grid">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5 lg:gap-6">
             <!-- Active Spend Amount Promotions -->
             @if (activeSpendPromos != null && activeSpendPromos.Any())
             {
                 foreach (var spendPromo in activeSpendPromos)
                 {
-                    <article class="spend-promo-card">
+                    <article class="spend-promo-card col-span-2">
                         <div>
                             <div style="display: flex; align-items: center; justify-content: space-between;">
                                 <span class="spend-promo-card__badge">إعلان عرض عام</span>

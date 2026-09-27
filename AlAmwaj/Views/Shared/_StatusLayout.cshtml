@@ -1,5 +1,21 @@
 @{
-    var pageTitle = ViewData["Title"] as string ?? "محلات الأمواج";
+    var rawTitle = ViewData["Title"]?.ToString()?.Trim();
+    const string brandName = "محلات الأمواج";
+    const string defaultTagline = "معدات الصيد والرحلات البحرية";
+
+    string pageTitle;
+    if (string.IsNullOrWhiteSpace(rawTitle))
+    {
+        pageTitle = $"{brandName} | {defaultTagline}";
+    }
+    else if (rawTitle.Contains(brandName, StringComparison.OrdinalIgnoreCase))
+    {
+        pageTitle = rawTitle.Replace(" - " + brandName, " | " + brandName);
+    }
+    else
+    {
+        pageTitle = $"{rawTitle} | {brandName}";
+    }
 }
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">

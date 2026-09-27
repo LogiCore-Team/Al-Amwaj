@@ -1,5 +1,21 @@
 @{
-    var pageTitle = ViewData["Title"] as string ?? "محلات الأمواج";
+    var rawTitle = ViewData["Title"]?.ToString()?.Trim();
+    const string brandName = "محلات الأمواج";
+    const string defaultTagline = "معدات الصيد والرحلات البحرية";
+
+    string pageTitle;
+    if (string.IsNullOrWhiteSpace(rawTitle))
+    {
+        pageTitle = $"{brandName} | {defaultTagline}";
+    }
+    else if (rawTitle.Contains(brandName, StringComparison.OrdinalIgnoreCase))
+    {
+        pageTitle = rawTitle.Replace(" - " + brandName, " | " + brandName);
+    }
+    else
+    {
+        pageTitle = $"{rawTitle} | {brandName}";
+    }
 }
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -14,16 +30,19 @@
     @await RenderSectionAsync("PageStyles", required: false)
 </head>
 <body class="bg-white font-sans text-[#1A1A1A]">
-    <a class="fixed start-4 top-4 z-[100] -translate-y-24 rounded-lg bg-[#0A2A50] px-4 py-3 font-semibold text-white opacity-0 shadow-md transition-transform duration-200 focus:translate-y-0 focus:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
-       href="#main-content">
-        تخطي إلى المحتوى
-    </a>
+    <!-- شاشة وشريط التحميل والانتقال -->
+    <partial name="_Preloader" />
+
     <partial name="_Header" />
     <main id="main-content" tabindex="-1">
         @RenderBody()
     </main>
     <partial name="_Cart" />
+    <partial name="_Wishlist" />
+    <!-- Scripts -->
+    <script src="~/js/page-loader.js" asp-append-version="true"></script>
     <script src="~/js/cart.js" asp-append-version="true" defer></script>
+    <script src="~/js/wishlist.js" asp-append-version="true" defer></script>
     <script src="~/js/components/product-card.js" asp-append-version="true" defer></script>
     <script src="~/js/components/header-drawer.js" asp-append-version="true" defer></script>
     @await RenderSectionAsync("PageScripts", required: false)

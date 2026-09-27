@@ -1,28 +1,60 @@
 @{
-    ViewData["Title"] = "تعذر العثور على المنتج";
+    ViewData["Title"] = "المنتج غير متوفر";
 }
 
-<section class="bg-white" aria-labelledby="product-not-found-title">
-    <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div class="mx-auto max-w-2xl rounded-lg border border-[#E3E9EF] bg-[#F6F9FC] px-6 py-12 text-center shadow-[0_2px_8px_rgba(10,42,80,0.08)] sm:px-8 sm:py-16">
-            <span class="inline-flex items-center rounded-full bg-[#0A2A50] px-3 py-1 text-[13px] font-medium text-white"
-                  aria-hidden="true">
-                404
-            </span>
+<section class="bg-white py-12 sm:py-16 lg:py-20" aria-labelledby="product-not-found-title">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-xl rounded-3xl border border-[#E3E9EF] bg-[#F6F9FC] p-8 sm:p-12 text-center shadow-xs">
+            
+            <!-- Nautical Compass / Package Icon -->
+            <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-sky-50 text-[#1B5FA8] mb-6 shadow-2xs">
+                <svg class="h-10 w-10 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+                    <path d="m3.3 7 8.7 5 8.7-5" />
+                    <path d="M12 22V12" />
+                </svg>
+            </div>
 
-            <h1 id="product-not-found-title" class="mt-6 text-[28px] font-bold leading-tight text-[#0A2A50] lg:text-4xl">
-                تعذر العثور على المنتج
+            <!-- Main Heading (Humanized) -->
+            <h1 id="product-not-found-title" class="text-2xl sm:text-3xl font-black text-[#0A2A50] tracking-tight">
+                هذا المنتج غير متاح حالياً
             </h1>
 
-            <p class="mt-4 text-base leading-8 text-[#6B7280]">
-                المنتج الذي تبحث عنه غير متاح أو ربما تم حذفه.
+            <!-- Reassuring Copy -->
+            <p class="mt-3 text-sm sm:text-base leading-relaxed text-slate-600">
+                نعتذر منك، يبدو أن المنتج الذي تبحث عنه نفدت كميته مؤخراً أو تم نقل بياناته. ولكن رحلة الصيد مستمرة! تصفح تشكيلتنا الواسعة من أحدث البدائل المتاحة.
             </p>
 
-            <a class="mt-8 inline-flex min-h-11 items-center justify-center rounded-lg bg-[#0A2A50] px-6 py-3 text-base font-medium text-white shadow-[0_2px_8px_rgba(10,42,80,0.08)] transition-shadow duration-200 hover:bg-[#1B5FA8] hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
-               asp-controller="Products"
-               asp-action="Index">
-                تصفح جميع المنتجات
-            </a>
+            <!-- Search Recovery Bar -->
+            <form method="get" asp-controller="Products" asp-action="Index" class="mt-6">
+                <div class="relative max-w-md mx-auto">
+                    <input type="search"
+                           name="search"
+                           placeholder="ابحث عن بكرات، قصبات، خيوط..."
+                           class="w-full h-11 rounded-xl border border-[#E3E9EF] bg-white ps-4 pe-20 text-xs sm:text-sm text-[#0A2A50] placeholder:text-slate-400 focus:border-[#1B5FA8] focus:outline-none shadow-2xs" />
+                    <button type="submit"
+                            class="absolute end-1 top-1 bottom-1 px-4 rounded-lg bg-[#0A2A50] text-xs font-bold text-white hover:bg-[#1B5FA8] transition-colors">
+                        بحث
+                    </button>
+                </div>
+            </form>
+
+            <!-- Action Buttons -->
+            <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+                <a asp-controller="Products" asp-action="Index"
+                   class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#0A2A50] px-6 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs hover:bg-[#1B5FA8] active:scale-95 transition-all">
+                    <span>تصفح جميع المنتجات</span>
+                    <svg class="h-4 w-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                </a>
+
+                <a asp-controller="Home" asp-action="Index"
+                   class="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#E3E9EF] bg-white px-5 py-2.5 text-xs sm:text-sm font-bold text-slate-700 hover:border-[#1B5FA8] hover:text-[#1B5FA8] active:scale-95 transition-all">
+                    العودة للرئيسية
+                </a>
+            </div>
+
         </div>
     </div>
 </section>

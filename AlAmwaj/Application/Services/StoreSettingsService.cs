@@ -6,6 +6,7 @@ using AlAmwaj.Services.Caching;
 namespace AlAmwaj.Application.Services{
     public sealed record FooterSettings(
         string? WhatsAppNumber,
+        string? LandlinePhone,
         string? InstagramLink,
         string? TwitterLink,
         string? TikTokLink);
@@ -66,38 +67,10 @@ namespace AlAmwaj.Application.Services{
             if (!bypassCache && _cache.TryGetValue(FooterCacheKey, out FooterSettings? cachedFooter) && cachedFooter != null)
                 return cachedFooter;
 
-            if (!bypassCache && _cache.TryGetValue(SettingsCacheKey, out StoreSettings? cachedSettings) && cachedSettings != null)
-            {
-                var footer = ToFooterSettings(cachedSettings);
-                _cache.Set(FooterCacheKey, footer, _cacheOptions.SettingsDuration);
-                return footer;
-            }
-
-            try
-            {
-                var loadVersion = Volatile.Read(ref _cacheVersion);
-                var strategy = _context.Database.CreateExecutionStrategy();
-                var footerData = await strategy.ExecuteAsync(async () =>
-                    await _context.Storesettings
-                        .AsNoTracking()
-                        .OrderBy(s => s.Id)
-                        .Select(s => new FooterSettings(
-                            s.Whatsappnumber,
-                            s.Instagramlink,
-                            s.Twitterlink,
-                            s.Tiktoklink))
-                        .FirstOrDefaultAsync());
-
-                var footer = footerData ?? new FooterSettings(string.Empty, string.Empty, string.Empty, string.Empty);
-                if (loadVersion == Volatile.Read(ref _cacheVersion))
-                    _cache.Set(FooterCacheKey, footer, _cacheOptions.SettingsDuration);
-                return footer;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error reading footer settings from database.");
-                return new FooterSettings(string.Empty, string.Empty, string.Empty, string.Empty);
-            }
+            var settings = await GetSettingsAsync(bypassCache);
+            var footer = ToFooterSettings(settings);
+            _cache.Set(FooterCacheKey, footer, _cacheOptions.SettingsDuration);
+            return footer;
         }
 
         public async Task<StoreSettings> GetSettingsAsync(bool bypassCache = false)
@@ -223,26 +196,39 @@ namespace AlAmwaj.Application.Services{
             settings.StoreLogoUrl = string.IsNullOrWhiteSpace(settings.StoreLogoUrl) ? "/images/al-amwaj-logo.webp" : settings.StoreLogoUrl.Trim();
             settings.CurrencyCode = string.IsNullOrWhiteSpace(settings.CurrencyCode) ? "YER" : settings.CurrencyCode.Trim().ToUpperInvariant();
             settings.PriceDisplaySetting = string.IsNullOrWhiteSpace(settings.PriceDisplaySetting) ? "SymbolAfter" : settings.PriceDisplaySetting.Trim();
-            settings.WhatsAppNumber = string.Concat((settings.WhatsAppNumber ?? "967777050905").Where(char.IsDigit));
-            if (string.IsNullOrWhiteSpace(settings.WhatsAppNumber))
+            if (!string.IsNullOrWhiteSpace(settings.WhatsAppNumber))
             {
-                settings.WhatsAppNumber = "967777050905";
+                var digits = string.Concat(settings.WhatsAppNumber.Where(char.IsDigit));
+                settings.WhatsAppNumber = string.IsNullOrWhiteSpace(digits) ? null : digits;
             }
+            else
+            {
+                settings.WhatsAppNumber = null;
+            }
+
+            settings.LandlinePhone = string.IsNullOrWhiteSpace(settings.LandlinePhone) ? null : settings.LandlinePhone.Trim();
 
             settings.ContactEmail = (settings.ContactEmail ?? string.Empty).Trim();
             settings.InstagramLink = (settings.InstagramLink ?? string.Empty).Trim();
             settings.TwitterLink = (settings.TwitterLink ?? string.Empty).Trim();
             settings.TikTokLink = (settings.TikTokLink ?? string.Empty).Trim();
-            settings.HeroMarketingText = settings.StoreName;
-            settings.HeroMarketingDesc = settings.StoreDescription;
+            settings.BrandsMarquee = string.IsNullOrWhiteSpace(settings.BrandsMarquee)
+                ? "Shimano, Daiwa, Penn, Rapala, Mustad, Garmin, Abu Garcia"
+                : settings.BrandsMarquee.Trim();
+            settings.HeroMarketingText = string.IsNullOrWhiteSpace(settings.HeroMarketingText)
+                ? "متجر الأمواج الأول | تجهيز رحلات الصيد ومعدات المحترفين"
+                : settings.HeroMarketingText.Trim();
+            settings.HeroMarketingDesc = string.IsNullOrWhiteSpace(settings.HeroMarketingDesc)
+                ? "وجهتكم المتكاملة لأجود قصبات وبكرات وخيوط الصيد الأصلية من أشهر الماركات العالمية، بأسعار منافسة للأفراد والمحلات بالجملة والتجزئة."
+                : settings.HeroMarketingDesc.Trim();
             settings.OmqiPaymentName = NormalizePaymentName(settings.OmqiPaymentName, "العمقي");
-            settings.OmqiAccountName = settings.OmqiAccountName ?? string.Empty;
+            settings.OmqiAccountName = string.IsNullOrWhiteSpace(settings.OmqiAccountName) ? "محلات الأمواج لتجارة أدوات الصيد" : settings.OmqiAccountName.Trim();
             settings.OmqiAccountNumber = settings.OmqiAccountNumber ?? string.Empty;
             settings.BusairiPaymentName = NormalizePaymentName(settings.BusairiPaymentName, "البسيري");
-            settings.BusairiAccountName = settings.BusairiAccountName ?? string.Empty;
+            settings.BusairiAccountName = string.IsNullOrWhiteSpace(settings.BusairiAccountName) ? "محلات الأمواج لتجارة أدوات الصيد" : settings.BusairiAccountName.Trim();
             settings.BusairiAccountNumber = settings.BusairiAccountNumber ?? string.Empty;
             settings.BinDowalPaymentName = NormalizePaymentName(settings.BinDowalPaymentName, "بن دول");
-            settings.BinDowalAccountName = settings.BinDowalAccountName ?? string.Empty;
+            settings.BinDowalAccountName = string.IsNullOrWhiteSpace(settings.BinDowalAccountName) ? "محلات الأمواج لتجارة أدوات الصيد" : settings.BinDowalAccountName.Trim();
             settings.BinDowalAccountNumber = settings.BinDowalAccountNumber ?? string.Empty;
             settings.OtherPaymentName = NormalizePaymentName(settings.OtherPaymentName, "أخرى");
             settings.OtherPaymentInstructions = settings.OtherPaymentInstructions ?? string.Empty;
@@ -263,26 +249,50 @@ namespace AlAmwaj.Application.Services{
             target.Twitterlink = source.TwitterLink;
             target.Tiktoklink = source.TikTokLink;
             target.Featuredcategoryid = source.FeaturedCategoryId;
-            target.Heromarketingtext = source.StoreName;
+            target.Heromarketingtext = string.IsNullOrWhiteSpace(source.HeroMarketingText)
+                ? "متجر الأمواج الأول | تجهيز رحلات الصيد ومعدات المحترفين"
+                : source.HeroMarketingText.Trim();
 
             var metadata = new StoreMetadataPayload
             {
                 StoreName = source.StoreName,
                 StoreDescription = source.StoreDescription,
                 StoreLogoUrl = source.StoreLogoUrl,
-                PriceDisplaySetting = source.PriceDisplaySetting
+                PriceDisplaySetting = source.PriceDisplaySetting,
+                HeroMarketingText = target.Heromarketingtext,
+                HeroMarketingDesc = string.IsNullOrWhiteSpace(source.HeroMarketingDesc)
+                    ? "وجهتكم المتكاملة لأجود قصبات وبكرات وخيوط الصيد الأصلية من أشهر الماركات العالمية، بأسعار منافسة للأفراد والمحلات بالجملة والتجزئة."
+                    : source.HeroMarketingDesc.Trim(),
+                BrandsMarquee = string.IsNullOrWhiteSpace(source.BrandsMarquee)
+                    ? "Shimano, Daiwa, Penn, Rapala, Mustad, Garmin, Abu Garcia"
+                    : source.BrandsMarquee.Trim(),
+                LandlinePhone = source.LandlinePhone
             };
             target.Heromarketingdesc = System.Text.Json.JsonSerializer.Serialize(metadata);
         }
 
         private static Storesetting ToEntity(StoreSettings settings)
         {
+            var heroText = string.IsNullOrWhiteSpace(settings.HeroMarketingText)
+                ? "متجر الأمواج الأول | تجهيز رحلات الصيد ومعدات المحترفين"
+                : settings.HeroMarketingText.Trim();
+            var heroDesc = string.IsNullOrWhiteSpace(settings.HeroMarketingDesc)
+                ? "وجهتكم المتكاملة لأجود قصبات وبكرات وخيوط الصيد الأصلية من أشهر الماركات العالمية، بأسعار منافسة للأفراد والمحلات بالجملة والتجزئة."
+                : settings.HeroMarketingDesc.Trim();
+            var brandsMarquee = string.IsNullOrWhiteSpace(settings.BrandsMarquee)
+                ? "Shimano, Daiwa, Penn, Rapala, Mustad, Garmin, Abu Garcia"
+                : settings.BrandsMarquee.Trim();
+
             var metadata = new StoreMetadataPayload
             {
                 StoreName = settings.StoreName,
                 StoreDescription = settings.StoreDescription,
                 StoreLogoUrl = settings.StoreLogoUrl,
-                PriceDisplaySetting = settings.PriceDisplaySetting
+                PriceDisplaySetting = settings.PriceDisplaySetting,
+                HeroMarketingText = heroText,
+                HeroMarketingDesc = heroDesc,
+                BrandsMarquee = brandsMarquee,
+                LandlinePhone = settings.LandlinePhone
             };
 
             return new Storesetting
@@ -294,7 +304,7 @@ namespace AlAmwaj.Application.Services{
                 Twitterlink = settings.TwitterLink,
                 Tiktoklink = settings.TikTokLink,
                 Featuredcategoryid = settings.FeaturedCategoryId,
-                Heromarketingtext = settings.StoreName,
+                Heromarketingtext = heroText,
                 Heromarketingdesc = System.Text.Json.JsonSerializer.Serialize(metadata)
             };
         }
@@ -401,18 +411,23 @@ namespace AlAmwaj.Application.Services{
 
         private static StoreSettings ToModel(Storesetting entity)
         {
+            const string defaultHeroText = "متجر الأمواج الأول | تجهيز رحلات الصيد ومعدات المحترفين";
+            const string defaultHeroDesc = "وجهتكم المتكاملة لأجود قصبات وبكرات وخيوط الصيد الأصلية من أشهر الماركات العالمية، بأسعار منافسة للأفراد والمحلات بالجملة والتجزئة.";
+            const string defaultBrands = "Shimano, Daiwa, Penn, Rapala, Mustad, Garmin, Abu Garcia";
+
             var model = new StoreSettings
             {
                 Id = entity.Id,
-                WhatsAppNumber = entity.Whatsappnumber ?? "967777050905",
+                WhatsAppNumber = entity.Whatsappnumber,
                 CurrencyCode = string.IsNullOrWhiteSpace(entity.Currencycode) ? "YER" : entity.Currencycode.Trim().ToUpperInvariant(),
                 ContactEmail = entity.Contactemail ?? string.Empty,
                 InstagramLink = entity.Instagramlink ?? string.Empty,
                 TwitterLink = entity.Twitterlink ?? string.Empty,
                 TikTokLink = entity.Tiktoklink ?? string.Empty,
                 FeaturedCategoryId = entity.Featuredcategoryid,
-                HeroMarketingText = entity.Heromarketingtext ?? string.Empty,
-                HeroMarketingDesc = entity.Heromarketingdesc ?? string.Empty
+                HeroMarketingText = !string.IsNullOrWhiteSpace(entity.Heromarketingtext) && !entity.Heromarketingtext.Trim().StartsWith("{") ? entity.Heromarketingtext : defaultHeroText,
+                HeroMarketingDesc = defaultHeroDesc,
+                BrandsMarquee = defaultBrands
             };
 
             if (!string.IsNullOrWhiteSpace(entity.Heromarketingdesc) && entity.Heromarketingdesc.TrimStart().StartsWith("{"))
@@ -426,6 +441,16 @@ namespace AlAmwaj.Application.Services{
                         model.StoreDescription = !string.IsNullOrWhiteSpace(metadata.StoreDescription) ? metadata.StoreDescription : "محلات الأمواج لمعدات الاصطياد والرحلات البحرية بالجملة والتجزئة";
                         model.StoreLogoUrl = !string.IsNullOrWhiteSpace(metadata.StoreLogoUrl) ? metadata.StoreLogoUrl : "/images/al-amwaj-logo.webp";
                         model.PriceDisplaySetting = !string.IsNullOrWhiteSpace(metadata.PriceDisplaySetting) ? metadata.PriceDisplaySetting : "SymbolAfter";
+                        model.HeroMarketingText = !string.IsNullOrWhiteSpace(metadata.HeroMarketingText)
+                            ? metadata.HeroMarketingText
+                            : model.HeroMarketingText;
+                        model.HeroMarketingDesc = !string.IsNullOrWhiteSpace(metadata.HeroMarketingDesc)
+                            ? metadata.HeroMarketingDesc
+                            : defaultHeroDesc;
+                        model.BrandsMarquee = !string.IsNullOrWhiteSpace(metadata.BrandsMarquee)
+                            ? metadata.BrandsMarquee
+                            : defaultBrands;
+                        model.LandlinePhone = metadata.LandlinePhone;
                     }
                 }
                 catch
@@ -434,6 +459,9 @@ namespace AlAmwaj.Application.Services{
                     model.StoreDescription = !string.IsNullOrWhiteSpace(entity.Heromarketingdesc) ? entity.Heromarketingdesc : "محلات الأمواج لمعدات الاصطياد والرحلات البحرية بالجملة والتجزئة";
                     model.StoreLogoUrl = "/images/al-amwaj-logo.webp";
                     model.PriceDisplaySetting = "SymbolAfter";
+                    model.HeroMarketingText = defaultHeroText;
+                    model.HeroMarketingDesc = defaultHeroDesc;
+                    model.BrandsMarquee = defaultBrands;
                 }
             }
             else
@@ -442,6 +470,9 @@ namespace AlAmwaj.Application.Services{
                 model.StoreDescription = !string.IsNullOrWhiteSpace(entity.Heromarketingdesc) ? entity.Heromarketingdesc : "محلات الأمواج لمعدات الاصطياد والرحلات البحرية بالجملة والتجزئة";
                 model.StoreLogoUrl = "/images/al-amwaj-logo.webp";
                 model.PriceDisplaySetting = "SymbolAfter";
+                model.HeroMarketingText = !string.IsNullOrWhiteSpace(entity.Heromarketingtext) ? entity.Heromarketingtext : defaultHeroText;
+                model.HeroMarketingDesc = !string.IsNullOrWhiteSpace(entity.Heromarketingdesc) ? entity.Heromarketingdesc : defaultHeroDesc;
+                model.BrandsMarquee = defaultBrands;
             }
 
             return model;
@@ -462,6 +493,7 @@ namespace AlAmwaj.Application.Services{
 
         private static FooterSettings ToFooterSettings(StoreSettings settings) => new(
             settings.WhatsAppNumber,
+            settings.LandlinePhone,
             settings.InstagramLink,
             settings.TwitterLink,
             settings.TikTokLink);
@@ -475,6 +507,7 @@ namespace AlAmwaj.Application.Services{
             CurrencyCode = settings.CurrencyCode,
             PriceDisplaySetting = settings.PriceDisplaySetting,
             WhatsAppNumber = settings.WhatsAppNumber,
+            LandlinePhone = settings.LandlinePhone,
             ContactEmail = settings.ContactEmail,
             InstagramLink = settings.InstagramLink,
             TwitterLink = settings.TwitterLink,
@@ -663,6 +696,10 @@ namespace AlAmwaj.Application.Services{
             public string? StoreDescription { get; set; }
             public string? StoreLogoUrl { get; set; }
             public string? PriceDisplaySetting { get; set; }
+            public string? HeroMarketingText { get; set; }
+            public string? HeroMarketingDesc { get; set; }
+            public string? BrandsMarquee { get; set; }
+            public string? LandlinePhone { get; set; }
         }
     }
 }

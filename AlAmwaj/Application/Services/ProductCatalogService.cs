@@ -50,10 +50,18 @@ public sealed class ProductCatalogService
         }
 
         var query = _context.Products
-            .AsNoTracking();
+            .AsNoTracking()
+            .Where(product => product.IsActive);
 
-        if (request.CategoryId.HasValue && request.CategoryId != -100)
-            query = query.Where(product => product.Categoryid == request.CategoryId);
+        var selectedCategoryIds = (request.CategoryIds ?? [])
+            .Concat(request.CategoryId.HasValue && request.CategoryId.Value != -100 ? [request.CategoryId.Value] : Array.Empty<int>())
+            .Distinct()
+            .ToArray();
+
+        if (selectedCategoryIds.Length > 0)
+        {
+            query = query.Where(product => selectedCategoryIds.Contains(product.Categoryid));
+        }
 
         if (request.Brand.Length > 0)
         {
@@ -77,11 +85,6 @@ public sealed class ProductCatalogService
 
         if (request.MaxPrice.HasValue)
             query = query.Where(product => product.SaudiPrice <= request.MaxPrice);
-
-        if (request.Availability == "available")
-            query = query.WhereSellable(available: true);
-        else if (request.Availability == "unavailable")
-            query = query.WhereSellable(available: false);
 
         if (request.Retail == "yes")
             query = query.WhereEffectiveRetailAvailability(available: true);
@@ -165,7 +168,7 @@ public sealed class ProductCatalogService
 
             var brands = await _context.Products
                 .AsNoTracking()
-                .Where(product => product.Brand != null && product.Brand != "-")
+                .Where(product => product.IsActive && product.Brand != null && product.Brand != "-")
                 .Select(product => product.Brand!.Trim())
                 .Distinct()
                 .ToListAsync(cancellationToken);

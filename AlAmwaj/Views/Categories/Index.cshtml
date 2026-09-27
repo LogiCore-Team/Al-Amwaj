@@ -1,0 +1,195 @@
+@model AlAmwaj.Presentation.ViewModels.Storefront.CategoriesIndexViewModel
+@{
+    ViewData["Title"] = "أقسام المتجر";
+}
+
+<!-- Compact Smart Header / Inline Breadcrumb Bar -->
+<header class="border-b border-[#E3E9EF] bg-white py-3 sm:py-3.5" aria-labelledby="categories-heading">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between gap-3">
+            
+            <!-- Inline Integrated Breadcrumb & Title -->
+            <nav aria-label="مسار التنقل" class="flex items-center gap-2 text-xs sm:text-sm">
+                <ol class="flex items-center gap-1.5 sm:gap-2 text-slate-500 font-semibold" role="list">
+                    <li>
+                        <a asp-controller="Home" asp-action="Index" class="transition-colors hover:text-[#1B5FA8]">الرئيسية</a>
+                    </li>
+                    <li aria-hidden="true" class="text-slate-300">/</li>
+                    <li class="flex items-center gap-2" aria-current="page">
+                        <h1 id="categories-heading" class="text-sm sm:text-base font-bold text-[#0A2A50] inline">
+                            التصنيفات
+                        </h1>
+                        <span class="inline-flex items-center gap-1 rounded-full bg-sky-50 border border-sky-100/80 px-2 sm:px-2.5 py-0.5 text-[11px] sm:text-xs font-bold text-[#1B5FA8]">
+                            <span>@Model.TotalItems</span>
+                            <span class="text-[10px] sm:text-[11px] font-semibold text-slate-500">أقسام</span>
+                        </span>
+                    </li>
+                </ol>
+            </nav>
+
+            <!-- Store Note (Visible on tablet & desktop) -->
+            <div class="hidden sm:flex items-center gap-2 text-xs text-slate-500 font-medium">
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                <span>كافة معدات ولوازم الصيد البحري الأصلية</span>
+            </div>
+
+        </div>
+    </div>
+</header>
+
+<!-- Main Categories Directory Grid -->
+<main class="bg-[#F6F9FC]/60 py-4 sm:py-6 pb-12 sm:pb-16 min-h-[50vh]">
+    <div class="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
+
+        @if (!Model.Categories.Any())
+        {
+            <!-- Empty State -->
+            <div class="rounded-2xl border border-dashed border-[#E3E9EF] bg-white px-6 py-12 text-center shadow-xs max-w-md mx-auto">
+                <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-sky-50 text-[#1B5FA8] mb-3">
+                    <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="m4.93 4.93 4.24 4.24" />
+                        <path d="m14.83 9.17 4.24-4.24" />
+                        <path d="m14.83 14.83 4.24 4.24" />
+                        <path d="m9.17 14.83-4.24 4.24" />
+                        <circle cx="12" cy="12" r="4" />
+                    </svg>
+                </div>
+                <h2 class="text-base font-bold text-[#0A2A50]">لا توجد تصنيفات حالياً</h2>
+                <p class="mt-1 text-xs text-slate-500">سيتم إضافة تصنيفات ومعدات جديدة قريباً.</p>
+                <a asp-controller="Home" asp-action="Index"
+                   class="mt-4 inline-flex min-h-10 items-center justify-center rounded-xl bg-[#0A2A50] px-5 py-2 text-xs sm:text-sm font-bold text-white shadow-xs hover:bg-[#1B5FA8] active:scale-95 transition-all">
+                    العودة للرئيسية
+                </a>
+            </div>
+        }
+        else
+        {
+            <!-- Responsive Unified Grid: 2 columns on mobile, 3 on tablet, 4 on desktop (matches Product Grid) -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5 lg:gap-6" role="list">
+                @foreach (var category in Model.Categories)
+                {
+                    var categoryImagePath = category.ImageUrl?.Trim();
+                    var hasCategoryImage = !string.IsNullOrWhiteSpace(categoryImagePath);
+                    var isAbsoluteCategoryImage = hasCategoryImage &&
+                        Uri.TryCreate(categoryImagePath, UriKind.Absolute, out var categoryImageUri) &&
+                        (categoryImageUri.Scheme == Uri.UriSchemeHttp || categoryImageUri.Scheme == Uri.UriSchemeHttps);
+                    var categoryImageUrl = !hasCategoryImage
+                        ? Url.Content("~/images/al-amwaj-logo.webp")
+                        : isAbsoluteCategoryImage || categoryImagePath!.StartsWith('/')
+                            ? categoryImagePath
+                            : Url.Content("~/" + categoryImagePath.TrimStart('/'));
+
+                    <a asp-controller="Products"
+                       asp-action="Index"
+                       asp-route-categoryId="@category.Id"
+                       class="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-[#1B5FA8]/40 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8]"
+                       role="listitem">
+
+                        <!-- Visual Category Showcase Well (1:1 Aspect-Square Ratio matching Product Cards) -->
+                        <div class="relative block aspect-square w-full overflow-hidden rounded-t-2xl bg-[#F6F9FC]/80 p-3 sm:p-4">
+                            <img class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
+                                 src="@categoryImageUrl"
+                                 alt="@category.Name"
+                                 width="300"
+                                 height="300"
+                                 loading="lazy"
+                                 decoding="async"
+                                 onerror="this.onerror=null;this.src='@Url.Content("~/images/al-amwaj-logo.webp")';" />
+
+                            <!-- Count of Sellable Products Pill -->
+                            <span class="absolute top-2.5 start-2.5 sm:top-3 sm:start-3 z-20 inline-flex items-center gap-1 rounded-full bg-white/95 backdrop-blur-xs border border-slate-200/70 px-2.5 py-1 text-[11px] font-bold text-[#0A2A50] shadow-xs">
+                                <span>@category.SellableProductsCount</span>
+                                <span class="text-[10px] font-semibold text-slate-500">منتج</span>
+                            </span>
+                        </div>
+
+                        <!-- Card Body: Identical padding, title container, and action button -->
+                        <div class="flex flex-1 flex-col gap-2 p-3 sm:p-4 text-center">
+                            <!-- Category Title -->
+                            <h2 class="min-h-[2.5rem] sm:min-h-[2.75rem] flex items-center justify-center">
+                                <span class="line-clamp-2 block text-center text-xs sm:text-sm lg:text-[15px] font-bold leading-snug text-[#0A2A50] group-hover:text-[#1B5FA8] transition-colors">
+                                    @category.Name
+                                </span>
+                            </h2>
+
+                            <!-- Secondary Meta Line -->
+                            <div class="flex items-baseline justify-center gap-1.5 text-center mt-0.5 min-h-[1.5rem]">
+                                <span class="text-xs font-semibold text-slate-500">
+                                    @category.SellableProductsCount منتج متوفر
+                                </span>
+                            </div>
+
+                            <!-- Action Indicator / Button -->
+                            <div class="mt-auto pt-2 w-full">
+                                <span class="inline-flex min-h-11 sm:min-h-12 w-full items-center justify-center gap-1.5 rounded-xl bg-[#0A2A50] px-3 py-2 text-xs sm:text-sm font-bold text-white shadow-xs transition-all duration-200 group-hover:bg-[#1B5FA8] group-hover:shadow-md active:scale-95">
+                                    <span>تصفّح القسم</span>
+                                    <svg class="h-4 w-4 rtl:rotate-180 transition-transform duration-200 group-hover:-translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M5 12h14M12 5l7 7-7 7" />
+                                    </svg>
+                                </span>
+                            </div>
+                        </div>
+
+                    </a>
+                }
+            </div>
+
+            <!-- Pagination Controls -->
+            @if (Model.TotalPages > 1)
+            {
+                <nav class="mt-8 sm:mt-10 flex items-center justify-center gap-1.5 sm:gap-2" aria-label="تنقل الصفحات">
+                    @if (Model.HasPreviousPage)
+                    {
+                        <a asp-action="Index"
+                           asp-route-page="@(Model.CurrentPage - 1)"
+                           asp-route-pageSize="@(Model.PageSize != 6 ? Model.PageSize : null)"
+                           class="inline-flex h-9 items-center justify-center gap-1 rounded-xl border border-[#E3E9EF] bg-white px-3 text-xs sm:text-sm font-bold text-[#0A2A50] shadow-2xs hover:bg-[#F6F9FC] hover:border-[#1B5FA8]/40 transition-colors">
+                            <svg class="h-4 w-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m15 18-6-6 6-6" />
+                            </svg>
+                            <span>السابق</span>
+                        </a>
+                    }
+
+                    @for (int p = 1; p <= Model.TotalPages; p++)
+                    {
+                        if (p == Model.CurrentPage)
+                        {
+                            <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#0A2A50] text-xs sm:text-sm font-bold text-white shadow-xs"
+                                  aria-current="page">
+                                @p
+                            </span>
+                        }
+                        else
+                        {
+                            <a asp-action="Index"
+                               asp-route-page="@p"
+                               asp-route-pageSize="@(Model.PageSize != 6 ? Model.PageSize : null)"
+                               class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#E3E9EF] bg-white text-xs sm:text-sm font-bold text-[#0A2A50] shadow-2xs hover:bg-[#F6F9FC] hover:text-[#1B5FA8] hover:border-[#1B5FA8]/40 transition-colors">
+                                @p
+                            </a>
+                        }
+                    }
+
+                    @if (Model.HasNextPage)
+                    {
+                        <a asp-action="Index"
+                           asp-route-page="@(Model.CurrentPage + 1)"
+                           asp-route-pageSize="@(Model.PageSize != 6 ? Model.PageSize : null)"
+                           class="inline-flex h-9 items-center justify-center gap-1 rounded-xl border border-[#E3E9EF] bg-white px-3 text-xs sm:text-sm font-bold text-[#0A2A50] shadow-2xs hover:bg-[#F6F9FC] hover:border-[#1B5FA8]/40 transition-colors">
+                            <span>التالي</span>
+                            <svg class="h-4 w-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m9 18 6-6-6-6" />
+                            </svg>
+                        </a>
+                    }
+                </nav>
+            }
+        }
+
+    </div>
+</main>
+
+<!-- Footer Partial -->
+<partial name="_Footer" model="@null" />

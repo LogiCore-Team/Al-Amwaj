@@ -1,62 +1,286 @@
 @model AlAmwaj.Presentation.ViewModels.Storefront.ProductsCatalogViewModel
 @{
+    var hasCategory = Model.Request.CategoryId.HasValue && Model.Request.CategoryId.Value != -100;
+    var invalidCategory = hasCategory && Model.SelectedCategory == null;
     var searchTerm = Model.Request.Search?.Trim();
     var hasSearch = !string.IsNullOrWhiteSpace(searchTerm);
-    var hasCategory = Model.Request.CategoryId.HasValue && Model.Request.CategoryId.Value != -100;
-    var invalidCategory = hasCategory && Model.SelectedCategory is null;
-    var pageHeading = invalidCategory
-        ? "الفئة غير متاحة"
-        : hasSearch
-            ? "نتائج البحث"
-            : Model.SelectedCategory?.Name ?? "كل المعدات";
+    var selectedCategoryIds = (Model.Request.CategoryIds ?? [])
+        .Concat(hasCategory ? [Model.Request.CategoryId!.Value] : Array.Empty<int>())
+        .ToHashSet();
+    var hasCategories = selectedCategoryIds.Count > 0;
+    var selectedCategoryList = Model.SelectedCategories;
+
+    var pageHeading = hasSearch
+        ? "نتائج البحث"
+        : selectedCategoryList.Count == 1
+            ? selectedCategoryList[0].Name
+            : selectedCategoryList.Count > 1
+                ? $"{selectedCategoryList.Count} أقسام محددة"
+                : "جميع معدات الصيد";
     var emptyMessage = hasSearch
         ? "لم نعثر على منتجات تطابق بحثك."
-        : Model.SelectedCategory is not null
-            ? "لا توجد منتجات في هذه الفئة حالياً."
+        : selectedCategoryList.Count > 0
+            ? "لا توجد منتجات في الأقسام المحددة حالياً."
             : "لا توجد منتجات متاحة حالياً.";
 
     ViewData["Title"] = pageHeading;
+
+    // Active filters count calculation
+    var selectedBrands = Model.Request.Brand ?? Array.Empty<string>();
+    var currentSort = Model.Request.Sort ?? "newest";
+    var activeFiltersCount = selectedCategoryIds.Count +
+                             selectedBrands.Length +
+                             (Model.Request.MinPrice.HasValue || Model.Request.MaxPrice.HasValue ? 1 : 0) +
+                             (!string.IsNullOrEmpty(currentSort) && currentSort != "newest" ? 1 : 0);
+
+    var sortLabels = new Dictionary<string, string>
+    {
+        { "newest", "الأحدث" },
+        { "price-asc", "السعر: الأقل" },
+        { "price-desc", "السعر: الأعلى" },
+        { "name", "أبجدياً" }
+    };
+    var currentSortLabel = sortLabels.GetValueOrDefault(currentSort, "الأحدث");
 }
 
-<section class="bg-white" aria-labelledby="catalog-title">
-    <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-        <div class="max-w-3xl">
-            <h1 id="catalog-title" class="text-[28px] font-bold leading-tight text-[#0A2A50] lg:text-4xl">
-                @pageHeading
-            </h1>
+<!-- Compact Smart Header / Inline Breadcrumb & Title Bar -->
+<header class="border-b border-[#E3E9EF] bg-white py-3 sm:py-3.5" aria-labelledby="catalog-title">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between gap-3">
+            
+            <!-- Inline Integrated Breadcrumb & Title & Count Badge -->
+            <nav aria-label="مسار التنقل" class="flex items-center gap-2 text-xs sm:text-sm min-w-0">
+                <ol class="flex items-center gap-1.5 sm:gap-2 text-slate-500 font-semibold truncate" role="list">
+                    <li>
+                        <a asp-controller="Home" asp-action="Index" class="transition-colors hover:text-[#1B5FA8]">الرئيسية</a>
+                    </li>
+                    <li aria-hidden="true" class="text-slate-300">/</li>
+                    @if (!hasCategories || Model.SelectedCategory == null)
+                    {
+                        <li class="flex items-center gap-2" aria-current="page">
+                            <h1 id="catalog-title" class="text-sm sm:text-base font-bold text-[#0A2A50] inline truncate">
+                                @pageHeading
+                            </h1>
+                            <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-sky-50 border border-sky-100/80 px-2 sm:px-2.5 py-0.5 text-[11px] sm:text-xs font-bold text-[#1B5FA8]">
+                                <span>@Model.TotalCount</span>
+                                <span class="text-[10px] sm:text-[11px] font-semibold text-slate-500">منتج</span>
+                            </span>
+                        </li>
+                    }
+                    else
+                    {
+                        <li>
+                            <a asp-controller="Products" asp-action="Index" class="transition-colors hover:text-[#1B5FA8]">المنتجات</a>
+                        </li>
+                        <li aria-hidden="true" class="text-slate-300">/</li>
+                        <li class="flex items-center gap-2 truncate" aria-current="page">
+                            <h1 id="catalog-title" class="text-sm sm:text-base font-bold text-[#0A2A50] inline truncate">
+                                @Model.SelectedCategory.Name
+                            </h1>
+                            <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-sky-50 border border-sky-100/80 px-2 sm:px-2.5 py-0.5 text-[11px] sm:text-xs font-bold text-[#1B5FA8]">
+                                <span>@Model.TotalCount</span>
+                                <span class="text-[10px] sm:text-[11px] font-semibold text-slate-500">منتج</span>
+                            </span>
+                        </li>
+                    }
+                </ol>
+            </nav>
 
+            <!-- Secondary Trust / Description Indicator (Visible on tablet & desktop) -->
             @if (!hasSearch && Model.SelectedCategory?.Description?.Trim() is { Length: > 0 } categoryDescription)
             {
-                <p class="mt-4 text-base leading-8 text-[#6B7280]">@categoryDescription</p>
+                <div class="hidden md:flex items-center gap-1.5 text-xs text-slate-500 font-medium truncate max-w-md">
+                    <span class="truncate">@categoryDescription</span>
+                </div>
+            }
+            else
+            {
+                <div class="hidden sm:flex items-center gap-2 text-xs text-slate-500 font-medium shrink-0">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                    <span>كافة معدات الصيد الأصلية</span>
+                </div>
             }
 
-            @if (hasCategory || hasSearch)
-            {
-                <a class="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#E3E9EF] bg-white px-4 py-2 text-base font-medium text-[#0A2A50] shadow-[0_2px_8px_rgba(10,42,80,0.08)] transition-shadow duration-200 hover:border-[#1B5FA8] hover:text-[#1B5FA8] hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
-                   asp-controller="Products"
-                   asp-action="Index">
-                    <svg class="h-5 w-5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6" />
+        </div>
+    </div>
+</header>
+
+<!-- Main Products Catalog Section -->
+<main class="bg-white py-3 sm:py-4 pb-12 sm:pb-16 min-h-[50vh]">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+
+        <!-- 2. Mobbin 2026 Hybrid Filter Bar: المستوى 1 (شريط الفلترة السريع) -->
+        <div class="mb-4 sm:mb-6 space-y-2.5">
+            <div class="flex items-center gap-2 overflow-x-auto py-1 -mx-4 px-4 sm:mx-0 sm:px-0 no-scrollbar scroll-smooth">
+                
+                <!-- Main Filter Button (يفتح النافذة الشاملة) -->
+                <button type="button"
+                        class="inline-flex shrink-0 items-center gap-2 rounded-xl border px-4 h-10 text-xs sm:text-sm font-bold transition-all duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] @(activeFiltersCount > 0 ? "bg-[#0A2A50] text-white border-[#0A2A50] shadow-sm" : "border-[#E3E9EF] bg-[#F6F9FC] text-[#0A2A50] hover:border-[#1B5FA8] hover:bg-white")"
+                        data-filter-trigger>
+                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="4" x2="20" y1="21" y2="21" />
+                        <line x1="4" x2="20" y1="14" y2="14" />
+                        <line x1="4" x2="20" y1="7" y2="7" />
+                        <circle cx="14" cy="21" r="2" />
+                        <circle cx="8" cy="14" r="2" />
+                        <circle cx="16" cy="7" r="2" />
                     </svg>
-                    عرض كل المعدات
+                    <span>الفلاتر</span>
+                    @if (activeFiltersCount > 0)
+                    {
+                        <span class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#1B5FA8] px-1 text-[11px] font-black text-white">
+                            @activeFiltersCount
+                        </span>
+                    }
+                </button>
+
+                <!-- Quick Sort Button (يفتح نافذة الترتيب مباشرة) -->
+                <button type="button"
+                        class="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[#E3E9EF] bg-white px-3.5 h-10 text-xs sm:text-sm font-bold text-slate-700 hover:border-[#1B5FA8] hover:text-[#1B5FA8] active:scale-95 transition-all"
+                        data-filter-trigger>
+                    <svg class="h-3.5 w-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" />
+                    </svg>
+                    <span>الترتيب: @currentSortLabel</span>
+                </button>
+
+                <div class="h-6 w-[1px] bg-slate-200 shrink-0 mx-1"></div>
+
+                <!-- Category Pills (الكل + كبسولات الأقسام) -->
+                <a asp-controller="Products"
+                   asp-action="Index"
+                   asp-route-search="@searchTerm"
+                   class="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-4 h-10 text-xs sm:text-sm font-bold transition-all duration-200 active:scale-95 @(!hasCategories ? "bg-[#0A2A50] text-white shadow-xs" : "border border-[#E3E9EF] bg-white text-slate-700 hover:border-[#1B5FA8] hover:text-[#1B5FA8]")">
+                    <span>جميع المعدات</span>
                 </a>
+
+                @foreach (var category in Model.Categories)
+                {
+                    var isSelected = selectedCategoryIds.Contains(category.Id);
+                    <a asp-controller="Products"
+                       asp-action="Index"
+                       asp-route-categoryId="@category.Id"
+                       asp-route-search="@searchTerm"
+                       class="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-4 h-10 text-xs sm:text-sm font-bold transition-all duration-200 active:scale-95 @(isSelected ? "bg-[#0A2A50] text-white shadow-xs" : "border border-[#E3E9EF] bg-white text-slate-700 hover:border-[#1B5FA8] hover:text-[#1B5FA8]")">
+                        @if (isSelected)
+                        {
+                            <span class="flex h-1.5 w-1.5 rounded-full bg-sky-300"></span>
+                        }
+                        <span>@category.Name</span>
+                    </a>
+                }
+            </div>
+
+            <!-- Active Filter Dismissible Chips (الفلاتر المطبقة بنقرة إلغاء واحدة) -->
+            @if (activeFiltersCount > 0 || hasSearch)
+            {
+                <div class="flex flex-wrap items-center gap-2 pt-1 text-xs">
+                    <span class="font-bold text-slate-400">الفلاتر المطبقة:</span>
+
+                    @foreach (var cat in selectedCategoryList)
+                    {
+                        var remainingIds = selectedCategoryIds.Where(id => id != cat.Id).ToList();
+                        var qList = new List<string>();
+                        foreach (var id in remainingIds) { qList.Add($"categoryIds={id}"); }
+                        foreach (var b in selectedBrands) { qList.Add($"brand={Uri.EscapeDataString(b)}"); }
+                        if (Model.Request.MinPrice.HasValue) { qList.Add($"minPrice={Model.Request.MinPrice.Value}"); }
+                        if (Model.Request.MaxPrice.HasValue) { qList.Add($"maxPrice={Model.Request.MaxPrice.Value}"); }
+                        if (!string.IsNullOrEmpty(currentSort) && currentSort != "newest") { qList.Add($"sort={currentSort}"); }
+                        if (!string.IsNullOrEmpty(searchTerm)) { qList.Add($"search={Uri.EscapeDataString(searchTerm)}"); }
+                        var catUrl = "/Products" + (qList.Count > 0 ? "?" + string.Join("&", qList) : "");
+
+                        <a href="@catUrl"
+                           class="group inline-flex items-center gap-1.5 rounded-xl bg-sky-50 border border-sky-200/90 px-3 py-1 font-bold text-[#1B5FA8] hover:bg-sky-100 hover:border-sky-300 transition-all shadow-2xs">
+                            <span>القسم: @cat.Name</span>
+                            <span class="flex h-4 w-4 items-center justify-center rounded-full bg-sky-200/60 text-[#1B5FA8] group-hover:bg-[#1B5FA8] group-hover:text-white transition-colors">
+                                <svg class="h-2.5 w-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                            </span>
+                        </a>
+                    }
+
+                    @foreach (var br in selectedBrands)
+                    {
+                        var remainingBrands = selectedBrands.Where(b => !string.Equals(b, br, StringComparison.OrdinalIgnoreCase)).ToList();
+                        var qList = new List<string>();
+                        foreach (var id in selectedCategoryIds) { qList.Add($"categoryIds={id}"); }
+                        foreach (var b in remainingBrands) { qList.Add($"brand={Uri.EscapeDataString(b)}"); }
+                        if (Model.Request.MinPrice.HasValue) { qList.Add($"minPrice={Model.Request.MinPrice.Value}"); }
+                        if (Model.Request.MaxPrice.HasValue) { qList.Add($"maxPrice={Model.Request.MaxPrice.Value}"); }
+                        if (!string.IsNullOrEmpty(currentSort) && currentSort != "newest") { qList.Add($"sort={currentSort}"); }
+                        if (!string.IsNullOrEmpty(searchTerm)) { qList.Add($"search={Uri.EscapeDataString(searchTerm)}"); }
+                        var brandUrl = "/Products" + (qList.Count > 0 ? "?" + string.Join("&", qList) : "");
+
+                        <a href="@brandUrl"
+                           class="group inline-flex items-center gap-1.5 rounded-xl bg-sky-50 border border-sky-200/90 px-3 py-1 font-bold text-[#1B5FA8] hover:bg-sky-100 hover:border-sky-300 transition-all shadow-2xs">
+                            <span>ماركة: @br</span>
+                            <span class="flex h-4 w-4 items-center justify-center rounded-full bg-sky-200/60 text-[#1B5FA8] group-hover:bg-[#1B5FA8] group-hover:text-white transition-colors">
+                                <svg class="h-2.5 w-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                            </span>
+                        </a>
+                    }
+
+                    @if (Model.Request.MinPrice.HasValue || Model.Request.MaxPrice.HasValue)
+                    {
+                        var qList = new List<string>();
+                        foreach (var id in selectedCategoryIds) { qList.Add($"categoryIds={id}"); }
+                        foreach (var b in selectedBrands) { qList.Add($"brand={Uri.EscapeDataString(b)}"); }
+                        if (!string.IsNullOrEmpty(currentSort) && currentSort != "newest") { qList.Add($"sort={currentSort}"); }
+                        if (!string.IsNullOrEmpty(searchTerm)) { qList.Add($"search={Uri.EscapeDataString(searchTerm)}"); }
+                        var priceUrl = "/Products" + (qList.Count > 0 ? "?" + string.Join("&", qList) : "");
+
+                        <a href="@priceUrl"
+                           class="group inline-flex items-center gap-1.5 rounded-xl bg-sky-50 border border-sky-200/90 px-3 py-1 font-bold text-[#1B5FA8] hover:bg-sky-100 hover:border-sky-300 transition-all shadow-2xs">
+                            <span>السعر: @(Model.Request.MinPrice?.ToString() ?? "0") - @(Model.Request.MaxPrice?.ToString() ?? "∞") ر.س</span>
+                            <span class="flex h-4 w-4 items-center justify-center rounded-full bg-sky-200/60 text-[#1B5FA8] group-hover:bg-[#1B5FA8] group-hover:text-white transition-colors">
+                                <svg class="h-2.5 w-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                            </span>
+                        </a>
+                    }
+
+                    @if (hasSearch)
+                    {
+                        var qList = new List<string>();
+                        foreach (var id in selectedCategoryIds) { qList.Add($"categoryIds={id}"); }
+                        foreach (var b in selectedBrands) { qList.Add($"brand={Uri.EscapeDataString(b)}"); }
+                        if (Model.Request.MinPrice.HasValue) { qList.Add($"minPrice={Model.Request.MinPrice.Value}"); }
+                        if (Model.Request.MaxPrice.HasValue) { qList.Add($"maxPrice={Model.Request.MaxPrice.Value}"); }
+                        if (!string.IsNullOrEmpty(currentSort) && currentSort != "newest") { qList.Add($"sort={currentSort}"); }
+                        var searchUrl = "/Products" + (qList.Count > 0 ? "?" + string.Join("&", qList) : "");
+
+                        <a href="@searchUrl"
+                           class="group inline-flex items-center gap-1.5 rounded-xl bg-amber-50 border border-amber-200 px-3 py-1 font-bold text-amber-800 hover:bg-amber-100 transition-all shadow-2xs">
+                            <span>بحث: "@searchTerm"</span>
+                            <span class="flex h-4 w-4 items-center justify-center rounded-full bg-amber-200/60 text-amber-800 group-hover:bg-amber-800 group-hover:text-white transition-colors">
+                                <svg class="h-2.5 w-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                            </span>
+                        </a>
+                    }
+
+                    <a asp-controller="Products" asp-action="Index"
+                       class="inline-flex items-center gap-1.5 rounded-xl border border-rose-200/80 bg-rose-50/70 px-3 py-1 text-xs font-bold text-rose-600 hover:bg-rose-100 hover:border-rose-300 transition-all active:scale-95 shadow-2xs">
+                        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                        <span>إلغاء الكل</span>
+                    </a>
+                </div>
             }
         </div>
 
-        @if (invalidCategory)
+        <!-- 3. Product Catalog Grid -->
+        @if (hasCategories && !selectedCategoryList.Any())
         {
-            <div class="mt-8 rounded-lg border border-dashed border-[#E3E9EF] bg-[#F6F9FC] px-6 py-12 text-center shadow-[0_2px_8px_rgba(10,42,80,0.08)]">
-                <p class="text-base leading-7 text-[#6B7280]">تعذر العثور على الفئة المطلوبة.</p>
-                <a class="mt-6 inline-flex min-h-11 items-center justify-center rounded-lg bg-[#0A2A50] px-6 py-3 text-base font-medium text-white shadow-[0_2px_8px_rgba(10,42,80,0.08)] transition-shadow duration-200 hover:bg-[#1B5FA8] hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
-                   asp-controller="Products"
-                   asp-action="Index">
+            <div class="mt-8 rounded-2xl border border-dashed border-[#E3E9EF] bg-[#F6F9FC] px-6 py-16 text-center shadow-xs">
+                <p class="text-base font-bold text-[#0A2A50]">تعذر العثور على الفئة المطلوبة.</p>
+                <a class="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-[#0A2A50] px-6 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-[#1B5FA8] active:scale-95 transition-all"
+                   asp-controller="Products" asp-action="Index">
                     عرض كل المعدات
                 </a>
             </div>
         }
         else if (Model.Products.Any())
         {
-            <ul class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" role="list">
+            <ul class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5 lg:gap-6" role="list">
                 @foreach (var product in Model.Products)
                 {
                     <li class="min-w-0">
@@ -65,73 +289,74 @@
                 }
             </ul>
 
+            <!-- Pagination -->
             @if (Model.TotalPages > 1)
             {
-                <nav class="mt-8 flex flex-wrap items-center justify-center gap-3"
+                <nav class="mt-12 flex flex-wrap items-center justify-center gap-3 pt-6 border-t border-slate-100"
                      aria-label="صفحات نتائج المنتجات">
                     @if (Model.CurrentPage > 1)
                     {
-                        <a class="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#E3E9EF] bg-white px-4 py-2 text-base font-medium text-[#0A2A50] shadow-[0_2px_8px_rgba(10,42,80,0.08)] transition-shadow duration-200 hover:border-[#1B5FA8] hover:text-[#1B5FA8] hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
-                           asp-controller="Products"
-                           asp-action="Index"
+                        <a class="inline-flex min-h-10 items-center justify-center rounded-xl border border-[#E3E9EF] bg-white px-4 py-2 text-xs sm:text-sm font-bold text-[#0A2A50] shadow-xs transition-all hover:border-[#1B5FA8] hover:text-[#1B5FA8] active:scale-95"
+                           asp-controller="Products" asp-action="Index"
                            asp-route-categoryId="@Model.Request.CategoryId"
                            asp-route-search="@searchTerm"
+                           asp-route-sort="@Model.Request.Sort"
+                           asp-route-minPrice="@Model.Request.MinPrice"
+                           asp-route-maxPrice="@Model.Request.MaxPrice"
                            asp-route-page="@(Model.CurrentPage - 1)"
                            rel="prev">
                             السابق
                         </a>
                     }
-                    else
-                    {
-                        <span class="inline-flex min-h-11 cursor-not-allowed items-center justify-center rounded-lg border border-[#E3E9EF] bg-[#F6F9FC] px-4 py-2 text-base font-medium text-[#6B7280] opacity-50"
-                              aria-disabled="true">
-                            السابق
-                        </span>
-                    }
 
-                    <span class="inline-flex min-h-11 items-center justify-center px-3 text-base font-medium text-[#0A2A50]"
-                          aria-current="page">
-                        الصفحة&nbsp;<bdi>@Model.CurrentPage</bdi>&nbsp;من&nbsp;<bdi>@Model.TotalPages</bdi>
+                    <span class="inline-flex min-h-10 items-center justify-center px-4 text-xs sm:text-sm font-bold text-[#0A2A50]">
+                        الصفحة&nbsp;<bdi class="text-[#1B5FA8]">@Model.CurrentPage</bdi>&nbsp;من&nbsp;<bdi>@Model.TotalPages</bdi>
                     </span>
 
                     @if (Model.HasNextPage)
                     {
-                        <a class="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#E3E9EF] bg-white px-4 py-2 text-base font-medium text-[#0A2A50] shadow-[0_2px_8px_rgba(10,42,80,0.08)] transition-shadow duration-200 hover:border-[#1B5FA8] hover:text-[#1B5FA8] hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
-                           asp-controller="Products"
-                           asp-action="Index"
+                        <a class="inline-flex min-h-10 items-center justify-center rounded-xl border border-[#E3E9EF] bg-white px-4 py-2 text-xs sm:text-sm font-bold text-[#0A2A50] shadow-xs transition-all hover:border-[#1B5FA8] hover:text-[#1B5FA8] active:scale-95"
+                           asp-controller="Products" asp-action="Index"
                            asp-route-categoryId="@Model.Request.CategoryId"
                            asp-route-search="@searchTerm"
+                           asp-route-sort="@Model.Request.Sort"
+                           asp-route-minPrice="@Model.Request.MinPrice"
+                           asp-route-maxPrice="@Model.Request.MaxPrice"
                            asp-route-page="@(Model.CurrentPage + 1)"
                            rel="next">
                             التالي
                         </a>
-                    }
-                    else
-                    {
-                        <span class="inline-flex min-h-11 cursor-not-allowed items-center justify-center rounded-lg border border-[#E3E9EF] bg-[#F6F9FC] px-4 py-2 text-base font-medium text-[#6B7280] opacity-50"
-                              aria-disabled="true">
-                            التالي
-                        </span>
                     }
                 </nav>
             }
         }
         else
         {
-            <div class="mt-8 rounded-lg border border-dashed border-[#E3E9EF] bg-[#F6F9FC] px-6 py-12 text-center shadow-[0_2px_8px_rgba(10,42,80,0.08)]">
-                <p class="text-base leading-7 text-[#6B7280]">@emptyMessage</p>
-                @if (hasCategory || hasSearch)
-                {
-                    <a class="mt-6 inline-flex min-h-11 items-center justify-center rounded-lg bg-[#0A2A50] px-6 py-3 text-base font-medium text-white shadow-[0_2px_8px_rgba(10,42,80,0.08)] transition-shadow duration-200 hover:bg-[#1B5FA8] hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
-                       asp-controller="Products"
-                       asp-action="Index">
-                        عرض كل المعدات
-                    </a>
-                }
+            <div class="mt-8 rounded-2xl border border-dashed border-[#E3E9EF] bg-[#F6F9FC] px-6 py-16 text-center shadow-xs">
+                <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-sky-50 text-[#1B5FA8] mb-3">
+                    <svg class="h-7 w-7 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <circle cx="11" cy="11" r="8" />
+                        <path stroke-linecap="round" d="m21 21-4.35-4.35" />
+                    </svg>
+                </div>
+                <h2 class="text-base sm:text-lg font-bold text-[#0A2A50]">@emptyMessage</h2>
+                <p class="mt-1 text-xs text-slate-500">جرب تقليل معايير التصفية أو إلغاء كلمات البحث لتوسيع النتائج.</p>
+                <a class="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-[#0A2A50] px-6 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs hover:bg-[#1B5FA8] active:scale-95 transition-all"
+                   asp-controller="Products" asp-action="Index">
+                    مسح جميع الفلاتر
+                </a>
             </div>
         }
-    </div>
-</section>
 
+    </div>
+</main>
+
+<!-- استدعاء درج الفلترة المرئي (المستوى 2) -->
+<partial name="_FilterDrawer" model="Model" />
+
+<!-- Footer Partial -->
 <partial name="_Footer" model="Model.Categories" />
 
+@section PageScripts {
+    <script src="~/js/components/catalog-filters.js" asp-append-version="true"></script>
+}
