@@ -21,6 +21,8 @@
     function dismissSplash() {
         if (!splash) return;
         splash.classList.add('amwaj-splash-hidden');
+        splash.style.opacity = '0';
+        splash.style.pointerEvents = 'none';
         window.setTimeout(function () {
             if (splash.parentNode) {
                 splash.style.display = 'none';

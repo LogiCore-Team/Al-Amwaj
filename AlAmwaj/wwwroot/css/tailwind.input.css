@@ -20,5 +20,19 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
+  .amwaj-splash-hidden {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
 }
+
+@keyframes amwajShimmer {
+  0% { transform: translateX(180%); }
+  100% { transform: translateX(-220%); }
+}
+.amwaj-shimmer-bar {
+  animation: amwajShimmer 1.3s ease-in-out infinite;
+}
+
 
