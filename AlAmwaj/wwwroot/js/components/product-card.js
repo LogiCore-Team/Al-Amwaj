@@ -36,20 +36,22 @@
   function setButtonState(btn, isFav, animate) {
     var icon = btn.querySelector('[data-wishlist-icon]');
     if (isFav) {
-      btn.classList.add('text-red-500', 'border-red-200', 'bg-red-50/90');
-      btn.classList.remove('text-[#9CA3AF]', 'border-[#E3E9EF]', 'bg-white');
+      btn.classList.add('text-red-500', 'bg-red-50/90');
+      btn.classList.remove('text-slate-400', 'bg-white/80');
       if (icon) {
-        icon.setAttribute('fill', 'currentColor');
-        icon.classList.add('text-red-500');
+        icon.setAttribute('fill', '#EF4444');
+        icon.style.stroke = '#EF4444';
+        icon.style.color = '#EF4444';
       }
       btn.setAttribute('aria-label', 'إزالة من المفضلة');
       btn.setAttribute('title', 'إزالة من المفضلة');
     } else {
-      btn.classList.remove('text-red-500', 'border-red-200', 'bg-red-50/90');
-      btn.classList.add('text-[#9CA3AF]', 'border-[#E3E9EF]', 'bg-white');
+      btn.classList.remove('text-red-500', 'bg-red-50/90');
+      btn.classList.add('text-slate-400', 'bg-white/80');
       if (icon) {
         icon.setAttribute('fill', 'none');
-        icon.classList.remove('text-red-500');
+        icon.style.stroke = '';
+        icon.style.color = '';
       }
       btn.setAttribute('aria-label', 'إضافة للمفضلة');
       btn.setAttribute('title', 'إضافة للمفضلة');

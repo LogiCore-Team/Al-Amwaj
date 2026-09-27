@@ -218,69 +218,48 @@
     <section id="categories" class="border-y border-[#E3E9EF] bg-white py-8 sm:py-10" aria-labelledby="home-categories-title">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             
-            <!-- Section Header: Title & Action/Controls -->
+            <!-- Section Header: Clean Title & Direct Link -->
             <div class="flex items-center justify-between gap-4 mb-5 sm:mb-6">
                 <div>
-                    <p class="text-xs sm:text-[13px] font-bold text-[#1B5FA8]">استكشف معدات الصيد</p>
-                    <h2 id="home-categories-title" class="mt-0.5 text-xl sm:text-2xl lg:text-[28px] font-bold text-[#0A2A50]">
-                        تصفّح حسب التصنيف
+                    <h2 id="home-categories-title" class="text-xl sm:text-2xl lg:text-[28px] font-bold text-[#0A2A50]">
+                        تصفّح الأقسام
                     </h2>
                 </div>
 
-                <div class="flex items-center gap-2">
-                    <a class="hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold text-[#1B5FA8] hover:text-[#154c86] transition-colors me-2"
-                       asp-controller="Categories"
-                       asp-action="Index">
-                        <span>عرض جميع التصنيفات</span>
-                        <svg class="h-4 w-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                        </svg>
-                    </a>
-
-                    <!-- Navigation Arrow Buttons for header -->
-                    <button type="button"
-                            class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E3E9EF] bg-white text-[#0A2A50] shadow-2xs transition-all duration-200 hover:border-[#1B5FA8] hover:bg-[#F6F9FC] hover:text-[#1B5FA8] hover:shadow-xs active:scale-95 disabled:opacity-30 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8]"
-                            aria-label="السابق"
-                            data-category-prev>
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <polyline points="9 18 15 12 9 6" />
-                        </svg>
-                    </button>
-                    <button type="button"
-                            class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E3E9EF] bg-white text-[#0A2A50] shadow-2xs transition-all duration-200 hover:border-[#1B5FA8] hover:bg-[#F6F9FC] hover:text-[#1B5FA8] hover:shadow-xs active:scale-95 disabled:opacity-30 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8]"
-                            aria-label="التالي"
-                            data-category-next>
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <polyline points="15 18 9 12 15 6" />
-                        </svg>
-                    </button>
-                </div>
+                <a class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#1B5FA8] hover:text-[#0A2A50] transition-colors"
+                   asp-controller="Categories"
+                   asp-action="Index">
+                    <span>عرض الكل</span>
+                    <svg class="h-4 w-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                </a>
             </div>
 
-            <!-- Carousel Area with Floating Edge Arrow Buttons -->
-            <div class="relative">
-                <!-- Floating Left Arrow Button (Next/Forward in RTL) directly on edge -->
+            <!-- Carousel Area with Floating Transparent Slender Arrows -->
+            <div class="relative group/carousel">
+                <!-- Floating Forward / Next Arrow (Left edge in RTL) -->
                 <button type="button"
-                        class="absolute -start-3 sm:-start-5 top-1/2 -translate-y-1/2 z-20 hidden md:inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#E3E9EF] bg-white text-[#0A2A50] shadow-md transition-all duration-200 hover:border-[#1B5FA8] hover:bg-[#F6F9FC] hover:text-[#1B5FA8] hover:scale-105 active:scale-95 disabled:opacity-0 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8]"
+                        class="absolute -start-3 sm:-start-5 lg:-start-7 top-1/2 -translate-y-1/2 z-20 hidden md:flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center bg-transparent text-[#0A2A50]/40 hover:text-[#0A2A50] hover:scale-125 active:scale-95 disabled:opacity-0 disabled:pointer-events-none transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] rounded-full"
                         aria-label="التالي"
-                        data-category-next-floating>
-                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        data-category-next>
+                    <svg class="h-6 w-6 sm:h-7 sm:w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <polyline points="15 18 9 12 15 6" />
                     </svg>
                 </button>
 
-                <!-- Floating Right Arrow Button (Prev/Back in RTL) -->
+                <!-- Floating Backward / Prev Arrow (Right edge in RTL) -->
                 <button type="button"
-                        class="absolute -end-3 sm:-end-5 top-1/2 -translate-y-1/2 z-20 hidden md:inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#E3E9EF] bg-white text-[#0A2A50] shadow-md transition-all duration-200 hover:border-[#1B5FA8] hover:bg-[#F6F9FC] hover:text-[#1B5FA8] hover:scale-105 active:scale-95 disabled:opacity-0 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8]"
+                        class="absolute -end-3 sm:-end-5 lg:-end-7 top-1/2 -translate-y-1/2 z-20 hidden md:flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center bg-transparent text-[#0A2A50]/40 hover:text-[#0A2A50] hover:scale-125 active:scale-95 disabled:opacity-0 disabled:pointer-events-none transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] rounded-full"
                         aria-label="السابق"
-                        data-category-prev-floating>
-                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        data-category-prev>
+                    <svg class="h-6 w-6 sm:h-7 sm:w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <polyline points="9 18 15 12 9 6" />
                     </svg>
                 </button>
 
                 <!-- Cards Scroll Track -->
-                <ul class="home-category-scroll flex gap-3.5 sm:gap-5 overflow-x-auto py-3 px-1 scroll-smooth snap-x snap-mandatory cursor-grab"
+                <ul class="home-category-scroll flex gap-3 sm:gap-4 overflow-x-auto py-3 px-1 scroll-smooth snap-x snap-mandatory cursor-grab"
                     role="list"
                     data-category-scroll>
                     @foreach (var category in visibleCategories)
@@ -296,13 +275,13 @@
                                 ? categoryImagePath
                                 : Url.Content("~/" + categoryImagePath.TrimStart('/'));
 
-                        <li class="w-36 sm:w-44 shrink-0 snap-start">
-                            <a class="group flex h-48 sm:h-52 w-full flex-col items-center justify-between rounded-2xl border border-[#E3E9EF] bg-[#F6F9FC]/60 p-3.5 sm:p-4 text-center shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-[#1B5FA8] hover:bg-white hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
+                        <li class="w-32 sm:w-40 lg:w-44 shrink-0 snap-start">
+                            <a class="group flex h-44 sm:h-48 w-full flex-col items-center justify-between rounded-2xl border border-slate-100 bg-white p-3 sm:p-4 text-center shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-sky-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
                                asp-controller="Products"
                                asp-action="Index"
                                asp-route-categoryId="@category.Id"
                                data-home-category-link>
-                                <div class="flex h-28 sm:h-32 w-full items-center justify-center p-2 transition-transform duration-300 group-hover:scale-105">
+                                <div class="bg-slate-50/80 rounded-xl p-2.5 w-full flex items-center justify-center aspect-square transition-transform duration-300 group-hover:scale-105">
                                     <img class="max-h-full max-w-full object-contain"
                                          src="@categoryImageUrl"
                                          alt="@category.Name"
@@ -325,70 +304,60 @@
     </section>
 }
 
-<!-- 3. Best Selling Products Grid -->
-@if (Model.BestSellingProducts.Any())
-{
-    <section class="bg-white py-10 sm:py-12 lg:py-14" aria-labelledby="best-selling-title">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between gap-4">
-                <div>
-                    <h2 id="best-selling-title" class="text-xl sm:text-2xl lg:text-3xl font-bold text-[#0A2A50]">
-                        الأكثر مبيعاً
-                    </h2>
-                    <div class="h-1 w-12 bg-[#1B5FA8] rounded-full mt-1.5" aria-hidden="true"></div>
-                </div>
-                <a class="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[#E3E9EF] bg-white px-3.5 py-2 text-xs sm:text-sm font-bold text-[#0A2A50] shadow-xs transition-all duration-200 hover:border-[#1B5FA8] hover:text-[#1B5FA8] hover:shadow-xs active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
-                   asp-controller="Products"
-                   asp-action="Index">
-                    <svg class="h-4 w-4 text-[#1B5FA8] rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7" />
-                    </svg>
-                    <span>عرض جميع المنتجات</span>
-                </a>
-            </div>
-
-            <ul class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5" role="list">
-                @foreach (var product in Model.BestSellingProducts.Take(5))
-                {
-                    <li class="min-w-0">
-                        <partial name="_ProductCard" model="product" />
-                    </li>
-                }
-            </ul>
-        </div>
-    </section>
-}
-
-<!-- 4. New Arrivals Products Grid -->
+<!-- 3. New Arrivals Products Carousel -->
 <section class="border-y border-[#E3E9EF] bg-[#F6F9FC] py-10 sm:py-12 lg:py-14" aria-labelledby="new-arrivals-title">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between gap-4">
+        <div class="flex items-center justify-between gap-4 mb-6 sm:mb-8">
             <div>
-                <h2 id="new-arrivals-title" class="text-xl sm:text-2xl lg:text-3xl font-bold text-[#0A2A50]">
+                <h2 id="new-arrivals-title" class="text-xl sm:text-2xl lg:text-[28px] font-bold text-[#0A2A50]">
                     أحدث المنتجات
                 </h2>
-                <div class="h-1 w-12 bg-[#1B5FA8] rounded-full mt-1.5" aria-hidden="true"></div>
             </div>
-            <a class="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[#E3E9EF] bg-white px-3.5 py-2 text-xs sm:text-sm font-bold text-[#0A2A50] shadow-xs transition-all duration-200 hover:border-[#1B5FA8] hover:text-[#1B5FA8] hover:shadow-xs active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
+            <a class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#1B5FA8] hover:text-[#0A2A50] transition-colors"
                asp-controller="Products"
                asp-action="Index">
-                <svg class="h-4 w-4 text-[#1B5FA8] rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7" />
+                <span>عرض الكل</span>
+                <svg class="h-4 w-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                 </svg>
-                <span>عرض جميع المنتجات</span>
             </a>
         </div>
 
         @if (Model.NewArrivals.Any())
         {
-            <ul class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5" role="list">
-                @foreach (var product in Model.NewArrivals.Take(10))
-                {
-                    <li class="min-w-0">
-                        <partial name="_ProductCard" model="product" />
-                    </li>
-                }
-            </ul>
+            <!-- Carousel Area with Floating Transparent Slender Arrows -->
+            <div class="relative group/carousel">
+                <!-- Floating Forward Arrow (Left in RTL) -->
+                <button type="button"
+                        class="absolute -start-3 sm:-start-5 lg:-start-7 top-1/2 -translate-y-1/2 z-20 hidden md:flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center bg-transparent text-[#0A2A50]/40 hover:text-[#0A2A50] hover:scale-125 active:scale-95 disabled:opacity-0 disabled:pointer-events-none transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] rounded-full"
+                        aria-label="التالي"
+                        data-new-arrivals-next>
+                    <svg class="h-6 w-6 sm:h-7 sm:w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="15 18 9 12 15 6" />
+                    </svg>
+                </button>
+
+                <!-- Floating Backward Arrow (Right in RTL) -->
+                <button type="button"
+                        class="absolute -end-3 sm:-end-5 lg:-end-7 top-1/2 -translate-y-1/2 z-20 hidden md:flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center bg-transparent text-[#0A2A50]/40 hover:text-[#0A2A50] hover:scale-125 active:scale-95 disabled:opacity-0 disabled:pointer-events-none transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] rounded-full"
+                        aria-label="السابق"
+                        data-new-arrivals-prev>
+                    <svg class="h-6 w-6 sm:h-7 sm:w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                </button>
+
+                <ul class="home-category-scroll flex gap-3.5 sm:gap-4 overflow-x-auto py-3 px-1 scroll-smooth snap-x snap-mandatory cursor-grab"
+                    role="list"
+                    data-new-arrivals-scroll>
+                    @foreach (var product in Model.NewArrivals.Take(10))
+                    {
+                        <li class="w-44 sm:w-48 md:w-56 lg:w-64 shrink-0 snap-start">
+                            <partial name="_ProductCard" model="product" />
+                        </li>
+                    }
+                </ul>
+            </div>
         }
         else
         {
