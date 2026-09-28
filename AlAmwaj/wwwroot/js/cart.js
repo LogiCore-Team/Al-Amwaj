@@ -11,6 +11,8 @@
     var BUTTON_FEEDBACK_DURATION_MS = 1200;
     var COUNTER_FEEDBACK_DURATION_MS = 200;
     var TOAST_DURATION_MS = 4000;
+    var CART_TRANSITION_DURATION_MS = 200;
+    var TOAST_TRANSITION_DURATION_MS = 200;
     function getWhatsAppNumber() {
         var el = document.querySelector('[data-cart-whatsapp-number]');
         return (el && el.getAttribute('data-cart-whatsapp-number')) || '967777050905';
@@ -1002,7 +1004,7 @@
 
             var closeDelay = settings.immediate || reducedMotion.matches
                 ? 0
-                : TOAST_TRANSITION_DURATION_MS;
+                : CART_TRANSITION_DURATION_MS;
 
             if (closeDelay === 0) {
                 finishClose(settings.restoreFocus !== false);
