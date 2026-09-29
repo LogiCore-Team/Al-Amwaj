@@ -89,12 +89,40 @@
             </button>
 
             <!-- Clear Wishlist Button -->
-            <div class="flex items-center justify-center pt-1 text-xs">
+            <div class="flex items-center justify-center pt-1 text-xs"
+                 data-wishlist-clear-controls>
                 <button type="button"
-                        class="text-red-500 hover:text-red-700 font-semibold transition-colors"
+                        class="inline-flex min-h-11 items-center rounded-lg px-3 py-2 font-bold text-[#D93025] transition-colors hover:bg-red-50 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D93025]"
                         data-wishlist-clear-btn>
                     إفراغ المفضلة
                 </button>
+            </div>
+
+            <!-- Clear Confirmation Alert (matches the Cart confirmation pattern) -->
+            <div class="rounded-xl border border-red-200 bg-red-50 p-3"
+                 role="group"
+                 aria-labelledby="wishlist-clear-confirmation-title"
+                 aria-describedby="wishlist-clear-confirmation-message"
+                 data-wishlist-clear-confirmation
+                 hidden>
+                <h3 id="wishlist-clear-confirmation-title" class="text-sm font-extrabold text-red-900">
+                    إفراغ المفضلة
+                </h3>
+                <p id="wishlist-clear-confirmation-message" class="mt-1 text-xs font-semibold leading-relaxed text-red-800">
+                    هل أنت متأكد من رغبتك في إزالة جميع المنتجات من المفضلة؟
+                </p>
+                <div class="mt-2.5 flex items-center gap-2">
+                    <button class="min-h-11 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8]"
+                            type="button"
+                            data-wishlist-clear-cancel>
+                        إلغاء
+                    </button>
+                    <button class="min-h-11 flex-1 rounded-lg bg-[#D93025] px-3 py-2 text-xs font-bold text-white hover:bg-red-700 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D93025] disabled:cursor-not-allowed disabled:opacity-60"
+                            type="button"
+                            data-wishlist-clear-confirm>
+                        إفراغ المفضلة
+                    </button>
+                </div>
             </div>
         </footer>
 

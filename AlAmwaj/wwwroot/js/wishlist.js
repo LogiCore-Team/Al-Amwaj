@@ -26,7 +26,17 @@
     var template = null;
     var headerCount = null;
     var liveRegion = null;
+    var clearControls = null;
+    var clearConfirmation = null;
+    var clearCancelButton = null;
+    var clearConfirmButton = null;
     var counterFeedbackTimer = null;
+    var closeTimer = null;
+    var previousFocus = null;
+    var clearRequestFocus = null;
+    var bodyWasLocked = false;
+    var isOpen = false;
+    var isClearConfirmationVisible = false;
 
     function cacheElements() {
         if (!layer) layer = document.querySelector('[data-wishlist-layer]');
@@ -38,6 +48,28 @@
         if (!template) template = document.querySelector('[data-wishlist-item-template]');
         if (!headerCount) headerCount = document.querySelector('[data-wishlist-header-count]');
         if (!liveRegion) liveRegion = document.querySelector('[data-wishlist-live]');
+        if (!clearControls) clearControls = document.querySelector('[data-wishlist-clear-controls]');
+        if (!clearConfirmation) clearConfirmation = document.querySelector('[data-wishlist-clear-confirmation]');
+        if (!clearCancelButton) clearCancelButton = document.querySelector('[data-wishlist-clear-cancel]');
+        if (!clearConfirmButton) clearConfirmButton = document.querySelector('[data-wishlist-clear-confirm]');
+    }
+
+    function setClearConfirmation(visible, restoreFocus) {
+        cacheElements();
+        isClearConfirmationVisible = Boolean(visible);
+        if (clearControls) clearControls.hidden = isClearConfirmationVisible;
+        if (clearConfirmation) clearConfirmation.hidden = !isClearConfirmationVisible;
+        if (clearConfirmButton) clearConfirmButton.disabled = false;
+
+        if (isClearConfirmationVisible) {
+            window.requestAnimationFrame(function () {
+                if (isClearConfirmationVisible && clearCancelButton) {
+                    clearCancelButton.focus({ preventScroll: true });
+                }
+            });
+        } else if (restoreFocus && clearRequestFocus && typeof clearRequestFocus.focus === 'function') {
+            clearRequestFocus.focus({ preventScroll: true });
+        }
     }
 
     // Read stored items with In-Memory Caching and One-time Legacy Migration
@@ -165,6 +197,7 @@
                 emptyState.classList.add('flex');
             }
             if (footer) footer.hidden = true;
+            setClearConfirmation(false, false);
             isDrawerRendered = true;
             return;
         }
@@ -174,6 +207,7 @@
             emptyState.classList.add('hidden');
         }
         if (footer) footer.hidden = false;
+        setClearConfirmation(false, false);
 
         var fragment = document.createDocumentFragment();
 
@@ -320,28 +354,68 @@
         cacheElements();
         if (!layer || !backdrop || !dialog) return;
 
+        if (isOpen) {
+            dialog.focus({ preventScroll: true });
+            return;
+        }
+
+        if (closeTimer !== null) {
+            window.clearTimeout(closeTimer);
+            closeTimer = null;
+        }
+
         if (!isDrawerRendered) {
             renderList();
         }
 
+        previousFocus = document.activeElement;
+        bodyWasLocked = document.body.classList.contains('overflow-hidden');
+        isOpen = true;
         layer.hidden = false;
         requestAnimationFrame(function () {
+            if (!isOpen) return;
             backdrop.setAttribute('data-open', 'true');
             dialog.setAttribute('data-open', 'true');
-            dialog.focus();
+            dialog.focus({ preventScroll: true });
         });
         document.body.classList.add('overflow-hidden');
     }
 
     function closeDrawer() {
         cacheElements();
-        if (!layer || !backdrop || !dialog) return;
+        if (!layer || !backdrop || !dialog || !isOpen) return;
+        isOpen = false;
         backdrop.setAttribute('data-open', 'false');
         dialog.setAttribute('data-open', 'false');
-        window.setTimeout(function () {
+        setClearConfirmation(false, false);
+        closeTimer = window.setTimeout(function () {
+            closeTimer = null;
+            if (isOpen) return;
             layer.hidden = true;
-            document.body.classList.remove('overflow-hidden');
+            if (!bodyWasLocked) document.body.classList.remove('overflow-hidden');
+            if (previousFocus && typeof previousFocus.focus === 'function') {
+                previousFocus.focus({ preventScroll: true });
+            }
         }, 200);
+    }
+
+    function trapFocus(event) {
+        if (!isOpen || event.key !== 'Tab' || !dialog) return;
+        var focusable = Array.prototype.slice.call(dialog.querySelectorAll(
+            'a[href]:not([aria-disabled="true"]), button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )).filter(function (element) {
+            return !element.hidden && element.getClientRects().length > 0;
+        });
+        if (!focusable.length) return;
+        var first = focusable[0];
+        var last = focusable[focusable.length - 1];
+        if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog)) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+        }
     }
 
     // Event Listeners Wiring with Event Delegation
@@ -417,9 +491,24 @@
             var clearBtn = e.target.closest('[data-wishlist-clear-btn]');
             if (clearBtn) {
                 e.preventDefault();
-                if (window.confirm('هل تريد بالتأكيد إفراغ قائمة المفضلة بالكامل؟')) {
-                    clearWishlist();
-                }
+                if (readWishlist().length === 0 || isClearConfirmationVisible) return;
+                clearRequestFocus = clearBtn;
+                setClearConfirmation(true, false);
+                return;
+            }
+
+            if (e.target.closest('[data-wishlist-clear-cancel]')) {
+                e.preventDefault();
+                setClearConfirmation(false, true);
+                return;
+            }
+
+            var clearConfirm = e.target.closest('[data-wishlist-clear-confirm]');
+            if (clearConfirm) {
+                e.preventDefault();
+                if (clearConfirm.disabled || !isClearConfirmationVisible) return;
+                clearConfirm.disabled = true;
+                clearWishlist();
                 return;
             }
 
@@ -436,9 +525,11 @@
         }
 
         window.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && dialog && dialog.getAttribute('data-open') === 'true') {
-                closeDrawer();
-            }
+            if (e.key === 'Escape' && isClearConfirmationVisible) {
+                e.preventDefault();
+                setClearConfirmation(false, true);
+            } else if (e.key === 'Escape' && isOpen) closeDrawer();
+            else trapFocus(e);
         });
 
         // Sync across tabs / windows

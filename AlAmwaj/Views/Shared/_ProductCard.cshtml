@@ -15,12 +15,7 @@
     var imageAlt = hasProductImage
         ? Model.Name
         : $"صورة بديلة لمنتج {Model.Name}";
-    var currencyCode = AlAmwaj.Application.Helpers.CurrencyHelper.CurrencySaudiRiyal;
-    var currencyName = AlAmwaj.Application.Helpers.CurrencyHelper.GetNameAr(currencyCode);
-    var currencyLabel = currencyName;
-    var formattedPrice = Model.SaudiPrice.ToString("#,##0.##", System.Globalization.CultureInfo.InvariantCulture);
     var discountedSaudiPrice = Math.Max(0m, Model.SaudiPrice - Model.DiscountAmount);
-    var formattedDiscountedPrice = discountedSaudiPrice.ToString("#,##0.##", System.Globalization.CultureInfo.InvariantCulture);
     var hasDiscountedPrice = Model.HasPromotion && discountedSaudiPrice < Model.SaudiPrice;
 
     // Build list of all image URLs for hover cycling
@@ -123,25 +118,7 @@
         </h3>
 
         <!-- Price Section -->
-        <div class="flex items-baseline justify-center gap-1.5 text-center mt-0.5" aria-label="السعر: @(hasDiscountedPrice ? formattedDiscountedPrice : formattedPrice) @currencyName">
-            @if (hasDiscountedPrice)
-            {
-                <span class="text-base sm:text-lg font-extrabold text-[#D93025]">
-                    <bdi>@formattedDiscountedPrice</bdi>
-                    <span class="text-xs font-bold text-[#D93025]">ر.س</span>
-                </span>
-                <span class="text-xs font-medium text-slate-400 line-through">
-                    <bdi>@formattedPrice</bdi>
-                </span>
-            }
-            else
-            {
-                <data class="text-base sm:text-lg font-extrabold text-[#0A2A50]" value="@Model.SaudiPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)">
-                    <bdi>@formattedPrice</bdi>
-                </data>
-                <span class="text-xs font-bold text-slate-500" data-product-currency>ر.س</span>
-            }
-        </div>
+        <partial name="_ProductPrice" model="Model" view-data='new ViewDataDictionary(ViewData) { ["PriceDisplayVariant"] = "card" }' />
 
         <!-- Action Row: Add to Cart (Full width) -->
         <div class="mt-auto pt-2 w-full">
