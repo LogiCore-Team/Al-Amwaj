@@ -1,12 +1,8 @@
 /**
  * =========================================================================
  * Al-Amwaj Marine Storefront — Wishlist Engine
- * Handles:
- *  1. Persistent Rich Storage (ID, Name, Price, Image) in 'alamwaj:wishlist:v1'
- *  2. Header & Mobile Bottom Bar Real-time Badge Counters (exact cart match)
- *  3. Slide-Over Drawer Open/Close with Keyboard Trap
- *  4. Direct 1-Click Bridge to AlAmwajCart (Add Single & Add All)
- *  5. Reactive Broadcast Event 'al-amwaj:wishlist-changed' across pages
+ * Optimized for mobile performance: Lazy rendering, In-memory caching,
+ * single-storage write, and event delegation.
  * =========================================================================
  */
 (function (window, document) {
@@ -15,6 +11,10 @@
     var STORAGE_KEY = 'alamwaj:wishlist:v1';
     var LEGACY_KEY = 'alamwaj_wishlist_ids';
     var CHANGED_EVENT = 'al-amwaj:wishlist-changed';
+
+    // In-memory state cache
+    var memoryWishlist = null;
+    var isDrawerRendered = false;
 
     // Elements Cache
     var layer = null;
@@ -29,37 +29,50 @@
     var counterFeedbackTimer = null;
 
     function cacheElements() {
-        layer = document.querySelector('[data-wishlist-layer]');
-        backdrop = document.querySelector('[data-wishlist-backdrop]');
-        dialog = document.querySelector('[data-wishlist-dialog]');
-        itemsContainer = document.querySelector('[data-wishlist-items]');
-        emptyState = document.querySelector('[data-wishlist-empty]');
-        footer = document.querySelector('[data-wishlist-footer]');
-        template = document.querySelector('[data-wishlist-item-template]');
-        headerCount = document.querySelector('[data-wishlist-header-count]');
-        liveRegion = document.querySelector('[data-wishlist-live]');
+        if (!layer) layer = document.querySelector('[data-wishlist-layer]');
+        if (!backdrop) backdrop = document.querySelector('[data-wishlist-backdrop]');
+        if (!dialog) dialog = document.querySelector('[data-wishlist-dialog]');
+        if (!itemsContainer) itemsContainer = document.querySelector('[data-wishlist-items]');
+        if (!emptyState) emptyState = document.querySelector('[data-wishlist-empty]');
+        if (!footer) footer = document.querySelector('[data-wishlist-footer]');
+        if (!template) template = document.querySelector('[data-wishlist-item-template]');
+        if (!headerCount) headerCount = document.querySelector('[data-wishlist-header-count]');
+        if (!liveRegion) liveRegion = document.querySelector('[data-wishlist-live]');
     }
 
-    // Read stored items
+    // Read stored items with In-Memory Caching and One-time Legacy Migration
     function readWishlist() {
+        if (memoryWishlist !== null) return memoryWishlist;
+
         try {
             var raw = localStorage.getItem(STORAGE_KEY);
             if (!raw) {
-                // Check legacy array of numeric IDs if exists
+                // One-time legacy migration if older key exists
                 var legacy = localStorage.getItem(LEGACY_KEY);
                 if (legacy) {
                     var ids = JSON.parse(legacy);
                     if (Array.isArray(ids)) {
-                        return ids.map(function (id) {
+                        memoryWishlist = ids.map(function (id) {
                             return { id: parseInt(id, 10), name: '', price: 0, imageUrl: '', hasImage: false };
                         });
+                        try {
+                            localStorage.setItem(STORAGE_KEY, JSON.stringify(memoryWishlist));
+                            localStorage.removeItem(LEGACY_KEY); // Clean up legacy key permanently
+                        } catch (_) {}
+                        return memoryWishlist;
                     }
                 }
-                return [];
+                memoryWishlist = [];
+                return memoryWishlist;
             }
+
             var parsed = JSON.parse(raw);
-            if (!Array.isArray(parsed)) return [];
-            return parsed.map(function (item) {
+            if (!Array.isArray(parsed)) {
+                memoryWishlist = [];
+                return memoryWishlist;
+            }
+
+            memoryWishlist = parsed.map(function (item) {
                 return {
                     id: parseInt(item.id, 10),
                     name: item.name || '',
@@ -68,18 +81,19 @@
                     hasImage: Boolean(item.hasImage)
                 };
             });
+            return memoryWishlist;
         } catch (_) {
-            return [];
+            memoryWishlist = [];
+            return memoryWishlist;
         }
     }
 
-    // Save items to localStorage
+    // Save items to localStorage (Single Key Write — no double writing)
     function saveWishlist(items) {
+        memoryWishlist = items;
+        isDrawerRendered = false;
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-            // Keep legacy key synced for fallback
-            var idList = items.map(function (it) { return it.id; });
-            localStorage.setItem(LEGACY_KEY, JSON.stringify(idList));
         } catch (_) {}
     }
 
@@ -93,7 +107,7 @@
         }
     }
 
-    // Animate counter briefly on item addition (scale 1.25 for 240ms, exactly matching Cart)
+    // Animate counter briefly on item addition
     function animateCounter() {
         var countElements = document.querySelectorAll('[data-wishlist-count]');
         if (!countElements.length) return;
@@ -134,7 +148,7 @@
         }
     }
 
-    // Render Items in Drawer
+    // Render Items in Drawer (Lazy - only when opened or dirty)
     function renderList() {
         cacheElements();
 
@@ -146,16 +160,15 @@
         itemsContainer.innerHTML = '';
 
         if (items.length === 0) {
-            // Show empty state, hide footer
             if (emptyState) {
                 emptyState.classList.remove('hidden');
                 emptyState.classList.add('flex');
             }
             if (footer) footer.hidden = true;
+            isDrawerRendered = true;
             return;
         }
 
-        // Hide empty state, show footer
         if (emptyState) {
             emptyState.classList.remove('flex');
             emptyState.classList.add('hidden');
@@ -166,13 +179,17 @@
 
         items.forEach(function (item) {
             var clone = template.content.cloneNode(true);
+            var itemLi = clone.querySelector('[data-wishlist-item]');
             var img = clone.querySelector('[data-wishlist-item-image]');
             var fallback = clone.querySelector('[data-wishlist-item-fallback]');
             var nameEl = clone.querySelector('[data-wishlist-item-name]');
             var priceEl = clone.querySelector('[data-wishlist-item-price]');
             var addCartBtn = clone.querySelector('[data-wishlist-item-add-cart]');
-            var btnText = clone.querySelector('[data-wishlist-btn-text]');
             var removeBtn = clone.querySelector('[data-wishlist-item-remove]');
+
+            if (itemLi) itemLi.setAttribute('data-id', item.id);
+            if (addCartBtn) addCartBtn.setAttribute('data-id', item.id);
+            if (removeBtn) removeBtn.setAttribute('data-id', item.id);
 
             if (nameEl) nameEl.textContent = item.name || ('منتج رقم #' + item.id);
             if (priceEl) priceEl.textContent = (item.price ? Number(item.price).toLocaleString('en-US') : '0') + ' ر.س';
@@ -186,44 +203,11 @@
                 if (fallback) fallback.classList.remove('hidden');
             }
 
-            // Bridge: Add single item to AlAmwajCart
-            if (addCartBtn) {
-                addCartBtn.addEventListener('click', function () {
-                    if (window.AlAmwajCart && typeof window.AlAmwajCart.addProduct === 'function') {
-                        window.AlAmwajCart.addProduct({
-                            productId: item.id,
-                            name: item.name || 'منتج صيد',
-                            price: typeof item.price === 'number' ? item.price : (parseFloat(item.price) || 0),
-                            imageUrl: item.imageUrl || '',
-                            hasImage: Boolean(item.hasImage)
-                        });
-
-                        if (btnText) {
-                            var originalText = btnText.textContent;
-                            btnText.textContent = 'تمت الإضافة ✓';
-                            addCartBtn.classList.remove('bg-[#0A2A50]');
-                            addCartBtn.classList.add('bg-emerald-600');
-                            window.setTimeout(function () {
-                                btnText.textContent = originalText;
-                                addCartBtn.classList.remove('bg-emerald-600');
-                                addCartBtn.classList.add('bg-[#0A2A50]');
-                            }, 1200);
-                        }
-                    }
-                });
-            }
-
-            // Remove single item
-            if (removeBtn) {
-                removeBtn.addEventListener('click', function () {
-                    removeItem(item.id);
-                });
-            }
-
             fragment.appendChild(clone);
         });
 
         itemsContainer.appendChild(fragment);
+        isDrawerRendered = true;
     }
 
     // Public Operations
@@ -318,17 +302,28 @@
     function dispatchChanged() {
         var items = readWishlist();
         updateCounters(items.length);
-        renderList();
+
+        // Only update DOM if the drawer is actively visible to the user
+        if (dialog && dialog.getAttribute('data-open') === 'true') {
+            renderList();
+        } else {
+            isDrawerRendered = false;
+        }
+
         window.dispatchEvent(new CustomEvent(CHANGED_EVENT, {
             detail: { items: items }
         }));
     }
 
-    // Open & Close Drawer
+    // Open & Close Drawer (Lazy Rendering triggers here)
     function openDrawer() {
         cacheElements();
         if (!layer || !backdrop || !dialog) return;
-        renderList();
+
+        if (!isDrawerRendered) {
+            renderList();
+        }
+
         layer.hidden = false;
         requestAnimationFrame(function () {
             backdrop.setAttribute('data-open', 'true');
@@ -349,11 +344,52 @@
         }, 200);
     }
 
-    // Event Listeners Wiring
+    // Event Listeners Wiring with Event Delegation
     function initListeners() {
         cacheElements();
 
-        // Triggers (Desktop Header & Mobile Bottom Bar)
+        // Event delegation for items inside the wishlist list
+        if (itemsContainer) {
+            itemsContainer.addEventListener('click', function (e) {
+                var removeBtn = e.target.closest('[data-wishlist-item-remove]');
+                if (removeBtn) {
+                    var removeId = removeBtn.getAttribute('data-id');
+                    if (removeId) removeItem(removeId);
+                    return;
+                }
+
+                var addCartBtn = e.target.closest('[data-wishlist-item-add-cart]');
+                if (addCartBtn) {
+                    var prodId = parseInt(addCartBtn.getAttribute('data-id'), 10);
+                    var item = readWishlist().find(function (it) { return it.id === prodId; });
+                    if (item && window.AlAmwajCart && typeof window.AlAmwajCart.addProduct === 'function') {
+                        window.AlAmwajCart.addProduct({
+                            productId: item.id,
+                            name: item.name || 'منتج صيد',
+                            price: typeof item.price === 'number' ? item.price : (parseFloat(item.price) || 0),
+                            imageUrl: item.imageUrl || '',
+                            hasImage: Boolean(item.hasImage)
+                        });
+
+                        var btnText = addCartBtn.querySelector('[data-wishlist-btn-text]');
+                        if (btnText) {
+                            var originalText = btnText.textContent;
+                            btnText.textContent = 'تمت الإضافة ✓';
+                            addCartBtn.classList.remove('bg-[#0A2A50]');
+                            addCartBtn.classList.add('bg-emerald-600');
+                            window.setTimeout(function () {
+                                btnText.textContent = originalText;
+                                addCartBtn.classList.remove('bg-emerald-600');
+                                addCartBtn.classList.add('bg-[#0A2A50]');
+                            }, 1200);
+                        }
+                    }
+                    return;
+                }
+            });
+        }
+
+        // Global triggers (Desktop Header & Mobile Bottom Bar)
         document.addEventListener('click', function (e) {
             var trigger = e.target.closest('[data-wishlist-trigger]');
             if (trigger) {
@@ -408,9 +444,13 @@
         // Sync across tabs / windows
         window.addEventListener('storage', function (e) {
             if (e.key === STORAGE_KEY || e.key === LEGACY_KEY) {
+                memoryWishlist = null; // Invalidate cache
+                isDrawerRendered = false;
                 var items = readWishlist();
                 updateCounters(items.length);
-                renderList();
+                if (dialog && dialog.getAttribute('data-open') === 'true') {
+                    renderList();
+                }
                 window.dispatchEvent(new CustomEvent(CHANGED_EVENT, {
                     detail: { items: items }
                 }));
@@ -419,9 +459,13 @@
 
         // Sync on page navigation (Back/Forward Cache)
         window.addEventListener('pageshow', function () {
+            memoryWishlist = null; // Invalidate cache
+            isDrawerRendered = false;
             var items = readWishlist();
             updateCounters(items.length);
-            renderList();
+            if (dialog && dialog.getAttribute('data-open') === 'true') {
+                renderList();
+            }
             window.dispatchEvent(new CustomEvent(CHANGED_EVENT, {
                 detail: { items: items }
             }));
@@ -443,24 +487,21 @@
         updateCounters: updateCounters
     });
 
-    // Instant counter update immediately when script runs on any page
+    // Instant counter update on script execution (Zero DOM tree overhead)
     updateCounters(readWishlist().length);
 
-    // Initial boot
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', function () {
-            initListeners();
-            renderList();
-            window.dispatchEvent(new CustomEvent(CHANGED_EVENT, {
-                detail: { items: readWishlist() }
-            }));
-        });
-    } else {
+    // Initial boot: Wire events and emit state without rendering hidden drawer
+    function boot() {
         initListeners();
-        renderList();
         window.dispatchEvent(new CustomEvent(CHANGED_EVENT, {
             detail: { items: readWishlist() }
         }));
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
+    } else {
+        boot();
     }
 
 })(window, document);
