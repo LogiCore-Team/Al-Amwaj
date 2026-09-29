@@ -18,10 +18,29 @@
     var panel = document.querySelector('[data-filter-panel]');
     var form = document.getElementById('catalog-filter-form');
     var allCategoriesBtn = document.querySelector('[data-all-categories]');
+    var lastFocusedElement = null;
+
+    var focusableSelector = [
+        'a[href]',
+        'button:not([disabled])',
+        'input:not([disabled])',
+        'select:not([disabled])',
+        'textarea:not([disabled])',
+        '[tabindex]:not([tabindex="-1"])'
+    ].join(',');
+
+    function setTriggersExpanded(isExpanded) {
+        document.querySelectorAll('[data-filter-trigger]').forEach(function (trigger) {
+            trigger.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+            trigger.setAttribute('aria-controls', 'catalog-filter-drawer');
+        });
+    }
 
     function openDrawer() {
         if (!drawer || !backdrop || !panel) return;
+        lastFocusedElement = document.activeElement;
         drawer.hidden = false;
+        setTriggersExpanded(true);
         requestAnimationFrame(function () {
             backdrop.setAttribute('data-open', 'true');
             backdrop.classList.remove('opacity-0');
@@ -30,12 +49,16 @@
             panel.setAttribute('data-open', 'true');
             panel.classList.remove('translate-y-full', 'opacity-0', 'md:translate-y-4');
             panel.classList.add('translate-y-0', 'opacity-100', 'md:translate-y-0');
+
+            var initialFocus = panel.querySelector('[data-filter-close]');
+            if (initialFocus) initialFocus.focus();
         });
         document.body.classList.add('overflow-hidden');
     }
 
     function closeDrawer() {
         if (!drawer || !backdrop || !panel) return;
+        setTriggersExpanded(false);
         backdrop.setAttribute('data-open', 'false');
         backdrop.classList.remove('opacity-100');
         backdrop.classList.add('opacity-0');
@@ -47,6 +70,9 @@
         window.setTimeout(function () {
             drawer.hidden = true;
             document.body.classList.remove('overflow-hidden');
+            if (lastFocusedElement && document.contains(lastFocusedElement)) {
+                lastFocusedElement.focus();
+            }
         }, 300);
     }
 
@@ -62,8 +88,8 @@
             if (!radio) return;
 
             if (radio.checked) {
-                card.classList.remove('bg-white', 'text-[#0A2A50]', 'border-slate-300', 'shadow-2xs');
-                card.classList.add('bg-[#0A2A50]', 'text-white', 'border-[#0A2A50]', 'shadow-xs');
+                card.classList.remove('bg-white', 'text-[#0A2A50]', 'border-slate-300', 'shadow-2xs', 'hover:border-[#1B5FA8]', 'hover:bg-sky-50');
+                card.classList.add('bg-[#0A2A50]', 'text-white', 'border-[#0A2A50]', 'shadow-xs', 'hover:shadow-md');
                 if (indicator) {
                     indicator.classList.remove('border-2', 'border-slate-300', 'bg-white');
                     indicator.classList.add('bg-sky-400', 'text-[#0A2A50]');
@@ -74,7 +100,7 @@
                 }
             } else {
                 card.classList.remove('bg-[#0A2A50]', 'text-white', 'border-[#0A2A50]', 'shadow-xs');
-                card.classList.add('bg-white', 'text-[#0A2A50]', 'border-slate-300', 'shadow-2xs');
+                card.classList.add('bg-white', 'text-[#0A2A50]', 'border-slate-300', 'shadow-2xs', 'hover:border-[#1B5FA8]', 'hover:bg-sky-50', 'hover:shadow-md');
                 if (indicator) {
                     indicator.classList.remove('bg-sky-400', 'text-[#0A2A50]');
                     indicator.classList.add('border-2', 'border-slate-300', 'bg-white');
@@ -96,8 +122,8 @@
         var checkIcon = indicator ? indicator.querySelector('svg') : null;
 
         if (isChecked) {
-            card.classList.remove('bg-white', 'text-[#0A2A50]', 'border-slate-300', 'shadow-2xs');
-            card.classList.add('bg-[#0A2A50]', 'text-white', 'border-[#0A2A50]', 'shadow-xs');
+            card.classList.remove('bg-white', 'text-[#0A2A50]', 'border-slate-300', 'shadow-2xs', 'hover:border-[#1B5FA8]', 'hover:bg-sky-50');
+            card.classList.add('bg-[#0A2A50]', 'text-white', 'border-[#0A2A50]', 'shadow-xs', 'hover:shadow-md');
             if (indicator) {
                 indicator.classList.remove('border-2', 'border-slate-300', 'bg-white');
                 indicator.classList.add('bg-sky-400', 'text-[#0A2A50]');
@@ -108,7 +134,7 @@
             }
         } else {
             card.classList.remove('bg-[#0A2A50]', 'text-white', 'border-[#0A2A50]', 'shadow-xs');
-            card.classList.add('bg-white', 'text-[#0A2A50]', 'border-slate-300', 'shadow-2xs');
+            card.classList.add('bg-white', 'text-[#0A2A50]', 'border-slate-300', 'shadow-2xs', 'hover:border-[#1B5FA8]', 'hover:bg-sky-50', 'hover:shadow-md');
             if (indicator) {
                 indicator.classList.remove('bg-sky-400', 'text-[#0A2A50]');
                 indicator.classList.add('border-2', 'border-slate-300', 'bg-white');
@@ -130,8 +156,8 @@
         var badge = allCategoriesBtn.querySelector('.all-badge');
 
         if (isActive) {
-            allCategoriesBtn.classList.remove('bg-white', 'text-[#0A2A50]', 'border-slate-300', 'shadow-2xs');
-            allCategoriesBtn.classList.add('bg-[#0A2A50]', 'text-white', 'border-[#0A2A50]', 'shadow-xs');
+            allCategoriesBtn.classList.remove('bg-white', 'text-[#0A2A50]', 'border-slate-300', 'shadow-2xs', 'hover:border-[#1B5FA8]', 'hover:bg-sky-50');
+            allCategoriesBtn.classList.add('bg-[#0A2A50]', 'text-white', 'border-[#0A2A50]', 'shadow-xs', 'hover:shadow-md');
             if (indicator) {
                 indicator.classList.remove('border-2', 'border-slate-300', 'bg-white');
                 indicator.classList.add('bg-sky-400', 'text-[#0A2A50]');
@@ -146,7 +172,7 @@
             }
         } else {
             allCategoriesBtn.classList.remove('bg-[#0A2A50]', 'text-white', 'border-[#0A2A50]', 'shadow-xs');
-            allCategoriesBtn.classList.add('bg-white', 'text-[#0A2A50]', 'border-slate-300', 'shadow-2xs');
+            allCategoriesBtn.classList.add('bg-white', 'text-[#0A2A50]', 'border-slate-300', 'shadow-2xs', 'hover:border-[#1B5FA8]', 'hover:bg-sky-50', 'hover:shadow-md');
             if (indicator) {
                 indicator.classList.remove('bg-sky-400', 'text-[#0A2A50]');
                 indicator.classList.add('border-2', 'border-slate-300', 'bg-white');
@@ -241,6 +267,30 @@
         window.addEventListener('keydown', function (e) {
             if (e.key === 'Escape' && drawer && !drawer.hidden) {
                 closeDrawer();
+                return;
+            }
+
+            if (e.key === 'Tab' && drawer && !drawer.hidden && panel) {
+                var focusableElements = Array.prototype.slice.call(panel.querySelectorAll(focusableSelector))
+                    .filter(function (element) {
+                        return element.offsetParent !== null;
+                    });
+
+                if (focusableElements.length === 0) {
+                    e.preventDefault();
+                    return;
+                }
+
+                var firstElement = focusableElements[0];
+                var lastElement = focusableElements[focusableElements.length - 1];
+
+                if (e.shiftKey && document.activeElement === firstElement) {
+                    e.preventDefault();
+                    lastElement.focus();
+                } else if (!e.shiftKey && document.activeElement === lastElement) {
+                    e.preventDefault();
+                    firstElement.focus();
+                }
             }
         });
 
@@ -273,4 +323,6 @@
     } else {
         initListeners();
     }
+
+    setTriggersExpanded(false);
 })(window, document);
