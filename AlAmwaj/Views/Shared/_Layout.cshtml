@@ -24,8 +24,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0A2A50" />
     <title>@pageTitle</title>
-    <link rel="icon" type="image/webp" href="~/images/al-amwaj-logo.webp" asp-append-version="true" />
-    <link rel="apple-touch-icon" href="~/images/al-amwaj-logo.webp" />
+    <link rel="icon" type="image/webp" href="~/images/al-amwaj-logo-64-v1.webp" />
+    <link rel="apple-touch-icon" href="~/images/al-amwaj-logo-192-v1.webp" />
+    <link rel="preload" href="~/fonts/cairo-v31-arabic-variable.woff2" as="font" type="font/woff2" crossorigin />
+    @await RenderSectionAsync("ResourceHints", required: false)
     <link rel="stylesheet" href="~/css/tailwind.css" asp-append-version="true" />
     @await RenderSectionAsync("PageStyles", required: false)
 </head>
