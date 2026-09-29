@@ -154,15 +154,6 @@ body.mobile-drawer-open {
     transform: scale(0.96);
 }
 
-/* Add to Cart Feedback Active State */
-[data-cart-feedback-active="true"] [data-add-to-order-label] {
-    opacity: 0 !important;
-}
-
-[data-cart-feedback-active="true"] [data-add-to-order-success] {
-    opacity: 1 !important;
-}
-
 /* ==========================================================================
    4. Ambient Deep Ocean Backdrops
    ========================================================================== */

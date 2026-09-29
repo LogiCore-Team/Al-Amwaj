@@ -15,8 +15,8 @@
 
     var hasContactInfo = hasWhatsApp || hasLandline;
 
-    const string devMessage = "السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ";
-    var devWhatsAppUrl = $"https://wa.me/967775458250?text={Uri.EscapeDataString(devMessage)}";
+    var storeInquiryWhatsAppUrl = StorefrontWhatsAppLinkBuilder.BuildStoreInquiry(rawWhatsApp);
+    var devWhatsAppUrl = StorefrontWhatsAppLinkBuilder.BuildDeveloperContact();
 }
 
 <footer class="border-t border-sky-900/40 bg-[#05182F] text-white">
@@ -37,6 +37,20 @@
                 <div>
                     <h2 class="text-base sm:text-lg font-extrabold text-white">محلات الأمواج لمعدات الصيد البحري</h2>
                     <p class="text-xs text-slate-300">وجهتكم الأولى لأجود أدوات ومستلزمات الصيد الأصلية وتجهيز المراكب والرحلات.</p>
+                    <div class="mt-2 flex justify-center sm:justify-start">
+                        <a class="inline-flex min-w-0 items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-bold text-sky-300 transition-colors hover:border-sky-400 hover:text-white active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                           href="https://maps.app.goo.gl/cSgMHjchcKYqvcyL7"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           title="فتح موقع المتجر في خرائط Google"
+                           aria-label="موقع المتجر على الخريطة - يفتح في نافذة جديدة">
+                            <svg class="h-3.5 w-3.5 shrink-0 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z" />
+                                <circle cx="12" cy="10" r="3" />
+                            </svg>
+                            <span>موقع المتجر على الخريطة</span>
+                        </a>
+                    </div>
                 </div>
             </div>
 
@@ -65,7 +79,7 @@
                         @if (hasWhatsApp)
                         {
                             <a class="inline-flex items-center gap-1.5 font-bold text-emerald-400 hover:text-white transition-colors bg-white/5 border border-white/10 px-3 py-1.5 rounded-xl hover:border-emerald-400 active:scale-95"
-                               href="https://wa.me/@whatsAppDigits"
+                               href="@storeInquiryWhatsAppUrl"
                                target="_blank"
                                rel="noopener noreferrer"
                                title="التواصل الفوري عبر واتساب">

@@ -1,0 +1,53 @@
+@model AlAmwaj.Core.Entities.Product
+@{
+    var variant = ViewData["PriceDisplayVariant"]?.ToString() ?? "card";
+    var showSavings = ViewData["PriceDisplayShowSavings"] as bool? ?? false;
+    var originalPrice = Model.SaudiPrice;
+    var currentPrice = Math.Max(0m, originalPrice - Model.DiscountAmount);
+    var hasDiscount = Model.HasPromotion && currentPrice < originalPrice;
+    var currentText = currentPrice.ToYaqutAmount();
+    var originalText = originalPrice.ToYaqutAmount();
+    var savingsText = (originalPrice - currentPrice).ToYaqutAmount();
+    var currencyName = CurrencyHelper.GetNameAr(CurrencyHelper.CurrencySaudiRiyal);
+    var containerClass = variant == "details"
+        ? "flex flex-wrap items-baseline gap-2.5 sm:gap-3"
+        : variant == "compact"
+            ? "flex flex-wrap items-baseline justify-center gap-1.5 text-center"
+            : "flex flex-wrap items-baseline justify-center gap-1.5 text-center mt-0.5";
+    var amountClass = variant == "details"
+        ? "text-3xl sm:text-4xl font-black tracking-tight"
+        : variant == "compact"
+            ? "text-sm font-extrabold"
+            : "text-base sm:text-lg font-extrabold";
+    var currencyClass = variant == "details"
+        ? "text-base sm:text-lg font-black"
+        : "text-xs font-bold";
+    var colorClass = hasDiscount ? "text-[#D93025]" : variant == "details" ? "text-[#1B5FA8]" : "text-[#0A2A50]";
+}
+<div class="@containerClass"
+     data-price-display
+     data-price-variant="@variant"
+     aria-label="السعر: @currentText @currencyName">
+    <span class="inline-flex items-baseline gap-1 @colorClass">
+        <data class="@amountClass" value="@currentPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+            <bdi>@currentText</bdi>
+        </data>
+        <span class="@currencyClass" data-price-currency>ر.س</span>
+    </span>
+    @if (hasDiscount)
+    {
+        <del class="text-xs sm:text-sm font-semibold text-slate-400">
+            <bdi>@originalText</bdi> <span>ر.س</span>
+        </del>
+        @if (showSavings)
+        {
+            <span class="inline-flex items-center rounded-lg bg-[#D93025] px-2.5 py-0.5 text-xs font-black text-white shadow-2xs">
+                وفر @savingsText ر.س
+            </span>
+        }
+    }
+    else if (variant == "details")
+    {
+        <span class="text-xs font-bold text-slate-400">/ للقطعة</span>
+    }
+</div>
