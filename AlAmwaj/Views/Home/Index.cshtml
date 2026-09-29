@@ -9,6 +9,11 @@
     <link rel="stylesheet" href="~/css/pages/home.css" asp-append-version="true" />
 }
 
+@section ResourceHints {
+    <link rel="preload" href="~/images/hero-banner-mobile-v1.webp" as="image" type="image/webp" media="(max-width: 639px)" fetchpriority="high" />
+    <link rel="preload" href="~/images/hero-banner.webp" asp-append-version="true" as="image" type="image/webp" media="(min-width: 640px)" fetchpriority="high" />
+}
+
 @{
     var rawHeroText = Model.StoreSettings?.HeroMarketingText;
     var isPerfumeText = string.IsNullOrWhiteSpace(rawHeroText) || rawHeroText.Contains("عطور") || rawHeroText.Contains("الروائح") || rawHeroText.Contains("رشة");
@@ -90,7 +95,14 @@
 
                     <!-- Background Picture / WebP Image -->
                     <picture>
-                        <source srcset="@slide.ImageSrc" type="image/webp" />
+                        @if (isActive)
+                        {
+                            <source media="(max-width: 639px)"
+                                    srcset="@Url.Content("~/images/hero-banner-mobile-v1.webp")"
+                                    type="image/webp"
+                                    width="640"
+                                    height="357" />
+                        }
                         <img class="hero-slide-img absolute inset-0 h-full w-full object-cover object-center"
                              src="@slide.ImageSrc"
                              asp-append-version="true"
@@ -98,8 +110,8 @@
                              loading="@(isActive ? "eager" : "lazy")"
                              fetchpriority="@(isActive ? "high" : "low")"
                              decoding="async"
-                             width="1920"
-                             height="1080" />
+                             width="1376"
+                             height="768" />
                     </picture>
 
                     <!-- Cinematic Directional Gradient Overlay (Responsive for Mobile & Desktop) -->
@@ -264,7 +276,7 @@
                             Uri.TryCreate(categoryImagePath, UriKind.Absolute, out var categoryImageUri) &&
                             (categoryImageUri.Scheme == Uri.UriSchemeHttp || categoryImageUri.Scheme == Uri.UriSchemeHttps);
                         var categoryImageUrl = !hasCategoryImage
-                            ? Url.Content("~/images/al-amwaj-logo.webp")
+                            ? Url.Content("~/images/al-amwaj-logo-192-v1.webp")
                             : isAbsoluteCategoryImage || categoryImagePath!.StartsWith('/')
                                 ? categoryImagePath
                                 : Url.Content("~/" + categoryImagePath.TrimStart('/'));
@@ -284,7 +296,7 @@
                                          loading="lazy"
                                          decoding="async"
                                          data-home-category-image
-                                         data-fallback-src="@Url.Content("~/images/al-amwaj-logo.webp")" />
+                                         data-fallback-src="@Url.Content("~/images/al-amwaj-logo-192-v1.webp")" />
                                 </div>
                                 <div class="p-2.5 sm:p-3 text-center flex-1 flex items-center justify-center min-h-[2.75rem]">
                                     <span class="line-clamp-2 text-xs sm:text-sm font-bold text-[#0A2A50] transition-colors duration-200 group-hover:text-[#1B5FA8] leading-snug">
