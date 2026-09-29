@@ -1,8 +1,10 @@
 @model AlAmwaj.Presentation.ViewModels.Storefront.HomeIndexViewModel
+@inject AlAmwaj.Core.Capabilities.ICapabilityEvaluator CapabilityEvaluator
 @{
     ViewData["Title"] = "محلات الأمواج | معدات الصيد والرحلات البحرية";
 
     var wholesaleWhatsAppUrl = StorefrontWhatsAppLinkBuilder.BuildWholesaleContact(Model.StoreSettings?.WhatsAppNumber);
+    var categoryImagesEnabled = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.CategoryImages);
 }
 
 @section PageStyles {
@@ -271,7 +273,7 @@
                     @foreach (var category in visibleCategories)
                     {
                         var categoryImagePath = category.Imageurl?.Trim();
-                        var hasCategoryImage = !string.IsNullOrWhiteSpace(categoryImagePath);
+                        var hasCategoryImage = categoryImagesEnabled && !string.IsNullOrWhiteSpace(categoryImagePath);
                         var isAbsoluteCategoryImage = hasCategoryImage &&
                             Uri.TryCreate(categoryImagePath, UriKind.Absolute, out var categoryImageUri) &&
                             (categoryImageUri.Scheme == Uri.UriSchemeHttp || categoryImageUri.Scheme == Uri.UriSchemeHttps);
