@@ -12,7 +12,8 @@ namespace AlAmwaj.Application.Services{
         string? TwitterLink,
         string? TikTokLink,
         string? StoreLogoUrl = null,
-        string? StoreName = null);
+        string? StoreName = null,
+        string? StoreDescription = null);
 
     public sealed record PaymentMethodPresentation(
         string StoredType,
@@ -536,7 +537,8 @@ namespace AlAmwaj.Application.Services{
             settings.TwitterLink,
             settings.TikTokLink,
             settings.StoreLogoUrl,
-            settings.StoreName);
+            settings.StoreName,
+            settings.StoreDescription);
 
         private static StoreSettings CloneSettings(StoreSettings settings) => new()
         {

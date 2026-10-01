@@ -41,6 +41,7 @@
         { "name", "أبجدياً" }
     };
     var currentSortLabel = sortLabels.GetValueOrDefault(currentSort, "الأحدث");
+    var currencySymbol = CurrencyHelper.GetActiveCurrencySymbol();
 }
 
 <!-- Compact Smart Header / Inline Breadcrumb & Title Bar -->
@@ -234,7 +235,7 @@
 
                         <a href="@priceUrl"
                            class="group inline-flex items-center gap-1.5 rounded-xl bg-sky-50 border border-sky-200/90 px-3 py-1 font-bold text-[#1B5FA8] hover:bg-sky-100 hover:border-sky-300 transition-all shadow-2xs">
-                            <span>السعر: @(Model.Request.MinPrice?.ToString() ?? "0") - @(Model.Request.MaxPrice?.ToString() ?? "∞") ر.س</span>
+                            <span>السعر: @(Model.Request.MinPrice?.ToString() ?? "0") - @(Model.Request.MaxPrice?.ToString() ?? "∞") @currencySymbol</span>
                             <span class="flex h-4 w-4 items-center justify-center rounded-full bg-sky-200/60 text-[#1B5FA8] group-hover:bg-[#1B5FA8] group-hover:text-white transition-colors">
                                 <svg class="h-2.5 w-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                             </span>

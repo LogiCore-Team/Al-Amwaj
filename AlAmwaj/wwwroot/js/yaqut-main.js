@@ -666,10 +666,11 @@
             return '\u2014';
         }
 
+        var sym = (window.AlAmwajStoreSettings && window.AlAmwajStoreSettings.currencySymbol) || 'ر.س';
         return new Intl.NumberFormat('en-US', {
             minimumFractionDigits: 0,
             maximumFractionDigits: 2
-        }).format(num) + ' ر.س';
+        }).format(num) + ' ' + sym;
     };
 
     /* ═══ GLOBAL DIALOG HELPER ═══ */

@@ -2,6 +2,9 @@
      Al-Amwaj Marine Storefront — Wishlist Slide-Over Drawer
      Brand Palette: #0A2A50 (Navy), #1B5FA8 (Ocean Blue), #F6F9FC (Surface)
      ========================================================================= -->
+@{
+    var currencySymbol = CurrencyHelper.GetActiveCurrencySymbol();
+}
 <div class="fixed inset-0 z-[70]"
      data-wishlist-layer
      hidden>
@@ -153,7 +156,7 @@
                 <div class="min-w-0 flex-1">
                     <h3 class="text-xs sm:text-sm font-bold text-[#0A2A50] line-clamp-1" data-wishlist-item-name></h3>
                     <div class="mt-1 flex items-baseline gap-1 text-xs text-slate-500">
-                        <span data-wishlist-item-price class="font-extrabold text-[#0A2A50]">0 ر.س</span>
+                        <span data-wishlist-item-price class="font-extrabold text-[#0A2A50]">0 @currencySymbol</span>
                     </div>
 
                     <!-- Actions: Add to Cart (Bridge) & Remove -->

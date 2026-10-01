@@ -95,17 +95,19 @@
             ''
         ];
 
+        var sym = (window.AlAmwajStoreSettings && window.AlAmwajStoreSettings.currencySymbol) || 'ر.س';
+
         clean.items.forEach(function (item) {
             var line = '- ' + item.name + ' × ' + item.quantity;
             if (item.price > 0) {
-                line += ' — سعر الوحدة: ' + formatAmount(item.price) + ' ر.س';
-                line += ' — الإجمالي: ' + formatAmount(item.price * item.quantity) + ' ر.س';
+                line += ' — سعر الوحدة: ' + formatAmount(item.price) + ' ' + sym;
+                line += ' — الإجمالي: ' + formatAmount(item.price * item.quantity) + ' ' + sym;
             }
             lines.push(line);
         });
 
         var total = totalPrice(clean);
-        if (total > 0) lines.push('', 'الإجمالي: ' + formatAmount(total) + ' ر.س');
+        if (total > 0) lines.push('', 'الإجمالي: ' + formatAmount(total) + ' ' + sym);
         lines.push('', 'أرجو تأكيد توفر المنتجات وإتمام الطلب.');
         return lines.join('\n');
     }

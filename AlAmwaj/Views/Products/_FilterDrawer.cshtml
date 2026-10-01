@@ -14,6 +14,8 @@
                              (Model.Request.MinPrice.HasValue || Model.Request.MaxPrice.HasValue ? 1 : 0) +
                              (!string.IsNullOrEmpty(currentSort) && currentSort != "newest" ? 1 : 0);
     var isAllCatsActive = selectedCatIds.Count == 0;
+    var currencySymbol = CurrencyHelper.GetActiveCurrencySymbol();
+    var currencyName = CurrencyHelper.GetNameAr();
 }
 
 <!-- Slide-Over Filter Drawer / Modal Layer -->
@@ -208,7 +210,7 @@
                             <legend class="block text-xs font-black uppercase tracking-wider text-[#0A2A50]">
                                 نطاق السعر
                             </legend>
-                            <span class="text-[11px] font-semibold text-slate-400">بالريال السعودي (ر.س)</span>
+                            <span class="text-[11px] font-semibold text-slate-400">بـ@currencyName (@currencySymbol)</span>
                         </div>
 
                         <!-- Price Inputs Side by Side -->
@@ -219,7 +221,7 @@
                                 <div class="flex min-w-0 items-center justify-between gap-1">
                                     <input type="number" id="filter-min-price" name="minPrice" value="@minPrice" placeholder="0" min="0" step="0.01" inputmode="decimal" autocomplete="off"
                                            class="min-w-0 w-full bg-transparent text-sm font-black text-[#0A2A50] placeholder-slate-300 focus:outline-none" />
-                                    <span class="text-xs font-bold text-slate-400 shrink-0 select-none">ر.س</span>
+                                    <span class="text-xs font-bold text-slate-400 shrink-0 select-none">@currencySymbol</span>
                                 </div>
                             </div>
 
@@ -229,7 +231,7 @@
                                 <div class="flex min-w-0 items-center justify-between gap-1">
                                     <input type="number" id="filter-max-price" name="maxPrice" value="@maxPrice" placeholder="الأعلى" min="0" step="0.01" inputmode="decimal" autocomplete="off"
                                            class="min-w-0 w-full bg-transparent text-sm font-black text-[#0A2A50] placeholder-slate-300 focus:outline-none" />
-                                    <span class="text-xs font-bold text-slate-400 shrink-0 select-none">ر.س</span>
+                                    <span class="text-xs font-bold text-slate-400 shrink-0 select-none">@currencySymbol</span>
                                 </div>
                             </div>
                         </div>
@@ -238,19 +240,19 @@
                         <div class="flex flex-wrap gap-1.5 pt-0.5" data-price-presets>
                             <button type="button" data-min="0" data-max="100"
                                     class="rounded-xl border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-[#0A2A50] hover:border-[#1B5FA8] hover:text-[#1B5FA8] hover:bg-sky-50 active:scale-95 transition-all shadow-2xs">
-                                أقل من 100 ر.س
+                                أقل من 100 @currencySymbol
                             </button>
                             <button type="button" data-min="100" data-max="300"
                                     class="rounded-xl border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-[#0A2A50] hover:border-[#1B5FA8] hover:text-[#1B5FA8] hover:bg-sky-50 active:scale-95 transition-all shadow-2xs">
-                                100 - 300 ر.س
+                                100 - 300 @currencySymbol
                             </button>
                             <button type="button" data-min="300" data-max="600"
                                     class="rounded-xl border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-[#0A2A50] hover:border-[#1B5FA8] hover:text-[#1B5FA8] hover:bg-sky-50 active:scale-95 transition-all shadow-2xs">
-                                300 - 600 ر.س
+                                300 - 600 @currencySymbol
                             </button>
                             <button type="button" data-min="600" data-max=""
                                     class="rounded-xl border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-[#0A2A50] hover:border-[#1B5FA8] hover:text-[#1B5FA8] hover:bg-sky-50 active:scale-95 transition-all shadow-2xs">
-                                أكثر من 600 ر.س
+                                أكثر من 600 @currencySymbol
                             </button>
                         </div>
                     </fieldset>

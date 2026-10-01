@@ -2,10 +2,12 @@
 @{
     var cartStoreSettings = await StoreSettingsService.GetSettingsAsync();
     var cartWhatsApp = string.Concat((cartStoreSettings?.WhatsAppNumber ?? string.Empty).Where(char.IsDigit));
+    var currencySymbol = CurrencyHelper.GetActiveCurrencySymbol();
 }
 <div class="fixed inset-0 z-[70]"
      data-cart-layer
      data-cart-whatsapp-number="@cartWhatsApp"
+     data-cart-currency-symbol="@currencySymbol"
      hidden>
     <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-xs opacity-0 transition-opacity duration-200 data-[open=true]:opacity-100"
          data-cart-backdrop
@@ -79,7 +81,7 @@
                 <span class="text-sm font-semibold text-slate-600">المجموع الكلي:</span>
                 <span class="inline-flex items-baseline gap-1 text-[#0A2A50]" data-price-display data-price-variant="cart-total">
                     <bdi class="text-xl font-black" data-cart-total-amount>0</bdi>
-                    <span class="text-xs font-bold" data-price-currency>ر.س</span>
+                    <span class="text-xs font-bold" data-price-currency>@currencySymbol</span>
                 </span>
             </div>
 
@@ -158,7 +160,7 @@
                     <div class="mt-1 flex items-baseline gap-1 text-xs text-slate-500">
                         <span class="inline-flex items-baseline gap-1 font-extrabold text-[#0A2A50]" data-price-display data-price-variant="cart-item">
                             <bdi data-cart-item-unit-amount>0</bdi>
-                            <span class="text-[11px] font-bold" data-price-currency>ر.س</span>
+                            <span class="text-[11px] font-bold" data-price-currency>@currencySymbol</span>
                         </span>
                         <span class="text-[11px] text-slate-400">للقطعة</span>
                     </div>
@@ -189,7 +191,7 @@
                         <div class="flex items-center gap-3">
                             <span class="inline-flex items-baseline gap-1 text-xs font-bold text-[#1B5FA8]" data-price-display data-price-variant="cart-line-total">
                                 <bdi data-cart-item-total-amount>0</bdi>
-                                <span class="text-[11px]" data-price-currency>ر.س</span>
+                                <span class="text-[11px]" data-price-currency>@currencySymbol</span>
                             </span>
                             <button class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-[#D93025] active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D93025]"
                                     type="button"
