@@ -21,6 +21,9 @@
         ? (footerSettings.StoreLogoUrl.StartsWith('/') ? Url.Content("~" + footerSettings.StoreLogoUrl) : footerSettings.StoreLogoUrl)
         : Url.Content("~/images/al-amwaj-logo-192-v1.webp");
     var storeName = !string.IsNullOrWhiteSpace(footerSettings?.StoreName) ? footerSettings.StoreName : "محلات الأمواج لمعدات الصيد البحرية";
+    var storeDescription = !string.IsNullOrWhiteSpace(footerSettings?.StoreDescription)
+        ? footerSettings.StoreDescription
+        : "وجهتكم الأولى لأجود أدوات ومستلزمات الصيد الأصلية وتجهيز المراكب والرحلات.";
 }
 
 <footer class="border-t border-sky-900/40 bg-[#05182F] text-white">
@@ -40,8 +43,8 @@
                      loading="lazy"
                      decoding="async" />
                 <div>
-                    <h2 class="text-base sm:text-lg font-extrabold text-white">محلات الأمواج لمعدات الصيد البحرية</h2>
-                    <p class="mt-1 sm:mt-2 text-xs sm:text-sm text-slate-300/90 leading-relaxed text-balance">وجهتكم الأولى لأجود أدوات ومستلزمات الصيد الأصلية وتجهيز&nbsp;المراكب&nbsp;والرحلات.</p>
+                    <h2 class="text-base sm:text-lg font-extrabold text-white">@storeName</h2>
+                    <p class="mt-1 sm:mt-2 text-xs sm:text-sm text-slate-300/90 leading-relaxed text-balance">@storeDescription</p>
                     <div class="mt-2 sm:mt-2 flex flex-wrap items-center justify-center sm:justify-start gap-2 text-xs sm:text-sm text-slate-300" dir="rtl">
                         <div class="inline-flex items-center gap-1.5">
                             <svg class="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

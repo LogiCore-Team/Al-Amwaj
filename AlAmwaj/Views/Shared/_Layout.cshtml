@@ -1,6 +1,8 @@
+@inject AlAmwaj.Application.Services.StoreSettingsService StoreSettingsService
 @{
+    var layoutSettings = await StoreSettingsService.GetFooterSettingsAsync();
     var rawTitle = ViewData["Title"]?.ToString()?.Trim();
-    const string brandName = "محلات الأمواج";
+    var brandName = !string.IsNullOrWhiteSpace(layoutSettings?.StoreName) ? layoutSettings.StoreName : "محلات الأمواج";
     const string defaultTagline = "معدات الصيد والرحلات البحرية";
 
     string pageTitle;
