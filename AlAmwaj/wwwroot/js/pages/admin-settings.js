@@ -284,11 +284,56 @@
             });
         }
 
-        // Upload Trigger
+        // Upload Trigger & Drag-and-Drop on Canvas
         if (uploadTrigger) {
             uploadTrigger.addEventListener('click', (e) => {
                 e.preventDefault();
                 getFileInput(activeSlideIndex)?.click();
+            });
+        }
+
+        const heroCanvas = heroEditor.querySelector('[data-hero-canvas]');
+        if (heroCanvas) {
+            ['dragenter', 'dragover'].forEach((eventName) => {
+                heroCanvas.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    heroCanvas.classList.add('is-dragover');
+                });
+            });
+
+            ['dragleave', 'drop'].forEach((eventName) => {
+                heroCanvas.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    heroCanvas.classList.remove('is-dragover');
+                });
+            });
+
+            heroCanvas.addEventListener('drop', (e) => {
+                const files = e.dataTransfer?.files;
+                if (files && files.length > 0) {
+                    const file = files[0];
+                    if (file.type.startsWith('image/') || /\.(jpe?g|png|webp)$/i.test(file.name)) {
+                        const fileInput = getFileInput(activeSlideIndex);
+                        if (fileInput) {
+                            try {
+                                const dt = new DataTransfer();
+                                dt.items.add(file);
+                                fileInput.files = dt.files;
+                                fileInput.dispatchEvent(new Event('change', { bubbles: true }));
+                            } catch (_) {
+                                const reader = new FileReader();
+                                reader.onload = (ev) => {
+                                    slideFilePreviews[activeSlideIndex] = ev.target.result;
+                                    if (bgImg) bgImg.src = ev.target.result;
+                                    syncDirtyState();
+                                };
+                                reader.readAsDataURL(file);
+                            }
+                        }
+                    }
+                }
             });
         }
 

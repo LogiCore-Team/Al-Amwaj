@@ -702,6 +702,12 @@
     min-height: 340px;
     display: flex;
     align-items: center;
+    transition: outline 0.2s ease;
+}
+
+.hero-live-canvas.is-dragover {
+    outline: 3px dashed #38bdf8;
+    outline-offset: -6px;
 }
 
 @media (min-width: 640px) {
