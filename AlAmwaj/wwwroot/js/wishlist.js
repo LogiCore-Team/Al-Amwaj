@@ -226,7 +226,8 @@
             if (removeBtn) removeBtn.setAttribute('data-id', item.id);
 
             if (nameEl) nameEl.textContent = item.name || ('منتج رقم #' + item.id);
-            if (priceEl) priceEl.textContent = (item.price ? Number(item.price).toLocaleString('en-US') : '0') + ' ر.س';
+            var sym = (window.AlAmwajStoreSettings && window.AlAmwajStoreSettings.currencySymbol) || 'ر.س';
+            if (priceEl) priceEl.textContent = (item.price ? Number(item.price).toLocaleString('en-US') : '0') + ' ' + sym;
 
             if (item.hasImage && item.imageUrl && img) {
                 img.src = item.imageUrl;

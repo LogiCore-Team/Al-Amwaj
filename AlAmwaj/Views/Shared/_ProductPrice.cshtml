@@ -8,7 +8,8 @@
     var currentText = currentPrice.ToYaqutAmount();
     var originalText = originalPrice.ToYaqutAmount();
     var savingsText = (originalPrice - currentPrice).ToYaqutAmount();
-    var currencyName = CurrencyHelper.GetNameAr(CurrencyHelper.CurrencySaudiRiyal);
+    var currencySymbol = CurrencyHelper.GetActiveCurrencySymbol();
+    var currencyName = CurrencyHelper.GetNameAr();
     var containerClass = variant == "details"
         ? "flex flex-wrap items-baseline gap-2.5 sm:gap-3"
         : variant == "compact"
@@ -32,17 +33,17 @@
         <data class="@amountClass" value="@currentPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)">
             <bdi>@currentText</bdi>
         </data>
-        <span class="@currencyClass" data-price-currency>ر.س</span>
+        <span class="@currencyClass" data-price-currency>@currencySymbol</span>
     </span>
     @if (hasDiscount)
     {
         <del class="text-xs sm:text-sm font-semibold text-slate-400">
-            <bdi>@originalText</bdi> <span>ر.س</span>
+            <bdi>@originalText</bdi> <span>@currencySymbol</span>
         </del>
         @if (showSavings)
         {
             <span class="inline-flex items-center rounded-lg bg-[#D93025] px-2.5 py-0.5 text-xs font-black text-white shadow-2xs">
-                وفر @savingsText ر.س
+                وفر @savingsText @currencySymbol
             </span>
         }
     }

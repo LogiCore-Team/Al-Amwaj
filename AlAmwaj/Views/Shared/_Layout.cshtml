@@ -42,6 +42,11 @@
     <partial name="_Cart" />
     <partial name="_Wishlist" />
     <!-- Scripts -->
+    <script>
+        window.AlAmwajStoreSettings = window.AlAmwajStoreSettings || {};
+        window.AlAmwajStoreSettings.currencySymbol = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(CurrencyHelper.GetActiveCurrencySymbol()));
+        window.AlAmwajStoreSettings.currencyName = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(CurrencyHelper.GetNameAr()));
+    </script>
     <script src="~/js/page-loader.js" asp-append-version="true"></script>
     <script src="~/js/components/cart-state.js" asp-append-version="true" defer></script>
     <script src="~/js/components/cart-ui.js" asp-append-version="true" defer></script>
