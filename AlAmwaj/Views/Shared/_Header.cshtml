@@ -14,6 +14,10 @@
     var digitsOnly = string.Concat((rawPhone ?? string.Empty).Where(char.IsDigit));
     var wholesaleWhatsAppUrl = StorefrontWhatsAppLinkBuilder.BuildWholesaleContact(rawPhone);
     var directWhatsAppUrl = StorefrontWhatsAppLinkBuilder.BuildStoreInquiry(rawPhone);
+    var storeLogoUrl = !string.IsNullOrWhiteSpace(footerSettings?.StoreLogoUrl)
+        ? (footerSettings.StoreLogoUrl.StartsWith('/') ? Url.Content("~" + footerSettings.StoreLogoUrl) : footerSettings.StoreLogoUrl)
+        : Url.Content("~/images/al-amwaj-logo-64-v1.webp");
+    var storeName = !string.IsNullOrWhiteSpace(footerSettings?.StoreName) ? footerSettings.StoreName : "محلات الأمواج";
 }
 
 <!-- 1. Sticky Announcement Bar (Mobile-Fit & Zero Truncation) -->
@@ -70,9 +74,9 @@
                asp-action="Index"
                aria-label="العودة إلى الصفحة الرئيسية">
                 <img class="h-8 w-8 sm:h-11 sm:w-11 lg:h-12 lg:w-12 object-contain shrink-0"
-                     src="~/images/al-amwaj-logo-64-v1.webp"
+                     src="@storeLogoUrl"
                      asp-append-version="true"
-                     alt="شعار محلات الأمواج"
+                     alt="شعار @storeName"
                      width="600"
                      height="600"
                      decoding="async" />

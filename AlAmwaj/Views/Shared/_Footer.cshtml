@@ -17,6 +17,10 @@
 
     var storeInquiryWhatsAppUrl = StorefrontWhatsAppLinkBuilder.BuildStoreInquiry(rawWhatsApp);
     var devWhatsAppUrl = StorefrontWhatsAppLinkBuilder.BuildDeveloperContact();
+    var storeLogoUrl = !string.IsNullOrWhiteSpace(footerSettings?.StoreLogoUrl)
+        ? (footerSettings.StoreLogoUrl.StartsWith('/') ? Url.Content("~" + footerSettings.StoreLogoUrl) : footerSettings.StoreLogoUrl)
+        : Url.Content("~/images/al-amwaj-logo-192-v1.webp");
+    var storeName = !string.IsNullOrWhiteSpace(footerSettings?.StoreName) ? footerSettings.StoreName : "محلات الأمواج لمعدات الصيد البحرية";
 }
 
 <footer class="border-t border-sky-900/40 bg-[#05182F] text-white">
@@ -28,9 +32,9 @@
             <!-- Store Identity -->
             <div class="flex flex-col sm:flex-row items-center gap-3">
                 <img class="h-11 w-11 footer-logo-desktop shrink-0 rounded-xl bg-white object-contain p-1.5 shadow-sm"
-                     src="~/images/al-amwaj-logo-192-v1.webp"
+                     src="@storeLogoUrl"
                      asp-append-version="true"
-                     alt="شعار محلات الأمواج"
+                     alt="شعار @storeName"
                      width="400"
                      height="400"
                      loading="lazy"

@@ -3,13 +3,16 @@ using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
 using AlAmwaj.Models;
 using AlAmwaj.Services.Caching;
+using AlAmwaj.Core.Entities;
 namespace AlAmwaj.Application.Services{
     public sealed record FooterSettings(
         string? WhatsAppNumber,
         string? LandlinePhone,
         string? InstagramLink,
         string? TwitterLink,
-        string? TikTokLink);
+        string? TikTokLink,
+        string? StoreLogoUrl = null,
+        string? StoreName = null);
 
     public sealed record PaymentMethodPresentation(
         string StoredType,
@@ -107,6 +110,19 @@ namespace AlAmwaj.Application.Services{
                     .ToListAsync();
                 ApplyPaymentMethods(settings, paymentMethods);
 
+                var heroSlides = await _context.Heroslides
+                    .AsNoTracking()
+                    .Where(s => s.Storesettingsid == settings.Id)
+                    .OrderBy(s => s.Displayorder)
+                    .ThenBy(s => s.Id)
+                    .ToListAsync();
+
+                if (heroSlides.Count == 0)
+                {
+                    heroSlides = await SeedInitialHeroSlidesAsync(settings.Id, settings.StoreName, settings.StoreDescription);
+                }
+                ApplyHeroSlides(settings, heroSlides);
+
                 CurrencyHelper.ActiveCurrencyCode = settings.CurrencyCode;
 
                 var cachedCopy = CloneSettings(settings);
@@ -173,6 +189,11 @@ namespace AlAmwaj.Application.Services{
                     await SyncAdditionalPaymentMethodsAsync(officialSettings.Id, settings.AdditionalPaymentMethods);
                 }
 
+                if (settings.HeroSlides.Count > 0)
+                {
+                    await SyncHeroSlidesAsync(officialSettings.Id, settings.HeroSlides);
+                }
+
                 await _context.SaveChangesAsync();
                 CurrencyHelper.ActiveCurrencyCode = settings.CurrencyCode;
                 InvalidateCache();
@@ -232,6 +253,23 @@ namespace AlAmwaj.Application.Services{
             settings.BinDowalAccountNumber = settings.BinDowalAccountNumber ?? string.Empty;
             settings.OtherPaymentName = NormalizePaymentName(settings.OtherPaymentName, "أخرى");
             settings.OtherPaymentInstructions = settings.OtherPaymentInstructions ?? string.Empty;
+
+            settings.HeroSlides ??= new();
+            foreach (var slide in settings.HeroSlides)
+            {
+                slide.TitleWhite = slide.TitleWhite?.Trim() ?? string.Empty;
+                slide.TitleAccent = slide.TitleAccent?.Trim();
+                slide.TitleAccentColor = string.IsNullOrWhiteSpace(slide.TitleAccentColor)
+                    ? "#38BDF8"
+                    : System.Text.RegularExpressions.Regex.IsMatch(slide.TitleAccentColor.Trim(), @"^#[0-9A-Fa-f]{3,8}$")
+                        ? slide.TitleAccentColor.Trim()
+                        : "#38BDF8";
+                slide.PillText = slide.PillText?.Trim();
+                slide.PillPulseColor = string.IsNullOrWhiteSpace(slide.PillPulseColor) ? "bg-emerald-400" : slide.PillPulseColor.Trim();
+                slide.Description = slide.Description?.Trim();
+                slide.CtaText = slide.CtaText?.Trim();
+                slide.CtaHref = slide.CtaHref?.Trim();
+            }
         }
 
         private static string NormalizePaymentName(string? name, string fallback)
@@ -496,7 +534,9 @@ namespace AlAmwaj.Application.Services{
             settings.LandlinePhone,
             settings.InstagramLink,
             settings.TwitterLink,
-            settings.TikTokLink);
+            settings.TikTokLink,
+            settings.StoreLogoUrl,
+            settings.StoreName);
 
         private static StoreSettings CloneSettings(StoreSettings settings) => new()
         {
@@ -516,6 +556,21 @@ namespace AlAmwaj.Application.Services{
             FeaturedCategoryId = settings.FeaturedCategoryId,
             HeroMarketingText = settings.HeroMarketingText,
             HeroMarketingDesc = settings.HeroMarketingDesc,
+            HeroSlides = (settings.HeroSlides ?? new()).Select(s => new HeroSlideSetting
+            {
+                Id = s.Id,
+                PillText = s.PillText,
+                PillPulseColor = s.PillPulseColor,
+                TitleWhite = s.TitleWhite,
+                TitleAccent = s.TitleAccent,
+                TitleAccentColor = s.TitleAccentColor,
+                Description = s.Description,
+                CtaText = s.CtaText,
+                CtaHref = s.CtaHref,
+                ImageUrl = s.ImageUrl,
+                IsActive = s.IsActive,
+                DisplayOrder = s.DisplayOrder
+            }).ToList(),
             OmqiPaymentName = settings.OmqiPaymentName,
             OmqiAccountName = settings.OmqiAccountName,
             OmqiAccountNumber = settings.OmqiAccountNumber,
@@ -614,6 +669,136 @@ namespace AlAmwaj.Application.Services{
                     IsActive = method.Isactive
                 })
                 .ToList();
+        }
+
+        private static void ApplyHeroSlides(StoreSettings settings, IReadOnlyCollection<Heroslide> heroSlides)
+        {
+            settings.HeroSlides = heroSlides
+                .OrderBy(s => s.Displayorder)
+                .ThenBy(s => s.Id)
+                .Select(s => new HeroSlideSetting
+                {
+                    Id = s.Id,
+                    PillText = s.Pilltext,
+                    PillPulseColor = s.Pillpulsecolor,
+                    TitleWhite = s.Titlewhite,
+                    TitleAccent = s.Titleaccent,
+                    TitleAccentColor = s.Titleaccentcolor,
+                    Description = s.Description,
+                    CtaText = s.Ctatext,
+                    CtaHref = s.Ctahref,
+                    ImageUrl = s.Imageurl,
+                    IsActive = s.Isactive,
+                    DisplayOrder = s.Displayorder
+                })
+                .ToList();
+        }
+
+        private async Task<List<Heroslide>> SeedInitialHeroSlidesAsync(int storeSettingsId, string storeName, string storeDescription)
+        {
+            var fallbackName = !string.IsNullOrWhiteSpace(storeName) ? storeName : "محلات الأمواج";
+            var fallbackDesc = !string.IsNullOrWhiteSpace(storeDescription) ? storeDescription : "وجهتكم المتكاملة لأجود قصبات وبكرات وخيوط الصيد الأصلية من أشهر الماركات العالمية بأسعار منافسة.";
+
+            var slides = new List<Heroslide>
+            {
+                new()
+                {
+                    Storesettingsid = storeSettingsId,
+                    Displayorder = 1,
+                    Isactive = true,
+                    Titlewhite = "عُدّة الصيد الاحترافية",
+                    Titleaccent = "بأعلى معايير الجودة والاعتمادية",
+                    Titleaccentcolor = "#38BDF8",
+                    Pilltext = $"{fallbackName} | تجهيز رحلات الصيد ومعدات المحترفين",
+                    Pillpulsecolor = "bg-emerald-400",
+                    Description = fallbackDesc,
+                    Ctatext = "استكشف المنتجات",
+                    Ctahref = "/Products",
+                    Imageurl = "/images/hero-banner.webp"
+                },
+                new()
+                {
+                    Storesettingsid = storeSettingsId,
+                    Displayorder = 2,
+                    Isactive = true,
+                    Titlewhite = "تشكيلة مختارة ومميزة",
+                    Titleaccent = "أصالة وجودة تدوم",
+                    Titleaccentcolor = "#38BDF8",
+                    Pilltext = "أقوى الماركات العالمية | وكالات أصلية معتمدة",
+                    Pillpulsecolor = "bg-sky-400",
+                    Description = "اكتشف باقة من أرقى معدات الصيد البحرية المختارة بعناية لتلبي احتياجات المحترفين والهواة.",
+                    Ctatext = "تصفح المنتجات",
+                    Ctahref = "/Products",
+                    Imageurl = "/images/hero-banner-2.webp"
+                },
+                new()
+                {
+                    Storesettingsid = storeSettingsId,
+                    Displayorder = 3,
+                    Isactive = true,
+                    Titlewhite = "تسوق بثقة وأمان",
+                    Titleaccent = "أفضل الأسعار وخدمة متميزة",
+                    Titleaccentcolor = "#34D399",
+                    Pilltext = "خدمة التوصيل السريع لجميع المناطق",
+                    Pillpulsecolor = "bg-emerald-400",
+                    Description = "نوفر لك تجربة تسوق سهلة ومريحة مع خيارات دفع متعددة ودعم متواصل لتجهيز رحلتك القادمة.",
+                    Ctatext = "تسوق الآن",
+                    Ctahref = "/Products",
+                    Imageurl = "/images/hero-banner-3.webp"
+                }
+            };
+
+            try
+            {
+                _context.Heroslides.AddRange(slides);
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to seed initial hero slides for store settings {SettingsId}.", storeSettingsId);
+            }
+
+            return slides;
+        }
+
+        private async Task SyncHeroSlidesAsync(int settingsId, List<HeroSlideSetting> postedSlides)
+        {
+            var existingSlides = await _context.Heroslides
+                .Where(s => s.Storesettingsid == settingsId)
+                .ToListAsync();
+
+            for (int i = 0; i < postedSlides.Count; i++)
+            {
+                var posted = postedSlides[i];
+                var existing = posted.Id > 0
+                    ? existingSlides.FirstOrDefault(s => s.Id == posted.Id)
+                    : existingSlides.FirstOrDefault(s => s.Displayorder == (i + 1));
+
+                if (existing == null)
+                {
+                    existing = new Heroslide
+                    {
+                        Storesettingsid = settingsId,
+                        Displayorder = posted.DisplayOrder > 0 ? posted.DisplayOrder : (i + 1)
+                    };
+                    _context.Heroslides.Add(existing);
+                }
+
+                existing.Pilltext = posted.PillText;
+                existing.Pillpulsecolor = posted.PillPulseColor;
+                existing.Titlewhite = string.IsNullOrWhiteSpace(posted.TitleWhite) ? "شريحة العرض" : posted.TitleWhite;
+                existing.Titleaccent = posted.TitleAccent;
+                existing.Titleaccentcolor = posted.TitleAccentColor;
+                existing.Description = posted.Description;
+                existing.Ctatext = posted.CtaText;
+                existing.Ctahref = posted.CtaHref;
+                if (!string.IsNullOrWhiteSpace(posted.ImageUrl))
+                {
+                    existing.Imageurl = posted.ImageUrl;
+                }
+                existing.Isactive = posted.IsActive;
+                existing.Displayorder = posted.DisplayOrder > 0 ? posted.DisplayOrder : (i + 1);
+            }
         }
 
         private static Paymentmethod? FindPaymentMethod(

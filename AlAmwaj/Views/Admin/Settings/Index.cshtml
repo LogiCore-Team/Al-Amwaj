@@ -42,7 +42,7 @@
         </div>
     </header>
 
-    <form asp-action="Index" method="post" asp-antiforgery="true" class="admin-settings__form" data-admin-settings-form>
+    <form asp-action="Index" method="post" enctype="multipart/form-data" asp-antiforgery="true" class="admin-settings__form" data-admin-settings-form>
         <input type="hidden" asp-for="Id" />
         <div asp-validation-summary="ModelOnly" class="admin-validation-summary admin-settings__validation" role="alert" tabindex="-1"></div>
 
@@ -75,6 +75,16 @@
                 <span class="admin-settings__tab-copy">
                     <strong>بيانات التواصل</strong>
                     <small>قناة الطلبات والمبيعات</small>
+                </span>
+            </button>
+            <button class="admin-settings__tab" type="button" role="tab" id="tab-hero-slides"
+                    data-settings-tab="hero-slides" aria-controls="panel-hero-slides" aria-selected="false" tabindex="-1">
+                <span class="admin-settings__tab-icon" aria-hidden="true">
+                    <svg focusable="false"><use href="@(iconSprite)#image"></use></svg>
+                </span>
+                <span class="admin-settings__tab-copy">
+                    <strong>شرائح الهيرو</strong>
+                    <small>البانر والصور والنصوص</small>
                 </span>
             </button>
         </nav>
@@ -129,12 +139,26 @@
                                      data-logo-preview data-logo-fallback="@Url.Content("~/images/al-amwaj-logo.webp")" />
                             </div>
 
-                            <div class="admin-field">
-                                <label asp-for="StoreLogoUrl" class="admin-field__label">رابط أو مسار الشعار</label>
-                                <input asp-for="StoreLogoUrl" class="admin-control admin-settings__ltr-control" dir="ltr"
-                                       autocomplete="url" aria-describedby="store-logo-help" data-logo-input />
+                            <!-- مسار الشعار الحالي كحقل مخفي يتم تحديثه تلقائياً عند الرفع -->
+                            <input type="hidden" asp-for="StoreLogoUrl" data-logo-input />
+
+                            <div class="admin-field admin-settings__logo-upload-box">
+                                <label for="store-logo-file" class="admin-settings__logo-dropzone" data-logo-dropzone>
+                                    <svg class="admin-settings__logo-upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                        <polyline points="17 8 12 3 7 8" />
+                                        <line x1="12" y1="3" x2="12" y2="15" />
+                                    </svg>
+                                    <span class="admin-settings__logo-upload-content">
+                                        <strong class="admin-settings__logo-upload-title">رفع شعار جديد</strong>
+                                        <small class="admin-settings__logo-upload-subtitle">انقر لاختيار ملف من جهازك</small>
+                                    </span>
+                                    <input type="file" id="store-logo-file" name="storeLogoFile"
+                                           accept="image/png,image/jpeg,image/webp"
+                                           class="admin-settings__file-hidden" data-logo-file-input />
+                                </label>
                                 <span asp-validation-for="StoreLogoUrl" class="admin-field__error"></span>
-                                <p id="store-logo-help" class="admin-field__help">استخدم مسار صورة موجودة داخل الموقع أو رابط صورة مباشر.</p>
+                                <p class="admin-field__help">يُفضّل PNG بخلفية شفافة (تتحول تلقائياً إلى صيغة WebP سريعة التحميل وتُحفظ بالسيرفر).</p>
                             </div>
                         </aside>
                     </div>
@@ -229,6 +253,199 @@
                                 <p>تُعرض هذه الأرقام ديناميكياً في فوتر الموقع ونافذة السلة بحسب ما يتم إدخاله هنا.</p>
                             </div>
                         </div>
+                    </div>
+                </article>
+            </section>
+
+            <section class="admin-settings__panel" id="panel-hero-slides" role="tabpanel"
+                     aria-labelledby="tab-hero-slides" data-settings-panel="hero-slides" tabindex="0" hidden>
+                <article class="admin-settings__card">
+                    <header class="admin-settings__card-header">
+                        <span class="admin-settings__card-icon" aria-hidden="true">
+                            <svg focusable="false"><use href="@(iconSprite)#image"></use></svg>
+                        </span>
+                        <div>
+                            <p class="admin-settings__section-kicker">الواجهة الرئيسية</p>
+                            <h2>شرائح البانر الرئيسي (Hero Slider)</h2>
+                            <p>تحكّم بصور ونصوص وألوان الشرائح المعروضة في واجهة المتجر. يتم تحويل الصور المرفوعة تلقائياً إلى صيغة WebP وضبط مقاساتها للسرعة والأداء العالي.</p>
+                        </div>
+                    </header>
+
+                    @{
+                        var heroSlidesList = (Model.HeroSlides != null && Model.HeroSlides.Count > 0)
+                            ? Model.HeroSlides
+                            : new List<AlAmwaj.Application.Common.Models.HeroSlideSetting>
+                            {
+                                new() { Id = 0, DisplayOrder = 1, IsActive = true, TitleWhite = Model.StoreName ?? "محلات الأمواج", TitleAccent = "تسوق أفضل المنتجات والعروض الحصرية", TitleAccentColor = "#38BDF8", ImageUrl = "/images/hero-banner.webp" },
+                                new() { Id = 0, DisplayOrder = 2, IsActive = true, TitleWhite = "تشكيلة مختارة ومميزة", TitleAccent = "أصالة وجودة تدوم", TitleAccentColor = "#38BDF8", ImageUrl = "/images/hero-banner-2.webp" },
+                                new() { Id = 0, DisplayOrder = 3, IsActive = true, TitleWhite = "تسوق بثقة وأمان", TitleAccent = "أفضل الأسعار وخدمة متميزة", TitleAccentColor = "#34D399", ImageUrl = "/images/hero-banner-3.webp" }
+                            };
+                    }
+
+                    <div class="admin-settings__slides-grid">
+                        @for (var i = 0; i < heroSlidesList.Count; i++)
+                        {
+                            var slide = heroSlidesList[i];
+                            var slideImageSrc = string.IsNullOrWhiteSpace(slide.ImageUrl)
+                                ? Url.Content($"~/images/hero-banner{(i == 0 ? "" : $"-{i + 1}")}.webp")
+                                : slide.ImageUrl.StartsWith('/') ? Url.Content("~" + slide.ImageUrl) : slide.ImageUrl;
+                            var accentColor = string.IsNullOrWhiteSpace(slide.TitleAccentColor) ? "#38BDF8" : slide.TitleAccentColor;
+                            var pulseColor = slide.PillPulseColor ?? "bg-emerald-400";
+
+                            <div class="hero-slide-card" data-slide-card="@i">
+                                <input type="hidden" name="HeroSlides[@i].Id" value="@slide.Id" />
+                                <input type="hidden" name="HeroSlides[@i].DisplayOrder" value="@(i + 1)" />
+                                <input type="hidden" name="HeroSlides[@i].ImageUrl" value="@slide.ImageUrl" data-slide-current-img="@i" />
+
+                                <div class="hero-slide-card__header">
+                                    <div class="hero-slide-card__title-group">
+                                        <span class="hero-slide-card__badge">الشريحة @(i + 1)</span>
+                                        <strong class="hero-slide-card__title-text text-sm font-bold text-[#0A2A50]" data-slide-header-title="@i">
+                                            @(string.IsNullOrWhiteSpace(slide.TitleWhite) ? $"شريحة العرض {i + 1}" : slide.TitleWhite)
+                                        </strong>
+                                        <span class="hero-slide-card__status-pill @(slide.IsActive ? "is-active" : "is-inactive")" data-slide-status-badge="@i">
+                                            @(slide.IsActive ? "نشطة ومفعّلة" : "معطلة مؤقتاً")
+                                        </span>
+                                    </div>
+
+                                    <label class="admin-settings__toggle-label" title="تفعيل أو تعطيل ظهور هذه الشريحة في واجهة المتجر">
+                                        <input type="hidden" name="HeroSlides[@i].IsActive" value="false" />
+                                        <input type="checkbox" name="HeroSlides[@i].IsActive" value="true" class="admin-settings__toggle-input" data-slide-toggle="@i" @(slide.IsActive ? "checked" : "") />
+                                        <span class="admin-settings__toggle-slider"></span>
+                                        <span class="admin-settings__toggle-text">تفعيل الشريحة</span>
+                                    </label>
+                                </div>
+
+                                <div class="hero-slide-card__body">
+                                    <!-- عمود الصورة والمعاينة الحية -->
+                                    <div class="hero-slide-card__image-col">
+                                        <div class="hero-slide-card__preview" data-slide-preview-box="@i">
+                                            <img src="@slideImageSrc"
+                                                 alt="معاينة الشريحة @(i + 1)"
+                                                 data-slide-preview="@i" />
+                                            <div class="hero-slide-card__preview-overlay">
+                                                <span class="hero-slide-card__mini-pill">
+                                                    <span class="hero-slide-card__mini-dot @pulseColor" data-mini-pulse="@i"></span>
+                                                    <span data-mini-pill-text="@i">@(string.IsNullOrWhiteSpace(slide.PillText) ? (Model.StoreName ?? "متجر الأمواج") : slide.PillText)</span>
+                                                </span>
+                                                <p class="hero-slide-card__mini-headline">
+                                                    <span data-mini-title-white="@i">@(string.IsNullOrWhiteSpace(slide.TitleWhite) ? "عنوان الشريحة" : slide.TitleWhite)</span>
+                                                    <span class="hero-slide-card__mini-accent" data-mini-title-accent="@i" style="color: @accentColor;">@slide.TitleAccent</span>
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <div class="admin-field">
+                                            <label class="admin-field__label">تغيير صورة الشريحة</label>
+                                            <input type="file"
+                                                   name="slideImage_@i"
+                                                   class="admin-control text-xs"
+                                                   accept="image/png,image/jpeg,image/webp"
+                                                   data-slide-file-input="@i" />
+                                            <p class="admin-field__help text-[11px]">يتم ضغط الصورة وتحويلها تلقائياً إلى صيغة WebP سريعة التحميل (أبعاد 1920×1080).</p>
+                                            <span asp-validation-for="HeroSlides[@i].ImageUrl" class="text-xs text-rose-500 font-medium"></span>
+                                        </div>
+                                    </div>
+
+                                    <!-- حقول النصوص والألوان -->
+                                    <div class="hero-slide-card__fields">
+                                        <!-- نص الشارة العلوية -->
+                                        <div class="admin-field">
+                                            <label class="admin-field__label">نص الشارة العلوية (Badge / Pill)</label>
+                                            <input type="text"
+                                                   name="HeroSlides[@i].PillText"
+                                                   value="@slide.PillText"
+                                                   class="admin-control text-sm"
+                                                   placeholder="مثال: متجر الأمواج الأول | تجهيز رحلات الصيد ومعدات المحترفين"
+                                                   data-slide-input-pill="@i" />
+                                        </div>
+
+                                        <!-- لون نقطة النبض في الشارة -->
+                                        <div class="admin-field">
+                                            <label class="admin-field__label">لون نقطة النبض</label>
+                                            <select name="HeroSlides[@i].PillPulseColor" class="admin-control text-sm" data-slide-select-pulse="@i">
+                                                <!option value="bg-emerald-400" @(pulseColor == "bg-emerald-400" ? "selected" : "")>أخضر زمردي (Emerald)</!option>
+                                                <!option value="bg-sky-400" @(pulseColor == "bg-sky-400" ? "selected" : "")>أزرق سماوي (Sky)</!option>
+                                                <!option value="bg-amber-400" @(pulseColor == "bg-amber-400" ? "selected" : "")>كهرماني / ذهبي (Amber)</!option>
+                                                <!option value="bg-rose-400" @(pulseColor == "bg-rose-400" ? "selected" : "")>وردي مرجاني (Rose)</!option>
+                                                <!option value="bg-indigo-400" @(pulseColor == "bg-indigo-400" ? "selected" : "")>نيلي بحري (Indigo)</!option>
+                                            </select>
+                                        </div>
+
+                                        <!-- العنوان الأساسي الأبيض -->
+                                        <div class="admin-field">
+                                            <label class="admin-field__label">العنوان الأساسي (أبيض)</label>
+                                            <input type="text"
+                                                   name="HeroSlides[@i].TitleWhite"
+                                                   value="@slide.TitleWhite"
+                                                   class="admin-control text-sm font-semibold"
+                                                   placeholder="مثال: عُدّة الصيد الاحترافية"
+                                                   data-slide-input-title-white="@i" />
+                                        </div>
+
+                                        <!-- العنوان المميز + لونه -->
+                                        <div class="admin-field">
+                                            <label class="admin-field__label">العنوان المميّز ولونه</label>
+                                            <div class="flex items-center gap-2">
+                                                <input type="text"
+                                                       name="HeroSlides[@i].TitleAccent"
+                                                       value="@slide.TitleAccent"
+                                                       class="admin-control text-sm font-semibold flex-1"
+                                                       placeholder="مثال: بأعلى معايير الجودة والاعتمادية"
+                                                       data-slide-input-title-accent="@i" />
+                                                <input type="color"
+                                                       value="@accentColor"
+                                                       class="color-picker-swatch shrink-0"
+                                                       title="اختر لون العنوان المميز"
+                                                       data-color-picker="@i" />
+                                                <input type="hidden"
+                                                       name="HeroSlides[@i].TitleAccentColor"
+                                                       value="@accentColor"
+                                                       data-color-input="@i" />
+                                            </div>
+                                            <div class="color-presets" data-color-presets="@i">
+                                                <span class="text-[11px] text-slate-400 ml-1">ألوان سريعة:</span>
+                                                <button type="button" class="color-preset-btn" style="background-color: #38BDF8;" data-set-color="#38BDF8" title="أزرق سماوي"></button>
+                                                <button type="button" class="color-preset-btn" style="background-color: #34D399;" data-set-color="#34D399" title="أخضر بحري"></button>
+                                                <button type="button" class="color-preset-btn" style="background-color: #FBBF24;" data-set-color="#FBBF24" title="أصفر ذهبي"></button>
+                                                <button type="button" class="color-preset-btn" style="background-color: #F472B6;" data-set-color="#F472B6" title="وردي مرجاني"></button>
+                                                <button type="button" class="color-preset-btn" style="background-color: #FFFFFF;" data-set-color="#FFFFFF" title="أبيض"></button>
+                                            </div>
+                                        </div>
+
+                                        <!-- الوصف -->
+                                        <div class="admin-field field-full">
+                                            <label class="admin-field__label">الوصف التوضيحي</label>
+                                            <textarea name="HeroSlides[@i].Description"
+                                                      class="admin-control text-sm"
+                                                      rows="2"
+                                                      placeholder="نبذة توضيحية عن العرض أو المنتجات المعروضة...">@slide.Description</textarea>
+                                        </div>
+
+                                        <!-- زر الإجراء: النص -->
+                                        <div class="admin-field">
+                                            <label class="admin-field__label">نص زر الإجراء (CTA)</label>
+                                            <input type="text"
+                                                   name="HeroSlides[@i].CtaText"
+                                                   value="@slide.CtaText"
+                                                   class="admin-control text-sm"
+                                                   placeholder="مثال: استكشف المنتجات" />
+                                        </div>
+
+                                        <!-- زر الإجراء: الرابط -->
+                                        <div class="admin-field">
+                                            <label class="admin-field__label">رابط زر الإجراء</label>
+                                            <input type="text"
+                                                   dir="ltr"
+                                                   name="HeroSlides[@i].CtaHref"
+                                                   value="@slide.CtaHref"
+                                                   class="admin-control text-sm admin-settings__ltr-control"
+                                                   placeholder="/Products أو رابط كامل" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
                     </div>
                 </article>
             </section>

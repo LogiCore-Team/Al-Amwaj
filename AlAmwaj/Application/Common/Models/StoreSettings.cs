@@ -42,6 +42,63 @@ namespace AlAmwaj.Application.Common.Models{
         public string? HeroMarketingDesc { get; set; } = "وجهتكم المتكاملة لأجود قصبات وبكرات وخيوط الصيد الأصلية من أشهر الماركات العالمية، بأسعار منافسة للأفراد والمحلات بالجملة والتجزئة.";
 
         // ============================================
+        // 2.1 شرائح البانر الرئيسي (Hero Slides Settings)
+        // ============================================
+        public List<HeroSlideSetting> HeroSlides { get; set; } = new();
+
+        public static List<HeroSlideSetting> GetDefaultHeroSlides()
+        {
+            return new List<HeroSlideSetting>
+            {
+                new()
+                {
+                    Id = 1,
+                    PillText = "متجر الأمواج الأول | تجهيز رحلات الصيد ومعدات المحترفين",
+                    PillPulseColor = "bg-emerald-400",
+                    TitleWhite = "عُدّة الصيد الاحترافية",
+                    TitleAccent = "بأعلى معايير الجودة والاعتمادية",
+                    TitleAccentColor = "#38BDF8",
+                    Description = "وجهتكم المتكاملة لأجود قصبات وبكرات وخيوط الصيد الأصلية من أشهر الماركات العالمية بأسعار منافسة.",
+                    CtaText = "استكشف المنتجات",
+                    CtaHref = "/Products",
+                    ImageUrl = "/images/hero-banner.webp",
+                    IsActive = true,
+                    DisplayOrder = 1
+                },
+                new()
+                {
+                    Id = 2,
+                    PillText = "أقوى الماركات العالمية | وكالات أصلية معتمدة",
+                    PillPulseColor = "bg-sky-400",
+                    TitleWhite = "تشكيلة مختارة ومميزة",
+                    TitleAccent = "أصالة وجودة تدوم",
+                    TitleAccentColor = "#38BDF8",
+                    Description = "اكتشف باقة من أرقى معدات الصيد البحرية المختارة بعناية لتلبي احتياجات المحترفين والهواة.",
+                    CtaText = "تصفح المنتجات",
+                    CtaHref = "/Products",
+                    ImageUrl = "/images/hero-banner-2.webp",
+                    IsActive = true,
+                    DisplayOrder = 2
+                },
+                new()
+                {
+                    Id = 3,
+                    PillText = "خدمة التوصيل السريع لجميع المناطق",
+                    PillPulseColor = "bg-emerald-400",
+                    TitleWhite = "تسوق بثقة وأمان",
+                    TitleAccent = "أفضل الأسعار وخدمة متميزة",
+                    TitleAccentColor = "#34D399",
+                    Description = "نوفر لك تجربة تسوق سهلة ومريحة مع خيارات دفع متعددة ودعم متواصل لتجهيز رحلتك القادمة.",
+                    CtaText = "تسوق الآن",
+                    CtaHref = "/Products",
+                    ImageUrl = "/images/hero-banner-3.webp",
+                    IsActive = true,
+                    DisplayOrder = 3
+                }
+            };
+        }
+
+        // ============================================
         // 3. الشحن والدفع (Shipping & Payments)
         // ============================================
         public string? OmqiPaymentName { get; set; } = "العمقي";
@@ -60,6 +117,22 @@ namespace AlAmwaj.Application.Common.Models{
         public string? OtherPaymentInstructions { get; set; } = "سيتم التواصل معك هاتفياً للاتفاق على طريقة الدفع المناسبة";
 
         public List<PaymentMethodSetting> AdditionalPaymentMethods { get; set; } = new();
+    }
+
+    public class HeroSlideSetting
+    {
+        public int Id { get; set; }
+        public string? PillText { get; set; }
+        public string? PillPulseColor { get; set; } = "bg-emerald-400";
+        public string TitleWhite { get; set; } = string.Empty;
+        public string? TitleAccent { get; set; }
+        public string? TitleAccentColor { get; set; } = "#38BDF8";
+        public string? Description { get; set; }
+        public string? CtaText { get; set; } = "استكشف المنتجات";
+        public string? CtaHref { get; set; } = "/Products";
+        public string? ImageUrl { get; set; }
+        public bool IsActive { get; set; } = true;
+        public int DisplayOrder { get; set; }
     }
 
     public class PaymentMethodSetting

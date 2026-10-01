@@ -87,6 +87,8 @@ public partial class NeondbContext : DbContext, IDataProtectionKeyContext
 
     public virtual DbSet<PromotionCategory> PromotionCategories { get; set; }
 
+    public virtual DbSet<Heroslide> Heroslides { get; set; }
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         configurationBuilder.Conventions.Remove(typeof(ForeignKeyIndexConvention));
@@ -714,6 +716,38 @@ public partial class NeondbContext : DbContext, IDataProtectionKeyContext
                 .HasMaxLength(3)
                 .HasDefaultValueSql("'YER'::character varying")
                 .HasColumnName("currency_code");
+        });
+
+        modelBuilder.Entity<Heroslide>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("heroslides_pkey");
+
+            entity.ToTable("heroslides");
+
+            entity.HasIndex(e => new { e.Storesettingsid, e.Displayorder }, "ix_heroslides_storesettingsid_displayorder");
+
+            entity.Property(e => e.Id).UseIdentityByDefaultColumn().HasColumnName("id");
+            entity.Property(e => e.Storesettingsid)
+                .HasDefaultValue(1)
+                .HasColumnName("storesettingsid");
+            entity.Property(e => e.Pilltext).HasMaxLength(500).HasColumnName("pilltext");
+            entity.Property(e => e.Pillpulsecolor).HasMaxLength(50).HasColumnName("pillpulsecolor");
+            entity.Property(e => e.Titlewhite).HasMaxLength(300).HasColumnName("titlewhite");
+            entity.Property(e => e.Titleaccent).HasMaxLength(300).HasColumnName("titleaccent");
+            entity.Property(e => e.Titleaccentcolor).HasMaxLength(20).HasColumnName("titleaccentcolor");
+            entity.Property(e => e.Description).HasColumnName("description");
+            entity.Property(e => e.Ctatext).HasMaxLength(100).HasColumnName("ctatext");
+            entity.Property(e => e.Ctahref).HasMaxLength(500).HasColumnName("ctahref");
+            entity.Property(e => e.Imageurl).HasMaxLength(500).HasColumnName("imageurl");
+            entity.Property(e => e.Isactive)
+                .HasDefaultValue(true)
+                .HasColumnName("isactive");
+            entity.Property(e => e.Displayorder).HasColumnName("displayorder");
+
+            entity.HasOne(d => d.Storesettings).WithMany(p => p.Heroslides)
+                .HasForeignKey(d => d.Storesettingsid)
+                .OnDelete(DeleteBehavior.Cascade)
+                .HasConstraintName("fk_heroslides_storesettings");
         });
 
         modelBuilder.Entity<User>(entity =>

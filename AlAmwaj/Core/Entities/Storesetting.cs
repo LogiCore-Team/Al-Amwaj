@@ -25,5 +25,7 @@ public partial class Storesetting
     public string Currencycode { get; set; } = "YER";
 
     public virtual ICollection<Paymentmethod> Paymentmethods { get; set; } = new List<Paymentmethod>();
+
+    public virtual ICollection<Heroslide> Heroslides { get; set; } = new List<Heroslide>();
 }
 
