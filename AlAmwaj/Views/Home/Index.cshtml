@@ -5,6 +5,38 @@
 
     var wholesaleWhatsAppUrl = StorefrontWhatsAppLinkBuilder.BuildWholesaleContact(Model.StoreSettings?.WhatsAppNumber);
     var categoryImagesEnabled = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.CategoryImages);
+
+    var rawHeroSlides = Model.StoreSettings?.HeroSlides?.Where(s => s.IsActive).OrderBy(s => s.DisplayOrder).ToList();
+    if (rawHeroSlides == null || rawHeroSlides.Count == 0)
+    {
+        rawHeroSlides = AlAmwaj.Application.Common.Models.StoreSettings.GetDefaultHeroSlides();
+    }
+
+    var heroSlides = rawHeroSlides.Select((s, index) =>
+    {
+        var imgSrc = string.IsNullOrWhiteSpace(s.ImageUrl)
+            ? Url.Content($"~/images/hero-banner{(index == 0 ? "" : $"-{index + 1}")}.webp")
+            : s.ImageUrl.StartsWith('/') ? Url.Content("~" + s.ImageUrl) : s.ImageUrl;
+
+        var accentColor = string.IsNullOrWhiteSpace(s.TitleAccentColor) ? "#38BDF8" : s.TitleAccentColor;
+        var isHex = accentColor.StartsWith('#') || accentColor.StartsWith("rgb");
+
+        return new
+        {
+            Index = index,
+            PillText = string.IsNullOrWhiteSpace(s.PillText) ? (Model.StoreSettings?.StoreName ?? "محلات الأمواج") : s.PillText,
+            PillPulseColor = string.IsNullOrWhiteSpace(s.PillPulseColor) ? "bg-emerald-400" : s.PillPulseColor,
+            TitleWhite = string.IsNullOrWhiteSpace(s.TitleWhite) ? (Model.StoreSettings?.StoreName ?? "محلات الأمواج") : s.TitleWhite,
+            TitleAccent = s.TitleAccent ?? string.Empty,
+            TitleAccentColor = accentColor,
+            IsHexColor = isHex,
+            Description = s.Description ?? string.Empty,
+            CtaText = string.IsNullOrWhiteSpace(s.CtaText) ? "استكشف المنتجات" : s.CtaText,
+            CtaHref = string.IsNullOrWhiteSpace(s.CtaHref) ? (Url.Action("Index", "Products") ?? "/Products") : s.CtaHref,
+            ImageSrc = imgSrc,
+            Alt = (Model.StoreSettings?.StoreName ?? "محلات الأمواج") + " - " + (string.IsNullOrWhiteSpace(s.TitleWhite) ? (Model.StoreSettings?.StoreName ?? "محلات الأمواج") : s.TitleWhite)
+        };
+    }).ToArray();
 }
 
 @section PageStyles {
@@ -12,64 +44,10 @@
 }
 
 @section ResourceHints {
-    <link rel="preload" href="~/images/hero-banner-mobile-v1.webp" as="image" type="image/webp" media="(max-width: 639px)" fetchpriority="high" />
-    <link rel="preload" href="~/images/hero-banner.webp" asp-append-version="true" as="image" type="image/webp" media="(min-width: 640px)" fetchpriority="high" />
-}
-
-@{
-    var rawHeroText = Model.StoreSettings?.HeroMarketingText;
-    var isPerfumeText = string.IsNullOrWhiteSpace(rawHeroText) || rawHeroText.Contains("عطور") || rawHeroText.Contains("الروائح") || rawHeroText.Contains("رشة");
-    var slide1Pill = isPerfumeText ? "متجر الأمواج الأول | تجهيز رحلات الصيد ومعدات المحترفين" : rawHeroText!;
-
-    var rawHeroDesc = Model.StoreSettings?.HeroMarketingDesc;
-    var isPerfumeDesc = string.IsNullOrWhiteSpace(rawHeroDesc) || rawHeroDesc.Contains("عطور") || rawHeroDesc.Contains("الروائح") || rawHeroDesc.Contains("رشة");
-    var slide1Desc = isPerfumeDesc ? "وجهتكم المتكاملة لأجود قصبات وبكرات وخيوط الصيد الأصلية من أشهر الماركات العالمية بأسعار منافسة." : rawHeroDesc!;
-
-    var heroSlides = new[]
+    @if (heroSlides.Length > 0)
     {
-        new
-        {
-            Index = 0,
-            PillText = slide1Pill,
-            PillPulseColor = "bg-emerald-400",
-            TitleWhite = "عُدّة الصيد الاحترافية",
-            TitleAccent = "بأعلى معايير الجودة والاعتمادية",
-            TitleAccentColor = "text-[#38BDF8]",
-            Description = slide1Desc,
-            CtaText = "استكشف المنتجات",
-            CtaHref = Url.Action("Index", "Products") ?? "/Products",
-            ImageSrc = Url.Content("~/images/hero-banner.webp"),
-            Alt = (Model.StoreSettings?.StoreName ?? "محلات الأمواج") + " - عُدّة ومعدات الصيد البحري الاحترافية"
-        },
-        new
-        {
-            Index = 1,
-            PillText = "أقوى الماركات العالمية | وكالات أصلية معتمدة",
-            PillPulseColor = "bg-sky-400",
-            TitleWhite = "بكرات وقصبات شيمانو ودايوا",
-            TitleAccent = "أداء ياباني فائق في أعماق البحار",
-            TitleAccentColor = "text-[#38BDF8]",
-            Description = "تشكيلة مختارة من أقوى بكرات السحب وقصبات الكاربون فايبر المقاومة للملوحة لصيد المحترفين.",
-            CtaText = "تصفح البكرات والقصبات",
-            CtaHref = Url.Action("Index", "Products") ?? "/Products",
-            ImageSrc = Url.Content("~/images/hero-banner-2.webp"),
-            Alt = "بكرات وقصبات صيد احترافية شيمانو ودايوا"
-        },
-        new
-        {
-            Index = 2,
-            PillText = "مستلزمات التخييم والرحلات البحرية | متانة وأمان",
-            PillPulseColor = "bg-emerald-400",
-            TitleWhite = "عُدّة التخييم والرحلات البحرية",
-            TitleAccent = "كشافات وطعوم وصناديق حفظ الأسماك",
-            TitleAccentColor = "text-[#34D399]",
-            Description = "كل ما تحتاجه لرحلة بحرية ممتعة من كشافات غوص مقاومة للماء، حقائب معدات، وأحدث الطعوم الصناعية.",
-            CtaText = "استكشف مستلزمات الصيد",
-            CtaHref = Url.Action("Index", "Products") ?? "/Products",
-            ImageSrc = Url.Content("~/images/hero-banner-3.webp"),
-            Alt = "مستلزمات رحلات الصيد والتخييم البحري"
-        }
-    };
+        <link rel="preload" href="@heroSlides[0].ImageSrc" asp-append-version="true" as="image" type="image/webp" fetchpriority="high" />
+    }
 }
 
 <!-- 1. Minimalist Dynamic Hero Slider (Zero CLS, Mobile-First, WebP) -->
@@ -78,7 +56,7 @@
          class="hero-slider relative mx-auto overflow-hidden rounded-3xl bg-[#0A2A50] shadow-[0_12px_36px_rgba(10,42,80,0.18)] select-none"
          role="region"
          aria-roledescription="carousel"
-         aria-label="بانر العروض ومعدات الصيد البحرية"
+         aria-label="@($"بانر العروض - {Model.StoreSettings?.StoreName ?? "محلات الأمواج"}")"
          tabindex="0"
          data-autoplay-interval="6500">
 
@@ -97,14 +75,6 @@
 
                     <!-- Background Picture / WebP Image -->
                     <picture>
-                        @if (isActive)
-                        {
-                            <source media="(max-width: 639px)"
-                                    srcset="@Url.Content("~/images/hero-banner-mobile-v1.webp")"
-                                    type="image/webp"
-                                    width="640"
-                                    height="357" />
-                        }
                         <img class="hero-slide-img absolute inset-0 h-full w-full object-cover object-center"
                              src="@slide.ImageSrc"
                              asp-append-version="true"
@@ -135,18 +105,26 @@
                         {
                             <h1 id="home-hero-title" data-hero-animate="title" class="text-2xl sm:text-4xl lg:text-[40px] font-extrabold leading-snug sm:leading-tight text-white drop-shadow-xs">
                                 @slide.TitleWhite
-                                <span class="block mt-1 sm:mt-1.5 font-extrabold @slide.TitleAccentColor drop-shadow-xs">
-                                    @slide.TitleAccent
-                                </span>
+                                @if (!string.IsNullOrWhiteSpace(slide.TitleAccent))
+                                {
+                                    <span class="block mt-1 sm:mt-1.5 font-extrabold drop-shadow-xs @(slide.IsHexColor ? "" : slide.TitleAccentColor)"
+                                          style="@(slide.IsHexColor ? $"color: {slide.TitleAccentColor};" : "")">
+                                        @slide.TitleAccent
+                                    </span>
+                                }
                             </h1>
                         }
                         else
                         {
                             <h2 data-hero-animate="title" class="text-2xl sm:text-4xl lg:text-[40px] font-extrabold leading-snug sm:leading-tight text-white drop-shadow-xs">
                                 @slide.TitleWhite
-                                <span class="block mt-1 sm:mt-1.5 font-extrabold @slide.TitleAccentColor drop-shadow-xs">
-                                    @slide.TitleAccent
-                                </span>
+                                @if (!string.IsNullOrWhiteSpace(slide.TitleAccent))
+                                {
+                                    <span class="block mt-1 sm:mt-1.5 font-extrabold drop-shadow-xs @(slide.IsHexColor ? "" : slide.TitleAccentColor)"
+                                          style="@(slide.IsHexColor ? $"color: {slide.TitleAccentColor};" : "")">
+                                        @slide.TitleAccent
+                                    </span>
+                                }
                             </h2>
                         }
 
@@ -404,7 +382,7 @@
             <div class="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
                 
                 <!-- Right Side: Content & Value Propositions -->
-                <div class="max-w-2xl space-y-3 sm:space-y-4">
+                <div class="max-w-2xl lg:max-w-none space-y-3 sm:space-y-4">
                     <div class="inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-500/15 px-3 py-1 text-xs font-semibold text-sky-200 backdrop-blur-xs">
                         <svg class="h-3.5 w-3.5 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />

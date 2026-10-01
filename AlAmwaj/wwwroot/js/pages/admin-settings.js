@@ -70,6 +70,51 @@
         });
     }
 
+    const logoFileInput = page.querySelector('[data-logo-file-input]');
+    const logoDropzone = page.querySelector('[data-logo-dropzone]');
+
+    if (logoFileInput && logoPreview) {
+        logoFileInput.addEventListener('change', () => {
+            const file = logoFileInput.files?.[0];
+            if (!file) return;
+
+            if (file.type.startsWith('image/') || /\.(jpe?g|png|webp)$/i.test(file.name)) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    logoPreview.src = e.target.result;
+                    syncDirtyState();
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+
+    if (logoDropzone && logoFileInput) {
+        ['dragenter', 'dragover'].forEach((eventName) => {
+            logoDropzone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                logoDropzone.classList.add('is-dragover');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach((eventName) => {
+            logoDropzone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                logoDropzone.classList.remove('is-dragover');
+            });
+        });
+
+        logoDropzone.addEventListener('drop', (e) => {
+            const files = e.dataTransfer?.files;
+            if (files && files.length > 0) {
+                logoFileInput.files = files;
+                logoFileInput.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        });
+    }
+
     const form = page.querySelector('[data-admin-settings-form]');
     const submitButton = form?.querySelector('[data-settings-submit]');
     const resetButton = form?.querySelector('[data-settings-reset]');
@@ -114,6 +159,116 @@
     form.addEventListener('submit', () => {
         submitButton.disabled = true;
         submitButton.setAttribute('aria-busy', 'true');
+    });
+
+    // ==========================================================================
+    // Hero Slides Live Previews & Color Handlers
+    // ==========================================================================
+    page.querySelectorAll('[data-slide-file-input]').forEach((fileInput) => {
+        const index = fileInput.dataset.slideFileInput;
+        const previewImg = page.querySelector(`[data-slide-preview="${index}"]`);
+        if (!previewImg) return;
+
+        fileInput.addEventListener('change', () => {
+            const file = fileInput.files?.[0];
+            if (!file) return;
+
+            if (file.type.startsWith('image/') || /\.(jpe?g|png|webp)$/i.test(file.name)) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    previewImg.src = e.target.result;
+                    syncDirtyState();
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    });
+
+    page.querySelectorAll('[data-color-picker]').forEach((colorPicker) => {
+        const index = colorPicker.dataset.colorPicker;
+        const colorInput = page.querySelector(`[data-color-input="${index}"]`);
+        const miniAccent = page.querySelector(`[data-mini-title-accent="${index}"]`);
+
+        colorPicker.addEventListener('input', () => {
+            if (colorInput) {
+                colorInput.value = colorPicker.value;
+                if (miniAccent) miniAccent.style.color = colorPicker.value;
+                syncDirtyState();
+            }
+        });
+    });
+
+    page.querySelectorAll('[data-color-presets]').forEach((presetContainer) => {
+        const index = presetContainer.dataset.colorPresets;
+        const colorPicker = page.querySelector(`[data-color-picker="${index}"]`);
+        const colorInput = page.querySelector(`[data-color-input="${index}"]`);
+        const miniAccent = page.querySelector(`[data-mini-title-accent="${index}"]`);
+
+        presetContainer.querySelectorAll('[data-set-color]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const color = btn.dataset.setColor;
+                if (colorPicker) colorPicker.value = color;
+                if (colorInput) colorInput.value = color;
+                if (miniAccent) miniAccent.style.color = color;
+                syncDirtyState();
+            });
+        });
+    });
+
+    // Real-time Card Title & Mini-Preview Text Sync
+    page.querySelectorAll('[data-slide-input-title-white]').forEach((input) => {
+        const index = input.dataset.slideInputTitleWhite;
+        const headerTitle = page.querySelector(`[data-slide-header-title="${index}"]`);
+        const miniTitle = page.querySelector(`[data-mini-title-white="${index}"]`);
+
+        input.addEventListener('input', () => {
+            const val = input.value.trim();
+            const fallback = `شريحة العرض ${parseInt(index, 10) + 1}`;
+            if (headerTitle) headerTitle.textContent = val || fallback;
+            if (miniTitle) miniTitle.textContent = val || 'عنوان الشريحة';
+        });
+    });
+
+    page.querySelectorAll('[data-slide-input-title-accent]').forEach((input) => {
+        const index = input.dataset.slideInputTitleAccent;
+        const miniAccent = page.querySelector(`[data-mini-title-accent="${index}"]`);
+
+        input.addEventListener('input', () => {
+            if (miniAccent) miniAccent.textContent = input.value.trim();
+        });
+    });
+
+    page.querySelectorAll('[data-slide-input-pill]').forEach((input) => {
+        const index = input.dataset.slideInputPill;
+        const miniPill = page.querySelector(`[data-mini-pill-text="${index}"]`);
+
+        input.addEventListener('input', () => {
+            if (miniPill) miniPill.textContent = input.value.trim() || 'متجر الأمواج';
+        });
+    });
+
+    page.querySelectorAll('[data-slide-select-pulse]').forEach((select) => {
+        const index = select.dataset.slideSelectPulse;
+        const miniDot = page.querySelector(`[data-mini-pulse="${index}"]`);
+
+        select.addEventListener('change', () => {
+            if (miniDot) {
+                miniDot.className = `hero-slide-card__mini-dot ${select.value}`;
+            }
+        });
+    });
+
+    page.querySelectorAll('[data-slide-toggle]').forEach((checkbox) => {
+        const index = checkbox.dataset.slideToggle;
+        const badge = page.querySelector(`[data-slide-status-badge="${index}"]`);
+
+        checkbox.addEventListener('change', () => {
+            if (badge) {
+                badge.textContent = checkbox.checked ? 'نشطة ومفعّلة' : 'معطلة مؤقتاً';
+                badge.classList.toggle('is-active', checkbox.checked);
+                badge.classList.toggle('is-inactive', !checkbox.checked);
+            }
+        });
     });
 
     syncDirtyState();

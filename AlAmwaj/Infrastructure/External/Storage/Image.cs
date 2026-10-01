@@ -18,7 +18,7 @@ public sealed class Image
         new(StringComparer.OrdinalIgnoreCase) { ".jpg", ".jpeg", ".jfif", ".png", ".webp" };
 
     private static readonly HashSet<string> AllowedFolders =
-        new(StringComparer.OrdinalIgnoreCase) { "products", "categories", "hero", "banners" };
+        new(StringComparer.OrdinalIgnoreCase) { "products", "categories", "hero", "banners", "logo" };
 
     private const long MaxFileSize = 5 * 1024 * 1024;
     private readonly string _imagesRoot;
@@ -298,6 +298,7 @@ public sealed class Image
         {
             "categories" => _options.CategoryDimensions,
             "hero" or "banners" => _options.HeroDimensions,
+            "logo" => new ImageDimensionLimit(500, 500),
             _ => _options.ProductDimensions
         };
     }

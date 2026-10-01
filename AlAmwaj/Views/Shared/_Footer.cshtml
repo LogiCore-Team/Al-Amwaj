@@ -17,6 +17,10 @@
 
     var storeInquiryWhatsAppUrl = StorefrontWhatsAppLinkBuilder.BuildStoreInquiry(rawWhatsApp);
     var devWhatsAppUrl = StorefrontWhatsAppLinkBuilder.BuildDeveloperContact();
+    var storeLogoUrl = !string.IsNullOrWhiteSpace(footerSettings?.StoreLogoUrl)
+        ? (footerSettings.StoreLogoUrl.StartsWith('/') ? Url.Content("~" + footerSettings.StoreLogoUrl) : footerSettings.StoreLogoUrl)
+        : Url.Content("~/images/al-amwaj-logo-192-v1.webp");
+    var storeName = !string.IsNullOrWhiteSpace(footerSettings?.StoreName) ? footerSettings.StoreName : "محلات الأمواج لمعدات الصيد البحرية";
 }
 
 <footer class="border-t border-sky-900/40 bg-[#05182F] text-white">
@@ -24,38 +28,39 @@
     <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         <div class="flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-right">
             
+
             <!-- Store Identity -->
             <div class="flex flex-col sm:flex-row items-center gap-3">
-                <img class="h-11 w-11 shrink-0 rounded-xl bg-white object-contain p-1.5 shadow-sm"
-                     src="~/images/al-amwaj-logo-192-v1.webp"
+                <img class="h-11 w-11 footer-logo-desktop shrink-0 rounded-xl bg-white object-contain p-1.5 shadow-sm"
+                     src="@storeLogoUrl"
                      asp-append-version="true"
-                     alt="شعار محلات الأمواج"
+                     alt="شعار @storeName"
                      width="400"
                      height="400"
                      loading="lazy"
                      decoding="async" />
                 <div>
-                    <h2 class="text-base sm:text-lg font-extrabold text-white">محلات الأمواج لمعدات الصيد البحري</h2>
-                    <p class="text-xs text-slate-300">وجهتكم الأولى لأجود أدوات ومستلزمات الصيد الأصلية وتجهيز المراكب والرحلات.</p>
-                    <div class="mt-1.5 flex max-w-full items-start justify-center gap-1.5 text-xs text-slate-300 sm:justify-start" dir="rtl">
-                        <svg class="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z" />
-                            <circle cx="12" cy="10" r="3" />
-                        </svg>
-                        <span class="min-w-0 max-w-full whitespace-normal break-words">اليمن - حضرموت - الشحر - بجانب مسجد الحجوري</span>
-                    </div>
-                    <div class="mt-2 flex justify-center sm:justify-start">
-                        <a class="inline-flex min-w-0 items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-bold text-sky-300 transition-colors hover:border-sky-400 hover:text-white active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    <h2 class="text-base sm:text-lg font-extrabold text-white">محلات الأمواج لمعدات الصيد البحرية</h2>
+                    <p class="mt-1 sm:mt-2 text-xs sm:text-sm text-slate-300/90 leading-relaxed text-balance">وجهتكم الأولى لأجود أدوات ومستلزمات الصيد الأصلية وتجهيز&nbsp;المراكب&nbsp;والرحلات.</p>
+                    <div class="mt-2 sm:mt-2 flex flex-wrap items-center justify-center sm:justify-start gap-2 text-xs sm:text-sm text-slate-300" dir="rtl">
+                        <div class="inline-flex items-center gap-1.5">
+                            <svg class="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z" />
+                                <circle cx="12" cy="10" r="3" />
+                            </svg>
+                            <span>اليمن - حضرموت - الشحر - بجانب مسجد الحجوري</span>
+                        </div>
+                        <span class="text-slate-500 hidden sm:inline">•</span>
+                        <a class="inline-flex items-center gap-1 text-sky-400 hover:text-sky-300 font-semibold transition-colors underline underline-offset-4 decoration-sky-400/40 hover:decoration-sky-300"
                            href="https://maps.app.goo.gl/cSgMHjchcKYqvcyL7"
                            target="_blank"
                            rel="noopener noreferrer"
                            title="فتح موقع المتجر في خرائط Google"
                            aria-label="موقع المتجر على الخريطة - يفتح في نافذة جديدة">
-                            <svg class="h-3.5 w-3.5 shrink-0 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z" />
-                                <circle cx="12" cy="10" r="3" />
-                            </svg>
                             <span>موقع المتجر على الخريطة</span>
+                            <svg class="h-3 w-3 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M5 12h14M12 5l7 7-7 7" />
+                            </svg>
                         </a>
                     </div>
                 </div>
@@ -64,9 +69,7 @@
             <!-- Customer Service Actions (تظهر وتختفي ديناميكياً 100% حسب لوحة التحكم) -->
             @if (hasContactInfo)
             {
-                <div class="flex flex-col sm:items-end text-center sm:text-left text-xs text-slate-300 shrink-0 gap-1.5">
-                    <span class="text-slate-400 font-bold text-[11px]">خدمة العملاء والتواصل:</span>
-                    <div class="flex flex-wrap items-center justify-center sm:justify-end gap-2.5">
+                <div class="flex flex-wrap items-center justify-center sm:justify-end gap-2.5 text-xs shrink-0">
                         
                         <!-- زر الهاتف الثابت (اتصال صوتي مباشر) -->
                         @if (hasLandline)
@@ -99,7 +102,6 @@
                         }
 
                     </div>
-                </div>
             }
 
         </div>
