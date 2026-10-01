@@ -267,7 +267,7 @@
                         <div>
                             <p class="admin-settings__section-kicker">الواجهة الرئيسية</p>
                             <h2>شرائح البانر الرئيسي (Hero Slider)</h2>
-                            <p>تحكّم بصور ونصوص وألوان الشرائح المعروضة في واجهة المتجر. يتم تحويل الصور المرفوعة تلقائياً إلى صيغة WebP وضبط مقاساتها للسرعة والأداء العالي.</p>
+                            <p>محرر بصري مباشر: تحكّم بالشرائح بنفس مظهرها الحقيقي في الصفحة الرئيسية تماماً.</p>
                         </div>
                     </header>
 
@@ -280,172 +280,152 @@
                                 new() { Id = 0, DisplayOrder = 2, IsActive = true, TitleWhite = "تشكيلة مختارة ومميزة", TitleAccent = "أصالة وجودة تدوم", TitleAccentColor = "#38BDF8", ImageUrl = "/images/hero-banner-2.webp" },
                                 new() { Id = 0, DisplayOrder = 3, IsActive = true, TitleWhite = "تسوق بثقة وأمان", TitleAccent = "أفضل الأسعار وخدمة متميزة", TitleAccentColor = "#34D399", ImageUrl = "/images/hero-banner-3.webp" }
                             };
+                        while (heroSlidesList.Count < 3)
+                        {
+                            var idx = heroSlidesList.Count + 1;
+                            heroSlidesList.Add(new() { Id = 0, DisplayOrder = idx, IsActive = true, TitleWhite = "شريحة عرض جديدة", TitleAccent = "تسوق الآن", TitleAccentColor = "#38BDF8", ImageUrl = $"/images/hero-banner-{idx}.webp" });
+                        }
                     }
 
-                    <div class="admin-settings__slides-grid">
-                        @for (var i = 0; i < heroSlidesList.Count; i++)
+                    <!-- ═══ الحقول المخفية للنموذج القياسي (Model Binding لجميع الشرائح الثلاث) ═══ -->
+                    <div class="hidden" data-hero-hidden-inputs aria-hidden="true">
+                        @for (var i = 0; i < 3; i++)
                         {
-                            var slide = heroSlidesList[i];
-                            var slideImageSrc = string.IsNullOrWhiteSpace(slide.ImageUrl)
-                                ? Url.Content($"~/images/hero-banner{(i == 0 ? "" : $"-{i + 1}")}.webp")
-                                : slide.ImageUrl.StartsWith('/') ? Url.Content("~" + slide.ImageUrl) : slide.ImageUrl;
-                            var accentColor = string.IsNullOrWhiteSpace(slide.TitleAccentColor) ? "#38BDF8" : slide.TitleAccentColor;
-                            var pulseColor = slide.PillPulseColor ?? "bg-emerald-400";
+                            var s = heroSlidesList[i];
+                            var imgSrc = string.IsNullOrWhiteSpace(s.ImageUrl) ? $"/images/hero-banner{(i == 0 ? "" : $"-{i + 1}")}.webp" : s.ImageUrl;
+                            var accent = string.IsNullOrWhiteSpace(s.TitleAccentColor) ? "#38BDF8" : s.TitleAccentColor;
+                            var pulse = string.IsNullOrWhiteSpace(s.PillPulseColor) ? "bg-emerald-400" : s.PillPulseColor;
 
-                            <div class="hero-slide-card" data-slide-card="@i">
-                                <input type="hidden" name="HeroSlides[@i].Id" value="@slide.Id" />
-                                <input type="hidden" name="HeroSlides[@i].DisplayOrder" value="@(i + 1)" />
-                                <input type="hidden" name="HeroSlides[@i].ImageUrl" value="@slide.ImageUrl" data-slide-current-img="@i" />
+                            <input type="hidden" name="HeroSlides[@i].Id" value="@s.Id" data-slide-field="@i" data-name="Id" />
+                            <input type="hidden" name="HeroSlides[@i].DisplayOrder" value="@(i + 1)" data-slide-field="@i" data-name="DisplayOrder" />
+                            <input type="hidden" name="HeroSlides[@i].IsActive" value="@(s.IsActive ? "true" : "false")" data-slide-field="@i" data-name="IsActive" />
+                            <input type="hidden" name="HeroSlides[@i].ImageUrl" value="@imgSrc" data-slide-field="@i" data-name="ImageUrl" />
+                            <input type="hidden" name="HeroSlides[@i].PillText" value="@(s.PillText ?? (Model.StoreName ?? "متجر الأمواج"))" data-slide-field="@i" data-name="PillText" />
+                            <input type="hidden" name="HeroSlides[@i].PillPulseColor" value="@pulse" data-slide-field="@i" data-name="PillPulseColor" />
+                            <input type="hidden" name="HeroSlides[@i].TitleWhite" value="@(s.TitleWhite ?? "عنوان الشريحة")" data-slide-field="@i" data-name="TitleWhite" />
+                            <input type="hidden" name="HeroSlides[@i].TitleAccent" value="@(s.TitleAccent ?? "")" data-slide-field="@i" data-name="TitleAccent" />
+                            <input type="hidden" name="HeroSlides[@i].TitleAccentColor" value="@accent" data-slide-field="@i" data-name="TitleAccentColor" />
+                            <input type="hidden" name="HeroSlides[@i].Description" value="@(s.Description ?? "")" data-slide-field="@i" data-name="Description" />
+                            <input type="hidden" name="HeroSlides[@i].CtaText" value="@(s.CtaText ?? "استكشف المنتجات")" data-slide-field="@i" data-name="CtaText" />
+                            <input type="hidden" name="HeroSlides[@i].CtaHref" value="@(s.CtaHref ?? "/Products")" data-slide-field="@i" data-name="CtaHref" />
+                            <input type="file" name="slideImage_@i" id="hero-slide-file-@i" accept="image/png,image/jpeg,image/webp" data-slide-file="@i" />
+                        }
+                    </div>
 
-                                <div class="hero-slide-card__header">
-                                    <div class="hero-slide-card__title-group">
-                                        <span class="hero-slide-card__badge">الشريحة @(i + 1)</span>
-                                        <strong class="hero-slide-card__title-text text-sm font-bold text-[#0A2A50]" data-slide-header-title="@i">
-                                            @(string.IsNullOrWhiteSpace(slide.TitleWhite) ? $"شريحة العرض {i + 1}" : slide.TitleWhite)
-                                        </strong>
-                                        <span class="hero-slide-card__status-pill @(slide.IsActive ? "is-active" : "is-inactive")" data-slide-status-badge="@i">
-                                            @(slide.IsActive ? "نشطة ومفعّلة" : "معطلة مؤقتاً")
+                    <div class="hero-editor-container" data-hero-live-editor>
+                        <!-- 1. شريط التحكم والتبديل بين الشرائح -->
+                        <div class="hero-editor-toolbar">
+                            <div class="hero-editor-tabs" role="tablist" aria-label="اختيار الشريحة">
+                                <button type="button" class="hero-tab-btn is-active" data-hero-tab="0" role="tab" aria-selected="true">
+                                    <span class="hero-tab-dot"></span>
+                                    <span>الشريحة 1</span>
+                                </button>
+                                <button type="button" class="hero-tab-btn" data-hero-tab="1" role="tab" aria-selected="false">
+                                    <span class="hero-tab-dot"></span>
+                                    <span>الشريحة 2</span>
+                                </button>
+                                <button type="button" class="hero-tab-btn" data-hero-tab="2" role="tab" aria-selected="false">
+                                    <span class="hero-tab-dot"></span>
+                                    <span>الشريحة 3</span>
+                                </button>
+                            </div>
+
+                            <div class="hero-editor-controls">
+                                <span class="hero-editor-status is-active" data-hero-status-pill>نشطة ومفعّلة</span>
+                                <label class="admin-settings__toggle-label" title="تفعيل أو تعطيل الشريحة الحالية">
+                                    <input type="checkbox" class="admin-settings__toggle-input" data-hero-active-toggle checked />
+                                    <span class="admin-settings__toggle-slider"></span>
+                                    <span class="admin-settings__toggle-text">تفعيل الشريحة</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- 2. بانر الهيرو الحي التفاعلي (مطابق 100% للصفحة الرئيسية) -->
+                        <div class="hero-live-canvas" data-hero-canvas>
+                            <!-- زر عائم لتغيير الصورة -->
+                            <button type="button" class="hero-floating-upload-btn" data-hero-upload-trigger title="انقر لاختيار صورة جديدة من جهازك">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                                    <circle cx="12" cy="13" r="4"></circle>
+                                </svg>
+                                <span>تغيير صورة البانر</span>
+                            </button>
+
+                            <!-- صورة الخلفية الممتدة بالكامل -->
+                            <img class="hero-live-bg"
+                                 src="@Url.Content("~/images/hero-banner.webp")"
+                                 alt="معاينة شريحة البانر"
+                                 data-hero-bg-img
+                                 decoding="async" />
+
+                            <!-- التدرج اللوني السينمائي الدقيق كما في الواجهة -->
+                            <div class="hero-live-overlay" aria-hidden="true"></div>
+                            <div class="hero-live-glow" aria-hidden="true"></div>
+
+                            <!-- منطقة المحتوى القابلة للتعديل المباشر -->
+                            <div class="hero-live-content">
+                                <!-- الشارة العلوية ونقطة النبض -->
+                                <div class="hero-live-pill-wrap">
+                                    <div class="hero-live-pill">
+                                        <span class="hero-live-dot bg-emerald-400 animate-pulse" data-hero-pulse-dot></span>
+                                        <span class="hero-editable" contenteditable="true" spellcheck="false" data-hero-bind="PillText" title="انقر لتعديل نص الشارة">
+                                            متجر الأمواج الأول | تجهيز رحلات الصيد
                                         </span>
                                     </div>
-
-                                    <label class="admin-settings__toggle-label" title="تفعيل أو تعطيل ظهور هذه الشريحة في واجهة المتجر">
-                                        <input type="hidden" name="HeroSlides[@i].IsActive" value="false" />
-                                        <input type="checkbox" name="HeroSlides[@i].IsActive" value="true" class="admin-settings__toggle-input" data-slide-toggle="@i" @(slide.IsActive ? "checked" : "") />
-                                        <span class="admin-settings__toggle-slider"></span>
-                                        <span class="admin-settings__toggle-text">تفعيل الشريحة</span>
-                                    </label>
+                                    <select class="hero-pulse-select" data-hero-pulse-select title="اختر لون نقطة النبض">
+                                        <option value="bg-emerald-400">أخضر</option>
+                                        <option value="bg-sky-400">أزرق</option>
+                                        <option value="bg-amber-400">ذهبي</option>
+                                        <option value="bg-rose-400">وردي</option>
+                                        <option value="bg-indigo-400">نيلي</option>
+                                    </select>
                                 </div>
 
-                                <div class="hero-slide-card__body">
-                                    <!-- عمود الصورة والمعاينة الحية -->
-                                    <div class="hero-slide-card__image-col">
-                                        <div class="hero-slide-card__preview" data-slide-preview-box="@i">
-                                            <img src="@slideImageSrc"
-                                                 alt="معاينة الشريحة @(i + 1)"
-                                                 data-slide-preview="@i" />
-                                            <div class="hero-slide-card__preview-overlay">
-                                                <span class="hero-slide-card__mini-pill">
-                                                    <span class="hero-slide-card__mini-dot @pulseColor" data-mini-pulse="@i"></span>
-                                                    <span data-mini-pill-text="@i">@(string.IsNullOrWhiteSpace(slide.PillText) ? (Model.StoreName ?? "متجر الأمواج") : slide.PillText)</span>
-                                                </span>
-                                                <p class="hero-slide-card__mini-headline">
-                                                    <span data-mini-title-white="@i">@(string.IsNullOrWhiteSpace(slide.TitleWhite) ? "عنوان الشريحة" : slide.TitleWhite)</span>
-                                                    <span class="hero-slide-card__mini-accent" data-mini-title-accent="@i" style="color: @accentColor;">@slide.TitleAccent</span>
-                                                </p>
-                                            </div>
-                                        </div>
-
-                                        <div class="admin-field">
-                                            <label class="admin-field__label">تغيير صورة الشريحة</label>
-                                            <input type="file"
-                                                   name="slideImage_@i"
-                                                   class="admin-control text-xs"
-                                                   accept="image/png,image/jpeg,image/webp"
-                                                   data-slide-file-input="@i" />
-                                            <p class="admin-field__help text-[11px]">يتم ضغط الصورة وتحويلها تلقائياً إلى صيغة WebP سريعة التحميل (أبعاد 1920×1080).</p>
-                                            <span asp-validation-for="HeroSlides[@i].ImageUrl" class="text-xs text-rose-500 font-medium"></span>
+                                <!-- العناوين -->
+                                <div class="hero-live-headline">
+                                    <span class="hero-live-title-white hero-editable" contenteditable="true" spellcheck="false" data-hero-bind="TitleWhite" title="انقر لتعديل العنوان الأبيض">
+                                        عُدّة الصيد الاحترافية
+                                    </span>
+                                    <div class="hero-live-accent-row">
+                                        <span class="hero-live-title-accent hero-editable" contenteditable="true" spellcheck="false" data-hero-bind="TitleAccent" style="color: #38BDF8;" title="انقر لتعديل العنوان الملون">
+                                            تسوق أفضل المنتجات والعروض الحصرية
+                                        </span>
+                                        <div class="hero-color-tools">
+                                            <input type="color" value="#38BDF8" class="hero-color-swatch" data-hero-color-picker title="اختر لوناً مخصصاً للعنوان الملون" />
+                                            <button type="button" class="hero-color-btn" style="background:#38BDF8;" data-hero-quick-color="#38BDF8" title="أزرق سماوي"></button>
+                                            <button type="button" class="hero-color-btn" style="background:#34D399;" data-hero-quick-color="#34D399" title="أخضر بحري"></button>
+                                            <button type="button" class="hero-color-btn" style="background:#FBBF24;" data-hero-quick-color="#FBBF24" title="ذهبي"></button>
+                                            <button type="button" class="hero-color-btn" style="background:#F472B6;" data-hero-quick-color="#F472B6" title="وردي"></button>
+                                            <button type="button" class="hero-color-btn" style="background:#FFFFFF;" data-hero-quick-color="#FFFFFF" title="أبيض"></button>
                                         </div>
                                     </div>
+                                </div>
 
-                                    <!-- حقول النصوص والألوان -->
-                                    <div class="hero-slide-card__fields">
-                                        <!-- نص الشارة العلوية -->
-                                        <div class="admin-field">
-                                            <label class="admin-field__label">نص الشارة العلوية (Badge / Pill)</label>
-                                            <input type="text"
-                                                   name="HeroSlides[@i].PillText"
-                                                   value="@slide.PillText"
-                                                   class="admin-control text-sm"
-                                                   placeholder="مثال: متجر الأمواج الأول | تجهيز رحلات الصيد ومعدات المحترفين"
-                                                   data-slide-input-pill="@i" />
-                                        </div>
+                                <!-- الوصف -->
+                                <p class="hero-live-desc hero-editable" contenteditable="true" spellcheck="false" data-hero-bind="Description" title="انقر لتعديل الوصف">
+                                    تشكيلة واسعة من أجود قصبات وبكرات وخيوط الصيد الأصلية لتجربة بحرية لا مثيل لها.
+                                </p>
 
-                                        <!-- لون نقطة النبض في الشارة -->
-                                        <div class="admin-field">
-                                            <label class="admin-field__label">لون نقطة النبض</label>
-                                            <select name="HeroSlides[@i].PillPulseColor" class="admin-control text-sm" data-slide-select-pulse="@i">
-                                                <!option value="bg-emerald-400" @(pulseColor == "bg-emerald-400" ? "selected" : "")>أخضر زمردي (Emerald)</!option>
-                                                <!option value="bg-sky-400" @(pulseColor == "bg-sky-400" ? "selected" : "")>أزرق سماوي (Sky)</!option>
-                                                <!option value="bg-amber-400" @(pulseColor == "bg-amber-400" ? "selected" : "")>كهرماني / ذهبي (Amber)</!option>
-                                                <!option value="bg-rose-400" @(pulseColor == "bg-rose-400" ? "selected" : "")>وردي مرجاني (Rose)</!option>
-                                                <!option value="bg-indigo-400" @(pulseColor == "bg-indigo-400" ? "selected" : "")>نيلي بحري (Indigo)</!option>
-                                            </select>
-                                        </div>
-
-                                        <!-- العنوان الأساسي الأبيض -->
-                                        <div class="admin-field">
-                                            <label class="admin-field__label">العنوان الأساسي (أبيض)</label>
-                                            <input type="text"
-                                                   name="HeroSlides[@i].TitleWhite"
-                                                   value="@slide.TitleWhite"
-                                                   class="admin-control text-sm font-semibold"
-                                                   placeholder="مثال: عُدّة الصيد الاحترافية"
-                                                   data-slide-input-title-white="@i" />
-                                        </div>
-
-                                        <!-- العنوان المميز + لونه -->
-                                        <div class="admin-field">
-                                            <label class="admin-field__label">العنوان المميّز ولونه</label>
-                                            <div class="flex items-center gap-2">
-                                                <input type="text"
-                                                       name="HeroSlides[@i].TitleAccent"
-                                                       value="@slide.TitleAccent"
-                                                       class="admin-control text-sm font-semibold flex-1"
-                                                       placeholder="مثال: بأعلى معايير الجودة والاعتمادية"
-                                                       data-slide-input-title-accent="@i" />
-                                                <input type="color"
-                                                       value="@accentColor"
-                                                       class="color-picker-swatch shrink-0"
-                                                       title="اختر لون العنوان المميز"
-                                                       data-color-picker="@i" />
-                                                <input type="hidden"
-                                                       name="HeroSlides[@i].TitleAccentColor"
-                                                       value="@accentColor"
-                                                       data-color-input="@i" />
-                                            </div>
-                                            <div class="color-presets" data-color-presets="@i">
-                                                <span class="text-[11px] text-slate-400 ml-1">ألوان سريعة:</span>
-                                                <button type="button" class="color-preset-btn" style="background-color: #38BDF8;" data-set-color="#38BDF8" title="أزرق سماوي"></button>
-                                                <button type="button" class="color-preset-btn" style="background-color: #34D399;" data-set-color="#34D399" title="أخضر بحري"></button>
-                                                <button type="button" class="color-preset-btn" style="background-color: #FBBF24;" data-set-color="#FBBF24" title="أصفر ذهبي"></button>
-                                                <button type="button" class="color-preset-btn" style="background-color: #F472B6;" data-set-color="#F472B6" title="وردي مرجاني"></button>
-                                                <button type="button" class="color-preset-btn" style="background-color: #FFFFFF;" data-set-color="#FFFFFF" title="أبيض"></button>
-                                            </div>
-                                        </div>
-
-                                        <!-- الوصف -->
-                                        <div class="admin-field field-full">
-                                            <label class="admin-field__label">الوصف التوضيحي</label>
-                                            <textarea name="HeroSlides[@i].Description"
-                                                      class="admin-control text-sm"
-                                                      rows="2"
-                                                      placeholder="نبذة توضيحية عن العرض أو المنتجات المعروضة...">@slide.Description</textarea>
-                                        </div>
-
-                                        <!-- زر الإجراء: النص -->
-                                        <div class="admin-field">
-                                            <label class="admin-field__label">نص زر الإجراء (CTA)</label>
-                                            <input type="text"
-                                                   name="HeroSlides[@i].CtaText"
-                                                   value="@slide.CtaText"
-                                                   class="admin-control text-sm"
-                                                   placeholder="مثال: استكشف المنتجات" />
-                                        </div>
-
-                                        <!-- زر الإجراء: الرابط -->
-                                        <div class="admin-field">
-                                            <label class="admin-field__label">رابط زر الإجراء</label>
-                                            <input type="text"
-                                                   dir="ltr"
-                                                   name="HeroSlides[@i].CtaHref"
-                                                   value="@slide.CtaHref"
-                                                   class="admin-control text-sm admin-settings__ltr-control"
-                                                   placeholder="/Products أو رابط كامل" />
-                                        </div>
+                                <!-- زر الإجراء والرابط -->
+                                <div class="hero-live-cta-row">
+                                    <div class="hero-live-cta-btn">
+                                        <span class="hero-editable" contenteditable="true" spellcheck="false" data-hero-bind="CtaText" title="انقر لتعديل نص الزر">
+                                            استكشف المنتجات
+                                        </span>
+                                    </div>
+                                    <div class="hero-live-link-box">
+                                        <span>رابط الزر:</span>
+                                        <input type="text" dir="ltr" class="hero-live-link-input" data-hero-bind-input="CtaHref" value="/Products" placeholder="/Products" title="اكتب مسار الرابط عند النقر على الزر" />
                                     </div>
                                 </div>
                             </div>
-                        }
+                        </div>
+
+                        <!-- 3. شريط إرشادي سفلي -->
+                        <div class="hero-editor-hint">
+                            <span>💡 <strong>محرر تفاعلي مباشر:</strong> انقر على أي نص لتعديله فوراً، أو اضغط زر تغيير الصورة لرفع بانر جديد.</span>
+                            <span>يتم تحويل الصور تلقائياً إلى صيغة WebP سريعة التحميل.</span>
+                        </div>
                     </div>
                 </article>
             </section>

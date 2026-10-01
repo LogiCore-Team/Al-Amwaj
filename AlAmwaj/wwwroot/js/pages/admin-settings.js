@@ -162,114 +162,253 @@
     });
 
     // ==========================================================================
-    // Hero Slides Live Previews & Color Handlers
+    // Visual Live Hero Slides WYSIWYG Editor
     // ==========================================================================
-    page.querySelectorAll('[data-slide-file-input]').forEach((fileInput) => {
-        const index = fileInput.dataset.slideFileInput;
-        const previewImg = page.querySelector(`[data-slide-preview="${index}"]`);
-        if (!previewImg) return;
+    const heroEditor = page.querySelector('[data-hero-live-editor]');
+    if (heroEditor) {
+        let activeSlideIndex = 0;
+        const slideFilePreviews = [null, null, null];
 
-        fileInput.addEventListener('change', () => {
-            const file = fileInput.files?.[0];
-            if (!file) return;
+        const tabButtons = Array.from(heroEditor.querySelectorAll('[data-hero-tab]'));
+        const statusPill = heroEditor.querySelector('[data-hero-status-pill]');
+        const activeToggle = heroEditor.querySelector('[data-hero-active-toggle]');
+        const uploadTrigger = heroEditor.querySelector('[data-hero-upload-trigger]');
+        const bgImg = heroEditor.querySelector('[data-hero-bg-img]');
+        const pulseDot = heroEditor.querySelector('[data-hero-pulse-dot]');
+        const pulseSelect = heroEditor.querySelector('[data-hero-pulse-select]');
+        const colorPicker = heroEditor.querySelector('[data-hero-color-picker]');
+        const quickColorBtns = Array.from(heroEditor.querySelectorAll('[data-hero-quick-color]'));
+        const editableElements = Array.from(heroEditor.querySelectorAll('[data-hero-bind]'));
+        const linkInput = heroEditor.querySelector('[data-hero-bind-input="CtaHref"]');
 
-            if (file.type.startsWith('image/') || /\.(jpe?g|png|webp)$/i.test(file.name)) {
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    previewImg.src = e.target.result;
-                    syncDirtyState();
-                };
-                reader.readAsDataURL(file);
+        function getHiddenInput(index, fieldName) {
+            return page.querySelector(`[data-hero-hidden-inputs] input[data-slide-field="${index}"][data-name="${fieldName}"]`);
+        }
+
+        function getFileInput(index) {
+            return document.getElementById(`hero-slide-file-${index}`);
+        }
+
+        function loadSlide(index) {
+            activeSlideIndex = index;
+
+            // 1. Update Tabs
+            tabButtons.forEach((btn) => {
+                const isSelected = btn.dataset.heroTab === String(index);
+                btn.classList.toggle('is-active', isSelected);
+                btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+            });
+
+            // 2. Active Toggle & Status Pill
+            const isActive = getHiddenInput(index, 'IsActive')?.value === 'true';
+            if (activeToggle) activeToggle.checked = isActive;
+            if (statusPill) {
+                statusPill.textContent = isActive ? 'نشطة ومفعّلة' : 'معطلة مؤقتاً';
+                statusPill.classList.toggle('is-active', isActive);
+                statusPill.classList.toggle('is-inactive', !isActive);
             }
-        });
-    });
 
-    page.querySelectorAll('[data-color-picker]').forEach((colorPicker) => {
-        const index = colorPicker.dataset.colorPicker;
-        const colorInput = page.querySelector(`[data-color-input="${index}"]`);
-        const miniAccent = page.querySelector(`[data-mini-title-accent="${index}"]`);
+            // 3. Background Image
+            if (bgImg) {
+                if (slideFilePreviews[index]) {
+                    bgImg.src = slideFilePreviews[index];
+                } else {
+                    const savedImg = getHiddenInput(index, 'ImageUrl')?.value;
+                    const fallback = `/images/hero-banner${index === 0 ? '' : `-${index + 1}`}.webp`;
+                    bgImg.src = savedImg || fallback;
+                }
+            }
 
-        colorPicker.addEventListener('input', () => {
-            if (colorInput) {
-                colorInput.value = colorPicker.value;
-                if (miniAccent) miniAccent.style.color = colorPicker.value;
+            // 4. Pulse Dot & Select
+            const pulseColor = getHiddenInput(index, 'PillPulseColor')?.value || 'bg-emerald-400';
+            if (pulseSelect) pulseSelect.value = pulseColor;
+            if (pulseDot) pulseDot.className = `hero-live-dot ${pulseColor} animate-pulse`;
+
+            // 5. Accent Title Color & Swatch
+            const accentColor = getHiddenInput(index, 'TitleAccentColor')?.value || '#38BDF8';
+            if (colorPicker) colorPicker.value = accentColor;
+            const titleAccentEl = heroEditor.querySelector('[data-hero-bind="TitleAccent"]');
+            if (titleAccentEl) titleAccentEl.style.color = accentColor;
+
+            // 6. Content-Editable Text Elements
+            editableElements.forEach((el) => {
+                const fieldName = el.dataset.heroBind;
+                const hiddenVal = getHiddenInput(index, fieldName)?.value;
+                el.textContent = hiddenVal !== undefined && hiddenVal !== null ? hiddenVal : '';
+            });
+
+            // 7. CTA Link Input
+            if (linkInput) {
+                linkInput.value = getHiddenInput(index, 'CtaHref')?.value || '/Products';
+            }
+        }
+
+        // Apply accent color helper
+        function applyAccentColor(color) {
+            if (!color) return;
+            const titleAccentEl = heroEditor.querySelector('[data-hero-bind="TitleAccent"]');
+            if (titleAccentEl) titleAccentEl.style.color = color;
+            if (colorPicker) colorPicker.value = color;
+
+            const hidden = getHiddenInput(activeSlideIndex, 'TitleAccentColor');
+            if (hidden) {
+                hidden.value = color;
                 syncDirtyState();
             }
-        });
-    });
+        }
 
-    page.querySelectorAll('[data-color-presets]').forEach((presetContainer) => {
-        const index = presetContainer.dataset.colorPresets;
-        const colorPicker = page.querySelector(`[data-color-picker="${index}"]`);
-        const colorInput = page.querySelector(`[data-color-input="${index}"]`);
-        const miniAccent = page.querySelector(`[data-mini-title-accent="${index}"]`);
-
-        presetContainer.querySelectorAll('[data-set-color]').forEach((btn) => {
+        // Tab Switching
+        tabButtons.forEach((btn) => {
             btn.addEventListener('click', () => {
-                const color = btn.dataset.setColor;
-                if (colorPicker) colorPicker.value = color;
-                if (colorInput) colorInput.value = color;
-                if (miniAccent) miniAccent.style.color = color;
-                syncDirtyState();
+                const targetIdx = parseInt(btn.dataset.heroTab, 10);
+                if (!isNaN(targetIdx) && targetIdx !== activeSlideIndex) {
+                    loadSlide(targetIdx);
+                }
             });
         });
-    });
 
-    // Real-time Card Title & Mini-Preview Text Sync
-    page.querySelectorAll('[data-slide-input-title-white]').forEach((input) => {
-        const index = input.dataset.slideInputTitleWhite;
-        const headerTitle = page.querySelector(`[data-slide-header-title="${index}"]`);
-        const miniTitle = page.querySelector(`[data-mini-title-white="${index}"]`);
+        // Active Toggle
+        if (activeToggle) {
+            activeToggle.addEventListener('change', () => {
+                const isChecked = activeToggle.checked;
+                if (statusPill) {
+                    statusPill.textContent = isChecked ? 'نشطة ومفعّلة' : 'معطلة مؤقتاً';
+                    statusPill.classList.toggle('is-active', isChecked);
+                    statusPill.classList.toggle('is-inactive', !isChecked);
+                }
+                const hidden = getHiddenInput(activeSlideIndex, 'IsActive');
+                if (hidden) {
+                    hidden.value = isChecked ? 'true' : 'false';
+                    syncDirtyState();
+                }
+            });
+        }
 
-        input.addEventListener('input', () => {
-            const val = input.value.trim();
-            const fallback = `شريحة العرض ${parseInt(index, 10) + 1}`;
-            if (headerTitle) headerTitle.textContent = val || fallback;
-            if (miniTitle) miniTitle.textContent = val || 'عنوان الشريحة';
+        // Upload Trigger
+        if (uploadTrigger) {
+            uploadTrigger.addEventListener('click', (e) => {
+                e.preventDefault();
+                getFileInput(activeSlideIndex)?.click();
+            });
+        }
+
+        // File Inputs Listener
+        for (let i = 0; i < 3; i++) {
+            const fileInput = getFileInput(i);
+            if (!fileInput) continue;
+
+            fileInput.addEventListener('change', () => {
+                const file = fileInput.files?.[0];
+                if (!file) return;
+
+                if (file.type.startsWith('image/') || /\.(jpe?g|png|webp)$/i.test(file.name)) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        slideFilePreviews[i] = e.target.result;
+                        if (activeSlideIndex === i && bgImg) {
+                            bgImg.src = e.target.result;
+                        }
+                        syncDirtyState();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        // Pulse Color Select
+        if (pulseSelect) {
+            pulseSelect.addEventListener('change', () => {
+                const colorClass = pulseSelect.value;
+                if (pulseDot) pulseDot.className = `hero-live-dot ${colorClass} animate-pulse`;
+                const hidden = getHiddenInput(activeSlideIndex, 'PillPulseColor');
+                if (hidden) {
+                    hidden.value = colorClass;
+                    syncDirtyState();
+                }
+            });
+        }
+
+        // Accent Color Swatch & Preset Buttons
+        if (colorPicker) {
+            colorPicker.addEventListener('input', () => applyAccentColor(colorPicker.value));
+        }
+        quickColorBtns.forEach((btn) => {
+            btn.addEventListener('click', () => applyAccentColor(btn.dataset.heroQuickColor));
         });
-    });
 
-    page.querySelectorAll('[data-slide-input-title-accent]').forEach((input) => {
-        const index = input.dataset.slideInputTitleAccent;
-        const miniAccent = page.querySelector(`[data-mini-title-accent="${index}"]`);
+        // Editable Text Fields Bindings
+        const fallbackPlaceholders = {
+            PillText: 'متجر الأمواج',
+            TitleWhite: 'عنوان الشريحة',
+            TitleAccent: '',
+            Description: '',
+            CtaText: 'استكشف المنتجات'
+        };
 
-        input.addEventListener('input', () => {
-            if (miniAccent) miniAccent.textContent = input.value.trim();
-        });
-    });
+        editableElements.forEach((el) => {
+            const fieldName = el.dataset.heroBind;
 
-    page.querySelectorAll('[data-slide-input-pill]').forEach((input) => {
-        const index = input.dataset.slideInputPill;
-        const miniPill = page.querySelector(`[data-mini-pill-text="${index}"]`);
+            // On typing: sync immediately to hidden input
+            el.addEventListener('input', () => {
+                const hidden = getHiddenInput(activeSlideIndex, fieldName);
+                if (hidden) {
+                    hidden.value = el.innerText.trim();
+                    syncDirtyState();
+                }
+            });
 
-        input.addEventListener('input', () => {
-            if (miniPill) miniPill.textContent = input.value.trim() || 'متجر الأمواج';
-        });
-    });
-
-    page.querySelectorAll('[data-slide-select-pulse]').forEach((select) => {
-        const index = select.dataset.slideSelectPulse;
-        const miniDot = page.querySelector(`[data-mini-pulse="${index}"]`);
-
-        select.addEventListener('change', () => {
-            if (miniDot) {
-                miniDot.className = `hero-slide-card__mini-dot ${select.value}`;
+            // Single line prevention of Enter key
+            if (['PillText', 'TitleWhite', 'TitleAccent', 'CtaText'].includes(fieldName)) {
+                el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        el.blur();
+                    }
+                });
             }
-        });
-    });
 
-    page.querySelectorAll('[data-slide-toggle]').forEach((checkbox) => {
-        const index = checkbox.dataset.slideToggle;
-        const badge = page.querySelector(`[data-slide-status-badge="${index}"]`);
+            // Clean paste as plain text
+            el.addEventListener('paste', (e) => {
+                e.preventDefault();
+                const text = (e.clipboardData || window.clipboardData).getData('text/plain');
+                document.execCommand('insertText', false, text);
+            });
 
-        checkbox.addEventListener('change', () => {
-            if (badge) {
-                badge.textContent = checkbox.checked ? 'نشطة ومفعّلة' : 'معطلة مؤقتاً';
-                badge.classList.toggle('is-active', checkbox.checked);
-                badge.classList.toggle('is-inactive', !checkbox.checked);
-            }
+            // Handle blur fallback if empty
+            el.addEventListener('blur', () => {
+                if (!el.innerText.trim() && fallbackPlaceholders[fieldName]) {
+                    el.textContent = fallbackPlaceholders[fieldName];
+                    const hidden = getHiddenInput(activeSlideIndex, fieldName);
+                    if (hidden) {
+                        hidden.value = el.textContent;
+                        syncDirtyState();
+                    }
+                }
+            });
         });
-    });
+
+        // CTA Href Link Input
+        if (linkInput) {
+            linkInput.addEventListener('input', () => {
+                const hidden = getHiddenInput(activeSlideIndex, 'CtaHref');
+                if (hidden) {
+                    hidden.value = linkInput.value.trim();
+                    syncDirtyState();
+                }
+            });
+        }
+
+        // Initialize Slide 0
+        loadSlide(0);
+
+        // Reset Listener
+        form.addEventListener('reset', () => {
+            window.setTimeout(() => {
+                for (let i = 0; i < 3; i++) slideFilePreviews[i] = null;
+                loadSlide(activeSlideIndex);
+            }, 0);
+        });
+    }
 
     syncDirtyState();
 }());
