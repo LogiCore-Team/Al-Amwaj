@@ -232,10 +232,19 @@
             if (item.hasImage && item.imageUrl && img) {
                 img.src = item.imageUrl;
                 img.alt = item.name || '';
+                img.classList.remove('hidden');
+                img.onerror = function () {
+                    this.onerror = null;
+                    this.src = '/images/amwaj-placeholder.webp';
+                };
                 if (fallback) fallback.classList.add('hidden');
             } else {
-                if (img) img.classList.add('hidden');
-                if (fallback) fallback.classList.remove('hidden');
+                if (img) {
+                    img.src = '/images/amwaj-placeholder.webp';
+                    img.alt = item.name || '';
+                    img.classList.remove('hidden');
+                }
+                if (fallback) fallback.classList.add('hidden');
             }
 
             fragment.appendChild(clone);

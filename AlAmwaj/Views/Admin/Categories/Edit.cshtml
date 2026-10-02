@@ -9,7 +9,7 @@
     var categoryId = Model.Id != 0 ? Model.Id.ToString() : routeId;
     var existingImage = Model.Existingimage;
     var hasExistingImage = !string.IsNullOrWhiteSpace(existingImage);
-    var placeholderImage = Url.Content("~/images/placeholder-product.svg");
+    var placeholderImage = Url.Content("~/images/amwaj-placeholder.webp");
     var previewSrc = hasExistingImage
         ? (Uri.TryCreate(existingImage, UriKind.Absolute, out _)
             ? existingImage
@@ -122,7 +122,8 @@
                              decoding="async"
                              data-admin-image-preview
                              data-admin-image-original="@previewSrc"
-                             data-admin-image-fallback="@placeholderImage" />
+                             data-admin-image-fallback="@placeholderImage"
+                             onerror="this.onerror=null;this.src='@placeholderImage';" />
                     </div>
 
                     <div class="admin-category-form__image-state">

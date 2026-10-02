@@ -1,12 +1,14 @@
 @model AlAmwaj.Core.Entities.Product
 @{
     var productImagePath = Model.Imageurl?.Trim();
-    var hasProductImage = !string.IsNullOrWhiteSpace(productImagePath);
+    var hasProductImages = Model.ProductImages != null && Model.ProductImages.Any();
+    var hasProductImage = !string.IsNullOrWhiteSpace(productImagePath) || hasProductImages;
     var isAbsoluteWebImage = hasProductImage &&
+        !string.IsNullOrWhiteSpace(productImagePath) &&
         Uri.TryCreate(productImagePath, UriKind.Absolute, out var productImageUri) &&
         (productImageUri.Scheme == Uri.UriSchemeHttp || productImageUri.Scheme == Uri.UriSchemeHttps);
     var imageUrl = !hasProductImage
-        ? Url.Content("~/images/al-amwaj-logo.webp?v=2ff4e3f44265")
+        ? Url.Content("~/images/amwaj-placeholder.webp")
         : isAbsoluteWebImage || productImagePath!.StartsWith('/')
             ? productImagePath
             : Url.Content("~/" + productImagePath.TrimStart('/'));
@@ -122,15 +124,18 @@
                         </div>
                     }
 
-                    <!-- Background Brand Mark Watermark -->
-                    <img class="pointer-events-none absolute h-1/2 w-1/2 object-contain opacity-[0.03] select-none"
-                         src="~/images/al-amwaj-logo.webp"
-                         asp-append-version="true"
-                         alt=""
-                         aria-hidden="true" />
+                    <!-- Background Brand Mark Watermark (Only shown for real product images) -->
+                    @if (hasProductImage)
+                    {
+                        <img class="pointer-events-none absolute h-1/2 w-1/2 object-contain opacity-[0.03] select-none"
+                             src="~/images/al-amwaj-logo.webp"
+                             asp-append-version="true"
+                             alt=""
+                             aria-hidden="true" />
+                    }
 
                     <!-- Main Display Image -->
-                    <img class="relative z-10 h-full w-full object-contain transition-all duration-300 @(hasProductImage ? "p-2 sm:p-4" : "p-12 opacity-30")"
+                    <img class="relative z-10 h-full w-full object-contain transition-all duration-300 @(hasProductImage ? "p-2 sm:p-4" : "p-12")"
                          src="@(allImageUrls.FirstOrDefault() ?? imageUrl)"
                          alt="@imageAlt"
                          width="460"
@@ -138,6 +143,7 @@
                          loading="eager"
                          fetchpriority="high"
                          decoding="async"
+                         onerror="this.onerror=null;this.src='@Url.Content("~/images/amwaj-placeholder.webp")';"
                          data-gallery-display />
 
                     <!-- Quick Arrow Navigation (Shown when > 1 image) -->

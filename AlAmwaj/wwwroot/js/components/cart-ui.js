@@ -58,10 +58,18 @@
                 image.src = item.imageUrl;
                 image.alt = item.name;
                 image.hidden = false;
+                image.onerror = function () {
+                    this.onerror = null;
+                    this.src = '/images/amwaj-placeholder.webp';
+                };
                 if (fallback) fallback.classList.add('hidden');
             } else {
-                if (image) image.hidden = true;
-                if (fallback) fallback.classList.remove('hidden');
+                if (image) {
+                    image.src = '/images/amwaj-placeholder.webp';
+                    image.alt = item.name || '';
+                    image.hidden = false;
+                }
+                if (fallback) fallback.classList.add('hidden');
             }
             return clone;
         }
@@ -251,8 +259,13 @@
             var image = toast.querySelector('[data-cart-toast-image]');
             if (name) name.textContent = product.name || 'منتج بحري';
             if (image) {
-                if (product.imageUrl) { image.src = product.imageUrl; image.hidden = false; }
-                else image.hidden = true;
+                image.src = product.imageUrl || '/images/amwaj-placeholder.webp';
+                image.alt = product.name || '';
+                image.hidden = false;
+                image.onerror = function () {
+                    this.onerror = null;
+                    this.src = '/images/amwaj-placeholder.webp';
+                };
             }
             toast.hidden = false;
             window.requestAnimationFrame(function () {
