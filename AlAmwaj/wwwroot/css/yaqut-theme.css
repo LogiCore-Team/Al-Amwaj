@@ -1060,7 +1060,7 @@ a.yq-pcard__action-add:focus-visible {
     justify-content: flex-end;
     gap: 1.25rem;
     color: #fff;
-    background: linear-gradient(160deg, rgba(10, 10, 10, 0.18), rgba(10, 10, 10, 0.82)), url('/images/placeholder-product.svg') center/45% no-repeat, linear-gradient(135deg, #121212 0%, #2b2110 100%);
+    background: linear-gradient(160deg, rgba(10, 10, 10, 0.18), rgba(10, 10, 10, 0.82)), url('/images/al-amwaj-logo.webp') center/45% no-repeat, linear-gradient(135deg, #121212 0%, #2b2110 100%);
 }
 
     .yaqut-auth-card__visual::before {
@@ -2595,7 +2595,7 @@ html[data-theme="dark"] .yaqut-form-input:-webkit-autofill:focus {
         min-height: 0 !important;
         padding: 0.85rem 1.25rem !important;
         gap: 0.2rem;
-        background: linear-gradient(135deg, rgba(18, 18, 18, 0.95) 0%, rgba(35, 27, 14, 0.95) 100%), url('/images/placeholder-product.svg') left 1rem center/20% no-repeat !important;
+        background: linear-gradient(135deg, rgba(18, 18, 18, 0.95) 0%, rgba(35, 27, 14, 0.95) 100%), url('/images/al-amwaj-logo.webp') left 1rem center/20% no-repeat !important;
         border-bottom: 1px solid var(--yq-glass-border);
     }
 

@@ -14,10 +14,51 @@
     var digitsOnly = string.Concat((rawPhone ?? string.Empty).Where(char.IsDigit));
     var wholesaleWhatsAppUrl = StorefrontWhatsAppLinkBuilder.BuildWholesaleContact(rawPhone);
     var directWhatsAppUrl = StorefrontWhatsAppLinkBuilder.BuildStoreInquiry(rawPhone);
+    var fallbackLogoUrl = Url.Content("~/images/al-amwaj-logo-64-v1.webp");
     var storeLogoUrl = !string.IsNullOrWhiteSpace(footerSettings?.StoreLogoUrl)
         ? (footerSettings.StoreLogoUrl.StartsWith('/') ? Url.Content("~" + footerSettings.StoreLogoUrl) : footerSettings.StoreLogoUrl)
-        : Url.Content("~/images/al-amwaj-logo-64-v1.webp");
-    var storeName = !string.IsNullOrWhiteSpace(footerSettings?.StoreName) ? footerSettings.StoreName : "محلات الأمواج";
+        : fallbackLogoUrl;
+    var rawStoreName = !string.IsNullOrWhiteSpace(footerSettings?.StoreName) ? footerSettings.StoreName.Trim() : "محلات الأمواج";
+    const string defaultDescriptor = "لمعدات الصيد البحرية";
+
+    string displayBrandName;
+    string? displaySubtitle;
+
+    if (rawStoreName.Contains(defaultDescriptor, StringComparison.OrdinalIgnoreCase))
+    {
+        var cleaned = rawStoreName.Replace(defaultDescriptor, "", StringComparison.OrdinalIgnoreCase).Trim(' ', '-', '،', '|');
+        displayBrandName = !string.IsNullOrWhiteSpace(cleaned) ? cleaned : rawStoreName;
+        displaySubtitle = defaultDescriptor;
+    }
+    else if (rawStoreName.Contains("لمعدات الصيد", StringComparison.OrdinalIgnoreCase))
+    {
+        var idx = rawStoreName.IndexOf("لمعدات الصيد", StringComparison.OrdinalIgnoreCase);
+        var firstPart = rawStoreName.Substring(0, idx).Trim(' ', '-', '،', '|');
+        displayBrandName = !string.IsNullOrWhiteSpace(firstPart) ? firstPart : rawStoreName;
+        displaySubtitle = rawStoreName.Substring(idx).Trim();
+    }
+    else if (rawStoreName.Contains('|'))
+    {
+        var parts = rawStoreName.Split('|', 2);
+        displayBrandName = parts[0].Trim();
+        displaySubtitle = parts[1].Trim();
+    }
+    else if (rawStoreName.Contains('-'))
+    {
+        var parts = rawStoreName.Split('-', 2);
+        displayBrandName = parts[0].Trim();
+        displaySubtitle = parts[1].Trim();
+    }
+    else if (rawStoreName.Contains("الأمواج", StringComparison.OrdinalIgnoreCase))
+    {
+        displayBrandName = rawStoreName;
+        displaySubtitle = defaultDescriptor;
+    }
+    else
+    {
+        displayBrandName = rawStoreName;
+        displaySubtitle = null;
+    }
 }
 
 <!-- 1. Sticky Announcement Bar (Mobile-Fit & Zero Truncation) -->
@@ -68,21 +109,25 @@
         
         <!-- Start Block: Brand Logo -->
         <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
-            <!-- Brand Logo -->
-            <a class="inline-flex items-center gap-1.5 sm:gap-2.5 rounded-xl hover:opacity-90 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
+            <a class="group inline-flex items-center gap-1.5 sm:gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8] focus-visible:ring-offset-2"
                asp-controller="Home"
                asp-action="Index"
-               aria-label="العودة إلى الصفحة الرئيسية">
-                <img class="h-8 w-8 sm:h-11 sm:w-11 lg:h-12 lg:w-12 object-contain shrink-0"
+               aria-label="العودة إلى الصفحة الرئيسية - @rawStoreName"
+               title="@rawStoreName">
+                <img class="h-8 w-8 sm:h-11 sm:w-11 lg:h-12 lg:w-12 object-contain shrink-0 aspect-square amwaj-logo-glow-header group-hover:scale-105 group-active:scale-95 transition-all duration-300"
                      src="@storeLogoUrl"
                      asp-append-version="true"
-                     alt="شعار @storeName"
+                     alt="شعار @rawStoreName"
                      width="600"
                      height="600"
-                     decoding="async" />
-                <span class="flex flex-col text-start leading-none">
-                    <span class="text-xs sm:text-base font-extrabold text-[#0A2A50] leading-none whitespace-nowrap">@storeName</span>
-                    <span class="hidden sm:inline-block text-[10px] sm:text-[11px] font-semibold text-[#1B5FA8] mt-0.5 leading-none">لمعدات الصيد البحرية</span>
+                     decoding="async"
+                     onerror="this.onerror=null;this.src='@fallbackLogoUrl';" />
+                <span class="flex flex-col text-start leading-tight sm:leading-none min-w-0">
+                    <span class="text-xs sm:text-base font-extrabold text-[#0A2A50] leading-tight sm:leading-none py-0.5 sm:py-0 whitespace-nowrap pe-1.5 sm:pe-0">@displayBrandName</span>
+                    @if (!string.IsNullOrWhiteSpace(displaySubtitle))
+                    {
+                        <span class="hidden sm:inline-block text-[10px] sm:text-[11px] font-semibold text-[#1B5FA8] mt-0.5 leading-none">@displaySubtitle</span>
+                    }
                 </span>
             </a>
         </div>

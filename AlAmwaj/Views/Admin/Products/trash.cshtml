@@ -4,7 +4,7 @@
     Layout = "~/Views/Admin/Shared/_LegacyAdminLayout.cshtml";
     ViewData["Title"] = "سلة محذوفات المنتجات";
 
-    const string fallbackImage = "/images/placeholder-product.svg";
+    const string fallbackImage = "/images/amwaj-placeholder.webp";
 
     var archivedProducts = Model.Products.Items;
     var pagerViewData = new ViewDataDictionary(ViewData)
@@ -77,7 +77,7 @@
                             <tr>
                                 <td data-label="المنتج">
                                     <div class="yq-products-item">
-                                        <img src="@imageUrl" alt="@p.Name" class="yq-products-item__image yaqut-card-img" loading="lazy" data-yaqut-fallback="@fallbackImage" />
+                                        <img src="@imageUrl" alt="@p.Name" class="yq-products-item__image yaqut-card-img" loading="lazy" data-yaqut-fallback="@fallbackImage" onerror="this.onerror=null;this.src='@fallbackImage';" />
                                         <div class="yq-products-item__meta">
                                             <strong>@p.Name</strong>
                                             <span>#@p.Id</span>

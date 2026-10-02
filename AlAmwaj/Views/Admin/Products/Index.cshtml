@@ -13,7 +13,7 @@
     var canDelete = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.ProductDelete);
     var canSearch = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.ProductSearchFilter);
     var iconSprite = Url.Content("~/images/icons/lucide-admin.svg?v=c6698be8f36d");
-    var fallbackImage = Url.Content("~/images/placeholder-product.svg");
+    var fallbackImage = Url.Content("~/images/amwaj-placeholder.webp");
     var hasFilters = !string.IsNullOrWhiteSpace(Model.Search) || Model.CategoryId.HasValue || !string.IsNullOrWhiteSpace(Model.Status);
     var currentListUrl = $"{Context.Request.PathBase}{Context.Request.Path}{Context.Request.QueryString}";
 
@@ -205,7 +205,7 @@
                                 <td data-label="الرقم" class="admin-products__number">@(Model.Products.FirstItemNumber + productIndex)</td>
                                 <td data-label="المنتج">
                                     <div class="admin-products__identity">
-                                        <img src="@imageUrl" alt="@(hasPrimaryImage ? product.Name : $"صورة بديلة لمنتج {product.Name}")" width="48" height="48" loading="lazy" decoding="async" data-admin-product-image />
+                                        <img src="@imageUrl" alt="@(hasPrimaryImage ? product.Name : $"صورة بديلة لمنتج {product.Name}")" width="48" height="48" loading="lazy" decoding="async" class="@(!hasPrimaryImage ? "is-fallback" : null)" onerror="this.onerror=null;this.src='@fallbackImage';this.classList.add('is-fallback');" data-admin-product-image />
                                         <div>
                                             <strong title="@product.Name">@product.Name</strong>
                                             @if (!string.IsNullOrWhiteSpace(product.Company))

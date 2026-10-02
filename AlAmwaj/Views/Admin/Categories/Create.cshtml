@@ -7,7 +7,7 @@
 
     var categoryImagesEnabled = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.CategoryImages);
     var iconSprite = Url.Content("~/images/icons/lucide-admin.svg?v=c6698be8f36d");
-    var placeholderImage = Url.Content("~/images/placeholder-product.svg");
+    var placeholderImage = Url.Content("~/images/amwaj-placeholder.webp");
 }
 
 @section Styles {
@@ -97,7 +97,8 @@
                              decoding="async"
                              data-admin-image-preview
                              data-admin-image-original="@placeholderImage"
-                             data-admin-image-fallback="@placeholderImage" />
+                             data-admin-image-fallback="@placeholderImage"
+                             onerror="this.onerror=null;this.src='@placeholderImage';" />
                     </div>
 
                     <div class="admin-field">

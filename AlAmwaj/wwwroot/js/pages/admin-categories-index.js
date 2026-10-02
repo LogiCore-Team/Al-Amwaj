@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
     "use strict";
 
     var page = document.querySelector("[data-admin-categories-page]");
@@ -11,14 +11,20 @@
         });
     }
 
+    var fallbackImage = page.dataset.fallbackImage || "/images/amwaj-placeholder.webp";
+
     page.querySelectorAll("[data-admin-category-image]").forEach(function (image) {
-        image.addEventListener("error", function () {
-            var fallback = image.nextElementSibling;
-            image.hidden = true;
-            if (fallback?.matches("[data-admin-category-image-fallback]")) {
-                fallback.hidden = false;
+        if (image.getAttribute("src") === fallbackImage) {
+            image.classList.add("is-fallback");
+        }
+
+        image.addEventListener("error", function handleImageError() {
+            image.removeEventListener("error", handleImageError);
+            if (fallbackImage && image.getAttribute("src") !== fallbackImage) {
+                image.setAttribute("src", fallbackImage);
+                image.classList.add("is-fallback");
             }
-        }, { once: true });
+        });
     });
 
     document.addEventListener("click", function (event) {

@@ -140,15 +140,23 @@
                 <!-- Thumbnail -->
                 <div class="h-16 w-16 shrink-0 rounded-xl border border-slate-100 bg-[#F6F9FC] p-1 flex items-center justify-center overflow-hidden">
                     <img class="h-full w-full object-contain"
+                         src="~/images/amwaj-placeholder.webp"
+                         asp-append-version="true"
                          data-wishlist-item-image
                          alt=""
                          width="64"
                          height="64"
-                         loading="lazy" />
+                         loading="lazy"
+                         onerror="this.onerror=null;this.src='@Url.Content("~/images/amwaj-placeholder.webp")';" />
+                    <!-- Unified Fallback when product has no image -->
                     <div class="hidden h-full w-full items-center justify-center text-[#1B5FA8]" data-wishlist-item-fallback>
-                        <svg class="h-7 w-7 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                        </svg>
+                        <img class="h-full w-full object-contain"
+                             src="~/images/amwaj-placeholder.webp"
+                             asp-append-version="true"
+                             alt=""
+                             width="64"
+                             height="64"
+                             loading="lazy" />
                     </div>
                 </div>
 

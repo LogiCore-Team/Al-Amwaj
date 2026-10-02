@@ -414,6 +414,12 @@
     object-fit: cover;
 }
 
+.admin-categories__identity img.is-fallback {
+    padding: 0.5rem;
+    object-fit: contain;
+    opacity: 0.75;
+}
+
 .admin-categories__image-placeholder {
     display: inline-flex;
     align-items: center;

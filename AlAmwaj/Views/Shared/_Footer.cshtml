@@ -17,9 +17,10 @@
 
     var storeInquiryWhatsAppUrl = StorefrontWhatsAppLinkBuilder.BuildStoreInquiry(rawWhatsApp);
     var devWhatsAppUrl = StorefrontWhatsAppLinkBuilder.BuildDeveloperContact();
+    var fallbackLogoUrl = Url.Content("~/images/al-amwaj-logo-192-v1.webp");
     var storeLogoUrl = !string.IsNullOrWhiteSpace(footerSettings?.StoreLogoUrl)
         ? (footerSettings.StoreLogoUrl.StartsWith('/') ? Url.Content("~" + footerSettings.StoreLogoUrl) : footerSettings.StoreLogoUrl)
-        : Url.Content("~/images/al-amwaj-logo-192-v1.webp");
+        : fallbackLogoUrl;
     var storeName = !string.IsNullOrWhiteSpace(footerSettings?.StoreName) ? footerSettings.StoreName : "محلات الأمواج لمعدات الصيد البحرية";
     var storeDescription = !string.IsNullOrWhiteSpace(footerSettings?.StoreDescription)
         ? footerSettings.StoreDescription
@@ -33,15 +34,22 @@
             
 
             <!-- Store Identity -->
-            <div class="flex flex-col sm:flex-row items-center gap-3">
-                <img class="h-11 w-11 footer-logo-desktop shrink-0 rounded-xl bg-white object-contain p-1.5 shadow-sm"
-                     src="@storeLogoUrl"
-                     asp-append-version="true"
-                     alt="شعار @storeName"
-                     width="400"
-                     height="400"
-                     loading="lazy"
-                     decoding="async" />
+            <div class="flex flex-col sm:flex-row items-center gap-3.5 sm:gap-4">
+                <a class="group inline-flex shrink-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#05182F]"
+                   asp-controller="Home"
+                   asp-action="Index"
+                   aria-label="العودة إلى الصفحة الرئيسية - @storeName"
+                   title="@storeName">
+                    <img class="h-16 w-16 sm:h-[72px] sm:w-[72px] footer-logo-desktop shrink-0 object-contain aspect-square amwaj-logo-glow-footer group-hover:scale-105 group-active:scale-95 transition-all duration-300"
+                         src="@storeLogoUrl"
+                         asp-append-version="true"
+                         alt="شعار @storeName"
+                         width="192"
+                         height="192"
+                         loading="lazy"
+                         decoding="async"
+                         onerror="this.onerror=null;this.src='@fallbackLogoUrl';" />
+                </a>
                 <div>
                     <h2 class="text-base sm:text-lg font-extrabold text-white">@storeName</h2>
                     <p class="mt-1 sm:mt-2 text-xs sm:text-sm text-slate-300/90 leading-relaxed text-balance">@storeDescription</p>

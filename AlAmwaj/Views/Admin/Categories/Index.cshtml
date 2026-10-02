@@ -13,6 +13,7 @@
     var canDelete = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.CategoryDelete);
     var canViewImages = CapabilityEvaluator.IsFeatureEnabled(AlAmwaj.Core.Capabilities.CapabilityFeatureCodes.CategoryImages);
     var iconSprite = Url.Content("~/images/icons/lucide-admin.svg?v=c6698be8f36d");
+    var fallbackImage = Url.Content("~/images/amwaj-placeholder.webp");
     var hasSearch = !string.IsNullOrWhiteSpace(Model.Search);
     var currentListUrl = $"{Context.Request.PathBase}{Context.Request.Path}{Context.Request.QueryString}";
     var pagerViewData = new ViewDataDictionary(ViewData)
@@ -34,14 +35,14 @@
         ["AdminDialogReturnUrl"] = currentListUrl
     };
 
-    string? ResolveImageUrl(string? imageReference)
+    string ResolveImageUrl(string? imageReference)
     {
-        if (string.IsNullOrWhiteSpace(imageReference)) return null;
+        if (string.IsNullOrWhiteSpace(imageReference)) return fallbackImage;
         var reference = imageReference.Trim().Replace('\\', '/');
         if (reference.StartsWith("/images/", StringComparison.OrdinalIgnoreCase)) return reference;
         if (reference.StartsWith("images/", StringComparison.OrdinalIgnoreCase)) return "/" + reference;
         var fileName = System.IO.Path.GetFileName(reference);
-        return string.IsNullOrWhiteSpace(fileName) ? null : Url.Content("~/images/categories/" + fileName);
+        return string.IsNullOrWhiteSpace(fileName) ? fallbackImage : Url.Content("~/images/categories/" + fileName);
     }
 }
 
@@ -54,7 +55,7 @@
     <span aria-current="page">التصنيفات</span>
 }
 
-<section class="admin-categories" data-admin-categories-page>
+<section class="admin-categories" data-admin-categories-page data-fallback-image="@fallbackImage">
     <header class="admin-categories__hero">
         <div class="admin-categories__hero-copy">
             <p class="admin-categories__eyebrow">إدارة الكتالوج</p>
@@ -146,19 +147,12 @@
                         @foreach (var row in categories)
                         {
                             var category = row.Category;
-                            var imageUrl = canViewImages ? ResolveImageUrl(category.Imageurl) : null;
+                            var hasImage = canViewImages && !string.IsNullOrWhiteSpace(category.Imageurl);
+                            var imageUrl = canViewImages ? ResolveImageUrl(category.Imageurl) : fallbackImage;
                             <tr>
                                 <td data-label="التصنيف">
                                     <div class="admin-categories__identity">
-                                        @if (!string.IsNullOrWhiteSpace(imageUrl))
-                                        {
-                                            <img src="@imageUrl" alt="صورة تصنيف @category.Name" width="56" height="56" loading="lazy" decoding="async" data-admin-category-image />
-                                            <span class="admin-categories__image-placeholder" aria-hidden="true" hidden data-admin-category-image-fallback><svg focusable="false"><use href="@(iconSprite)#image"></use></svg></span>
-                                        }
-                                        else
-                                        {
-                                            <span class="admin-categories__image-placeholder" aria-hidden="true"><svg focusable="false"><use href="@(iconSprite)#image"></use></svg></span>
-                                        }
+                                        <img src="@imageUrl" alt="@(hasImage ? $"صورة تصنيف {category.Name}" : $"صورة بديلة لتصنيف {category.Name}")" width="56" height="56" loading="lazy" decoding="async" class="@(!hasImage ? "is-fallback" : null)" onerror="this.onerror=null;this.src='@fallbackImage';this.classList.add('is-fallback');" data-admin-category-image />
                                         <div><strong title="@category.Name">@category.Name</strong><small>رقم التصنيف: @category.Id</small></div>
                                     </div>
                                 </td>

@@ -14,7 +14,7 @@
     var discountedSaudiPrice = Math.Max(0m, product.SaudiPrice - product.DiscountAmount);
     var hasDiscountedPrice = product.HasPromotion && discountedSaudiPrice < product.SaudiPrice;
     var imageUrl = string.IsNullOrWhiteSpace(product.Imageurl)
-        ? Url.Content("~/images/placeholder-product.svg")
+        ? Url.Content("~/images/amwaj-placeholder.webp")
         : (product.Imageurl.StartsWith("http", StringComparison.OrdinalIgnoreCase) || product.Imageurl.StartsWith("/")
             ? product.Imageurl
             : Url.Content("~/" + product.Imageurl.TrimStart('/')));
@@ -26,7 +26,7 @@
              data-current-product-price="@(hasDiscountedPrice ? discountedSaudiPrice.ToString(System.Globalization.CultureInfo.InvariantCulture) : product.SaudiPrice.ToString(System.Globalization.CultureInfo.InvariantCulture))">
         <div class="yq-pdp-recent__media">
             <a href="@Url.Action("Details", "Products", new { id = product.Id })" class="yq-pdp-recent__img-link" aria-label="عرض @product.Name">
-                <img src="@imageUrl" alt="@product.Name" loading="lazy" decoding="async" data-yaqut-fallback="/images/placeholder-product.svg" />
+                <img src="@imageUrl" alt="@product.Name" loading="lazy" decoding="async" data-yaqut-fallback="/images/amwaj-placeholder.webp" />
             </a>
 
             @if (!isAvailable)
