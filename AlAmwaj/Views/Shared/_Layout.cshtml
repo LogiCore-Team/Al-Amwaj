@@ -71,12 +71,17 @@
         window.AlAmwajStoreSettings.currencySymbol = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(CurrencyHelper.GetActiveCurrencySymbol()));
         window.AlAmwajStoreSettings.currencyName = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(CurrencyHelper.GetNameAr()));
     </script>
-    <script src="~/js/page-loader.js" asp-append-version="true"></script>
-    <script src="~/js/components/cart-state.js" asp-append-version="true" defer></script>
-    <script src="~/js/components/cart-ui.js" asp-append-version="true" defer></script>
-    <script src="~/js/cart.js" asp-append-version="true" defer></script>
-    <script src="~/js/wishlist.js" asp-append-version="true" defer></script>
-    <script src="~/js/components/product-card.js" asp-append-version="true" defer></script>
+    <environment include="Development">
+        <script src="~/js/page-loader.js" asp-append-version="true" defer></script>
+        <script src="~/js/components/cart-state.js" asp-append-version="true" defer></script>
+        <script src="~/js/components/cart-ui.js" asp-append-version="true" defer></script>
+        <script src="~/js/cart.js" asp-append-version="true" defer></script>
+        <script src="~/js/wishlist.js" asp-append-version="true" defer></script>
+        <script src="~/js/components/product-card.js" asp-append-version="true" defer></script>
+    </environment>
+    <environment exclude="Development">
+        <script src="~/js/storefront.bundle.min.js" asp-append-version="true" defer></script>
+    </environment>
     @await RenderSectionAsync("PageScripts", required: false)
 </body>
 </html>
