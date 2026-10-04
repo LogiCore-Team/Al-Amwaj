@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
@@ -70,6 +71,13 @@ builder.Services.AddResponseCompression(options =>
 
 // Shared application cache for catalog, settings, and OTP services
 builder.Services.AddMemoryCache();
+builder.Services.AddOutputCache(options =>
+{
+    options.AddPolicy("StorefrontHome", policy => policy
+        .Expire(TimeSpan.FromMinutes(2))
+        .SetVaryByQuery("categoryId")
+        .Tag(StorefrontCacheKeys.HomeOutputTag));
+});
 builder.Services.AddCapabilityFoundation(builder.Configuration);
 
 // Antiforgery configuration to support RequestVerificationToken header for JSON fetch requests
@@ -572,6 +580,7 @@ app.Use(async (context, next) =>
 });
 
 app.UseAuthorization();
+app.UseOutputCache();
 
 app.MapStaticAssets();
 

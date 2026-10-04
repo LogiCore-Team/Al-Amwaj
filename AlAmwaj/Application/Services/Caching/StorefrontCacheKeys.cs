@@ -7,5 +7,6 @@ public static class StorefrontCacheKeys
     public const string CategoriesList = "storefront:categories:list:v1";
     public const string StoreSettings = "storefront:store-settings:v1";
     public const string FooterSettings = "storefront:footer-settings:v1";
+    public const string HomeOutputTag = "storefront:home-output";
 }
 
