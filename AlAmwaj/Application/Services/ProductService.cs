@@ -123,15 +123,17 @@ public class ProductService
         IEnumerable<Product> products,
         CancellationToken cancellationToken = default)
     {
-        if (products == null || !products.Any() || _promotionEngine == null) return;
+        if (products == null || _promotionEngine == null) return;
         if (_capabilityEvaluator != null && !_capabilityEvaluator.IsFeatureEnabled(CapabilityFeatureCodes.OfferDiscountPricing)) return;
+
+        var productList = products as IList<Product> ?? products.ToList();
+        if (productList.Count == 0) return;
+
         var activePromos = await _promotionEngine.GetActivePromotionsAsync(false, cancellationToken);
         if (!activePromos.Any()) return;
 
-        foreach (var product in products)
-        {
-            await AttachPromotionDataAsync(product, activePromos, cancellationToken);
-        }
+        var tasks = productList.Select(product => AttachPromotionDataAsync(product, activePromos, cancellationToken));
+        await Task.WhenAll(tasks);
     }
 
     //public Task<IEnumerable<Product>> GetProductsByCategoryAsync(int categoryId)
