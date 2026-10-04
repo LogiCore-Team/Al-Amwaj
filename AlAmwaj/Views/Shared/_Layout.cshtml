@@ -35,6 +35,21 @@
     @await RenderSectionAsync("PageStyles", required: false)
 </head>
 <body class="bg-white font-sans text-[#1A1A1A]">
+    <!-- Core Storefront SVG Icon Symbols -->
+    <svg xmlns="http://www.w3.org/2000/svg" style="display: none;" aria-hidden="true">
+        <symbol id="icon-wishlist-heart" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+        </symbol>
+        <symbol id="icon-cart-bag" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h2l1.8 9.1a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 1.9-1.4L20 8H6" />
+            <circle cx="9" cy="19" r="1.25" />
+            <circle cx="17" cy="19" r="1.25" />
+        </symbol>
+        <symbol id="icon-check" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6" />
+        </symbol>
+    </svg>
+
     <!-- شاشة وشريط التحميل والانتقال -->
     <partial name="_Preloader" />
 
