@@ -385,6 +385,11 @@ app.UseResponseCompression();
 
 app.Use(async (context, next) =>
 {
+    var path = context.Request.Path;
+    var isAdmin = path.StartsWithSegments("/Admin", StringComparison.OrdinalIgnoreCase);
+
+    if (isAdmin)
+    {
         var nonce = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
         context.Items["csp-nonce"] = nonce;
 
@@ -401,8 +406,40 @@ app.Use(async (context, next) =>
                 $"style-src 'self' 'nonce-{nonce}' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; " +
                 $"font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; " +
                 $"img-src 'self' data: blob: https:; connect-src 'self'; upgrade-insecure-requests";
+
+            headers.CacheControl = "no-store, no-cache, must-revalidate";
+            headers.Pragma = "no-cache";
             return Task.CompletedTask;
         });
+    }
+    else
+    {
+        context.Response.OnStarting(() =>
+        {
+            var headers = context.Response.Headers;
+            headers["X-Content-Type-Options"] = "nosniff";
+            headers["X-Frame-Options"] = "DENY";
+            headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+            headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=(), usb=()";
+            headers["Content-Security-Policy"] =
+                "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; " +
+                "form-action 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; " +
+                "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; " +
+                "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; " +
+                "img-src 'self' data: blob: https:; connect-src 'self'; upgrade-insecure-requests";
+
+            // Allow Edge Caching (Cloudflare) for public GET catalog pages
+            if (HttpMethods.IsGet(context.Request.Method) && !(context.User.Identity?.IsAuthenticated ?? false))
+            {
+                if (string.IsNullOrEmpty(headers.CacheControl) &&
+                    (path == "/" || path.StartsWithSegments("/Products") || path.StartsWithSegments("/Categories") || path.StartsWithSegments("/Offers")))
+                {
+                    headers.CacheControl = "public, max-age=0, s-maxage=120, stale-while-revalidate=60";
+                }
+            }
+            return Task.CompletedTask;
+        });
+    }
 
     await next();
 });
