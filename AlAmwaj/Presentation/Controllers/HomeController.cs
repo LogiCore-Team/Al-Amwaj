@@ -61,9 +61,12 @@ public class HomeController : Controller
             Categories = categoriesFromDb,
             StoreSettings = await _storeSettingsService.GetSettingsAsync()
         };
-        await _productService.AttachPromotionsDataAsync(
-            model.NewArrivals.Concat(model.BestSellingProducts),
-            HttpContext.RequestAborted);
+        if (_capabilityEvaluator.IsFeatureEnabled(CapabilityFeatureCodes.OfferDiscountPricing))
+        {
+            await _productService.AttachPromotionsDataAsync(
+                model.NewArrivals.Concat(model.BestSellingProducts),
+                HttpContext.RequestAborted);
+        }
         ViewBag.SelectedCategoryId = categoryId;
 
         if (categoryId.HasValue)
