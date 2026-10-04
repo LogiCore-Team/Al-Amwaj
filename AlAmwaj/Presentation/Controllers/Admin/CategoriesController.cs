@@ -15,7 +15,7 @@ namespace AlAmwaj.Presentation.Controllers.Admin;
 [ServiceFilter(typeof(SiteStatusFilterAdmin))]
 public class CategoriesController : Controller
 {
-    private const string DefaultCategoryImageUrl = "/images/categories/category_8428362.png";
+    private const string DefaultCategoryImageUrl = "/images/amwaj-placeholder.webp";
 
     private readonly NeondbContext _context;
     private readonly CategoryServer _categoryService;
@@ -230,9 +230,16 @@ public class CategoriesController : Controller
 
     private static string GetCategoryImageUrl(string? imageUrl)
     {
-        if (string.IsNullOrWhiteSpace(imageUrl))
+        if (string.IsNullOrWhiteSpace(imageUrl) ||
+            string.Equals(imageUrl, DefaultCategoryImageUrl, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(imageUrl, "/images/categories/category_8428362.png", StringComparison.OrdinalIgnoreCase))
         {
             return DefaultCategoryImageUrl;
+        }
+
+        if (imageUrl.StartsWith("/images/", StringComparison.OrdinalIgnoreCase))
+        {
+            return imageUrl;
         }
 
         return $"/images/categories/{Path.GetFileName(imageUrl)}";

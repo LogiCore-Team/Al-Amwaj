@@ -77,7 +77,11 @@ public class ProductsController : Controller
             foreach (var product in model.Products)
                 product.RetailPrices = [];
         }
-        await _productService.AttachPromotionsDataAsync(model.Products, cancellationToken);
+
+        if (_capabilityEvaluator.IsFeatureEnabled(CapabilityFeatureCodes.OfferDiscountPricing))
+        {
+            await _productService.AttachPromotionsDataAsync(model.Products, cancellationToken);
+        }
         return View(model);
     }
 
@@ -102,7 +106,10 @@ public class ProductsController : Controller
         product.RetailPrices = _capabilityEvaluator.IsFeatureEnabled(CapabilityFeatureCodes.RetailSelling)
             ? ProductRetailAvailability.GetCustomerUsablePrices(product).ToList()
             : [];
-        await _productService.AttachPromotionDataAsync(product, cancellationToken: HttpContext.RequestAborted);
+        if (_capabilityEvaluator.IsFeatureEnabled(CapabilityFeatureCodes.OfferDiscountPricing))
+        {
+            await _productService.AttachPromotionDataAsync(product, cancellationToken: HttpContext.RequestAborted);
+        }
 
         // جلب منتجات مشابهة نشطة من نفس التصنيف
         var relatedProducts = await _context.Products
@@ -110,7 +117,7 @@ public class ProductsController : Controller
             .Take(4)
             .ToProductCardsAsync(HttpContext.RequestAborted);
 
-        if (relatedProducts.Any())
+        if (relatedProducts.Any() && _capabilityEvaluator.IsFeatureEnabled(CapabilityFeatureCodes.OfferDiscountPricing))
         {
             await _productService.AttachPromotionsDataAsync(relatedProducts, HttpContext.RequestAborted);
         }
@@ -149,8 +156,10 @@ public class ProductsController : Controller
                 orderedProducts.Add(p);
             }
         }
-
-        await _productService.AttachPromotionsDataAsync(orderedProducts, HttpContext.RequestAborted);
+        if (_capabilityEvaluator.IsFeatureEnabled(CapabilityFeatureCodes.OfferDiscountPricing))
+        {
+            await _productService.AttachPromotionsDataAsync(orderedProducts, HttpContext.RequestAborted);
+        }
 
         return PartialView("_RecentlyViewedCard", orderedProducts);
     }

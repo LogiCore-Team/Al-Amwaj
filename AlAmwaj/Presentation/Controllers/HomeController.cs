@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
 using AlAmwaj.Filters;
@@ -39,6 +40,7 @@ public class HomeController : Controller
         _capabilityEvaluator = capabilityEvaluator;
     }
 
+    [OutputCache(PolicyName = "StorefrontHome")]
     public async Task<IActionResult> Index(int? categoryId)
     {
         var canViewProducts = _capabilityEvaluator.IsFeatureEnabled(CapabilityFeatureCodes.ProductView);
@@ -59,9 +61,12 @@ public class HomeController : Controller
             Categories = categoriesFromDb,
             StoreSettings = await _storeSettingsService.GetSettingsAsync()
         };
-        await _productService.AttachPromotionsDataAsync(
-            model.NewArrivals.Concat(model.BestSellingProducts),
-            HttpContext.RequestAborted);
+        if (_capabilityEvaluator.IsFeatureEnabled(CapabilityFeatureCodes.OfferDiscountPricing))
+        {
+            await _productService.AttachPromotionsDataAsync(
+                model.NewArrivals.Concat(model.BestSellingProducts),
+                HttpContext.RequestAborted);
+        }
         ViewBag.SelectedCategoryId = categoryId;
 
         if (categoryId.HasValue)

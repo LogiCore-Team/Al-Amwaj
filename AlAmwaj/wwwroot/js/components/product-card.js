@@ -76,6 +76,16 @@
     return new Set();
   }
 
+  function getButtonProductId(btn) {
+    var id = parseInt(btn.getAttribute('data-product-id'), 10);
+    if (id) return id;
+    var card = btn.closest('[data-product-card]');
+    if (card) {
+      return parseInt(card.getAttribute('data-product-id'), 10) || 0;
+    }
+    return 0;
+  }
+
   // Instant O(1) sync of all wishlist buttons currently in DOM
   function syncAllWishlistButtons() {
     var buttons = document.querySelectorAll('[data-wishlist-btn]');
@@ -83,7 +93,7 @@
 
     var favSet = getFavoriteIdsSet();
     buttons.forEach(function (btn) {
-      var id = parseInt(btn.getAttribute('data-product-id'), 10);
+      var id = getButtonProductId(btn);
       if (!id) return;
       var isFav = favSet.has(id);
       setButtonState(btn, isFav, false);
@@ -98,25 +108,27 @@
     e.preventDefault();
     e.stopPropagation();
 
-    var id = parseInt(btn.getAttribute('data-product-id'), 10);
+    var id = getButtonProductId(btn);
     if (!id) return;
 
-    var name = btn.getAttribute('data-product-name');
-    var price = parseFloat(btn.getAttribute('data-product-price')) || 0;
-    var imageUrl = btn.getAttribute('data-product-image-url') || '';
-    var hasImage = btn.getAttribute('data-product-has-image') === 'true';
+    var card = btn.closest('[data-product-card]');
+    var name = btn.getAttribute('data-product-name') ||
+      (card && card.getAttribute('data-product-name')) || '';
+    var price = parseFloat(btn.getAttribute('data-product-price') ||
+      (card && card.getAttribute('data-product-price'))) || 0;
+    var imageUrl = btn.getAttribute('data-product-image-url') ||
+      (card && card.getAttribute('data-product-image-url')) || '';
+    var hasImage = (btn.getAttribute('data-product-has-image') ||
+      (card && card.getAttribute('data-product-has-image'))) === 'true';
 
-    // Fallback to card attributes if missing on button
-    if (!name) {
-      var card = btn.closest('[data-product-card]');
-      if (card) {
-        var addBtn = card.querySelector('[data-add-to-order], [data-add-to-cart]');
-        if (addBtn) {
-          name = addBtn.getAttribute('data-product-name') || '';
-          price = parseFloat(addBtn.getAttribute('data-product-price')) || price;
-          imageUrl = addBtn.getAttribute('data-product-image-url') || imageUrl;
-          hasImage = addBtn.getAttribute('data-product-has-image') === 'true';
-        }
+    // Fallback if missing
+    if (!name && card) {
+      var addBtn = card.querySelector('[data-add-to-order], [data-add-to-cart]');
+      if (addBtn) {
+        name = addBtn.getAttribute('data-product-name') || '';
+        price = parseFloat(addBtn.getAttribute('data-product-price')) || price;
+        imageUrl = addBtn.getAttribute('data-product-image-url') || imageUrl;
+        hasImage = addBtn.getAttribute('data-product-has-image') === 'true';
       }
     }
 
@@ -130,9 +142,10 @@
       });
 
       // Animate and update all identical product buttons on page
-      var allSame = document.querySelectorAll('[data-wishlist-btn][data-product-id="' + id + '"]');
-      allSame.forEach(function (b) {
-        setButtonState(b, isNowFav, true);
+      document.querySelectorAll('[data-wishlist-btn]').forEach(function (b) {
+        if (getButtonProductId(b) === id) {
+          setButtonState(b, isNowFav, true);
+        }
       });
     }
   }

@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
@@ -70,6 +71,13 @@ builder.Services.AddResponseCompression(options =>
 
 // Shared application cache for catalog, settings, and OTP services
 builder.Services.AddMemoryCache();
+builder.Services.AddOutputCache(options =>
+{
+    options.AddPolicy("StorefrontHome", policy => policy
+        .Expire(TimeSpan.FromMinutes(2))
+        .SetVaryByQuery("categoryId")
+        .Tag(StorefrontCacheKeys.HomeOutputTag));
+});
 builder.Services.AddCapabilityFoundation(builder.Configuration);
 
 // Antiforgery configuration to support RequestVerificationToken header for JSON fetch requests
@@ -385,6 +393,11 @@ app.UseResponseCompression();
 
 app.Use(async (context, next) =>
 {
+    var path = context.Request.Path;
+    var isAdmin = path.StartsWithSegments("/Admin", StringComparison.OrdinalIgnoreCase);
+
+    if (isAdmin)
+    {
         var nonce = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
         context.Items["csp-nonce"] = nonce;
 
@@ -401,8 +414,40 @@ app.Use(async (context, next) =>
                 $"style-src 'self' 'nonce-{nonce}' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; " +
                 $"font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; " +
                 $"img-src 'self' data: blob: https:; connect-src 'self'; upgrade-insecure-requests";
+
+            headers.CacheControl = "no-store, no-cache, must-revalidate";
+            headers.Pragma = "no-cache";
             return Task.CompletedTask;
         });
+    }
+    else
+    {
+        context.Response.OnStarting(() =>
+        {
+            var headers = context.Response.Headers;
+            headers["X-Content-Type-Options"] = "nosniff";
+            headers["X-Frame-Options"] = "DENY";
+            headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+            headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=(), usb=()";
+            headers["Content-Security-Policy"] =
+                "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; " +
+                "form-action 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; " +
+                "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; " +
+                "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; " +
+                "img-src 'self' data: blob: https:; connect-src 'self'; upgrade-insecure-requests";
+
+            // Allow Edge Caching (Cloudflare) for public GET catalog pages
+            if (HttpMethods.IsGet(context.Request.Method) && !(context.User.Identity?.IsAuthenticated ?? false))
+            {
+                if (string.IsNullOrEmpty(headers.CacheControl) &&
+                    (path == "/" || path.StartsWithSegments("/Products") || path.StartsWithSegments("/Categories") || path.StartsWithSegments("/Offers")))
+                {
+                    headers.CacheControl = "public, max-age=0, s-maxage=120, stale-while-revalidate=60";
+                }
+            }
+            return Task.CompletedTask;
+        });
+    }
 
     await next();
 });
@@ -472,6 +517,70 @@ app.UseStaticFiles(new StaticFileOptions
         headers.CacheControl = "public,max-age=86400";
     }
 });
+
+// Fallback middleware for missing static files & media uploads:
+// Prevents missing image requests or static assets from leaking into the full MVC / routing / ProblemDetails pipeline
+app.Use(async (context, next) =>
+{
+    var path = context.Request.Path.Value;
+    if (!string.IsNullOrEmpty(path))
+    {
+        var isImage = path.StartsWith("/uploads/", StringComparison.OrdinalIgnoreCase) ||
+                      path.StartsWith("/images/", StringComparison.OrdinalIgnoreCase) ||
+                      path.EndsWith(".webp", StringComparison.OrdinalIgnoreCase) ||
+                      path.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ||
+                      path.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) ||
+                      path.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase) ||
+                      path.EndsWith(".gif", StringComparison.OrdinalIgnoreCase) ||
+                      path.EndsWith(".svg", StringComparison.OrdinalIgnoreCase) ||
+                      path.EndsWith(".avif", StringComparison.OrdinalIgnoreCase);
+
+        if (isImage)
+        {
+            // Allow ImagesController to handle /images/{imageType}/{fileName}
+            if (path.StartsWith("/images/", StringComparison.OrdinalIgnoreCase))
+            {
+                var segments = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
+                if (segments.Length == 3)
+                {
+                    await next();
+                    return;
+                }
+            }
+
+            var placeholderPath = Path.Combine(app.Environment.WebRootPath, "images", "amwaj-placeholder.webp");
+            if (File.Exists(placeholderPath))
+            {
+                context.Response.StatusCode = StatusCodes.Status200OK;
+                context.Response.ContentType = "image/webp";
+                context.Response.Headers.CacheControl = "public,max-age=86400,stale-while-revalidate=86400";
+                await context.Response.SendFileAsync(placeholderPath);
+                return;
+            }
+
+            context.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+
+        // Fast 404 for missing static stylesheets, scripts, and fonts
+        var isOtherStaticAsset = path.StartsWith("/css/", StringComparison.OrdinalIgnoreCase) ||
+                                 path.StartsWith("/js/", StringComparison.OrdinalIgnoreCase) ||
+                                 path.StartsWith("/lib/", StringComparison.OrdinalIgnoreCase) ||
+                                 path.EndsWith(".css", StringComparison.OrdinalIgnoreCase) ||
+                                 path.EndsWith(".js", StringComparison.OrdinalIgnoreCase) ||
+                                 path.EndsWith(".woff2", StringComparison.OrdinalIgnoreCase) ||
+                                 path.EndsWith(".woff", StringComparison.OrdinalIgnoreCase);
+
+        if (isOtherStaticAsset)
+        {
+            context.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+    }
+
+    await next();
+});
+
 app.UseRouting();
 app.UseSiteStateWebhookProtocol();
 app.UseRateLimiter();
@@ -487,6 +596,7 @@ app.Use(async (context, next) =>
     var isStaticAsset = path.StartsWithSegments("/css", StringComparison.OrdinalIgnoreCase)
                         || path.StartsWithSegments("/js", StringComparison.OrdinalIgnoreCase)
                         || path.StartsWithSegments("/images", StringComparison.OrdinalIgnoreCase)
+                        || path.StartsWithSegments("/uploads", StringComparison.OrdinalIgnoreCase)
                         || path.StartsWithSegments("/lib", StringComparison.OrdinalIgnoreCase)
                         || path.StartsWithSegments("/favicon.ico", StringComparison.OrdinalIgnoreCase);
 
@@ -535,6 +645,7 @@ app.Use(async (context, next) =>
 });
 
 app.UseAuthorization();
+app.UseOutputCache();
 
 app.MapStaticAssets();
 

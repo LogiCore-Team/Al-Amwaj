@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using AlAmwaj.Core.Capabilities;
 using AlAmwaj.Models;
 using AlAmwaj.Services.Promotions;
 namespace AlAmwaj.Application.Services;
@@ -11,11 +12,16 @@ public class ProductService
 {
     private readonly NeondbContext _context;
     private readonly IPromotionEngine? _promotionEngine;
+    private readonly ICapabilityEvaluator? _capabilityEvaluator;
 
-    public ProductService(NeondbContext context, IPromotionEngine? promotionEngine = null)
+    public ProductService(
+        NeondbContext context,
+        IPromotionEngine? promotionEngine = null,
+        ICapabilityEvaluator? capabilityEvaluator = null)
     {
         _context = context;
         _promotionEngine = promotionEngine;
+        _capabilityEvaluator = capabilityEvaluator;
     }
 
     public async Task<IEnumerable<Product>> GetAllProductsAsync(
@@ -83,6 +89,7 @@ public class ProductService
         CancellationToken cancellationToken = default)
     {
         if (product == null || _promotionEngine == null) return;
+        if (_capabilityEvaluator != null && !_capabilityEvaluator.IsFeatureEnabled(CapabilityFeatureCodes.OfferDiscountPricing)) return;
         var promoResult = await _promotionEngine.CalculateProductDiscountAsync(
             product,
             1,
@@ -116,14 +123,17 @@ public class ProductService
         IEnumerable<Product> products,
         CancellationToken cancellationToken = default)
     {
-        if (products == null || !products.Any() || _promotionEngine == null) return;
+        if (products == null || _promotionEngine == null) return;
+        if (_capabilityEvaluator != null && !_capabilityEvaluator.IsFeatureEnabled(CapabilityFeatureCodes.OfferDiscountPricing)) return;
+
+        var productList = products as IList<Product> ?? products.ToList();
+        if (productList.Count == 0) return;
+
         var activePromos = await _promotionEngine.GetActivePromotionsAsync(false, cancellationToken);
         if (!activePromos.Any()) return;
 
-        foreach (var product in products)
-        {
-            await AttachPromotionDataAsync(product, activePromos, cancellationToken);
-        }
+        var tasks = productList.Select(product => AttachPromotionDataAsync(product, activePromos, cancellationToken));
+        await Task.WhenAll(tasks);
     }
 
     //public Task<IEnumerable<Product>> GetProductsByCategoryAsync(int categoryId)

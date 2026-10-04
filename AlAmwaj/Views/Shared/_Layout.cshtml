@@ -35,6 +35,27 @@
     @await RenderSectionAsync("PageStyles", required: false)
 </head>
 <body class="bg-white font-sans text-[#1A1A1A]">
+    <!-- Core Storefront SVG Icon Symbols -->
+    <svg xmlns="http://www.w3.org/2000/svg" style="display: none;" aria-hidden="true">
+        <symbol id="icon-wishlist-heart" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+        </symbol>
+        <symbol id="icon-cart-bag" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h2l1.8 9.1a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 1.9-1.4L20 8H6" />
+            <circle cx="9" cy="19" r="1.25" />
+            <circle cx="17" cy="19" r="1.25" />
+        </symbol>
+        <symbol id="icon-check" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6" />
+        </symbol>
+        <symbol id="icon-close" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M18 6L6 18M6 6l12 12" />
+        </symbol>
+        <symbol id="icon-trash" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+        </symbol>
+    </svg>
+
     <!-- شاشة وشريط التحميل والانتقال -->
     <partial name="_Preloader" />
 
@@ -50,12 +71,17 @@
         window.AlAmwajStoreSettings.currencySymbol = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(CurrencyHelper.GetActiveCurrencySymbol()));
         window.AlAmwajStoreSettings.currencyName = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(CurrencyHelper.GetNameAr()));
     </script>
-    <script src="~/js/page-loader.js" asp-append-version="true"></script>
-    <script src="~/js/components/cart-state.js" asp-append-version="true" defer></script>
-    <script src="~/js/components/cart-ui.js" asp-append-version="true" defer></script>
-    <script src="~/js/cart.js" asp-append-version="true" defer></script>
-    <script src="~/js/wishlist.js" asp-append-version="true" defer></script>
-    <script src="~/js/components/product-card.js" asp-append-version="true" defer></script>
+    <environment include="Development">
+        <script src="~/js/page-loader.js" asp-append-version="true" defer></script>
+        <script src="~/js/components/cart-state.js" asp-append-version="true" defer></script>
+        <script src="~/js/components/cart-ui.js" asp-append-version="true" defer></script>
+        <script src="~/js/cart.js" asp-append-version="true" defer></script>
+        <script src="~/js/wishlist.js" asp-append-version="true" defer></script>
+        <script src="~/js/components/product-card.js" asp-append-version="true" defer></script>
+    </environment>
+    <environment exclude="Development">
+        <script src="~/js/storefront.bundle.min.js" asp-append-version="true" defer></script>
+    </environment>
     @await RenderSectionAsync("PageScripts", required: false)
 </body>
 </html>
