@@ -147,14 +147,19 @@
         if (!button || button.disabled || button.getAttribute('aria-disabled') === 'true') return;
         event.preventDefault();
         var card = button.closest('[data-product-card], [data-yq-product-card], article');
-        var productId = Number(button.getAttribute('data-product-id') || (card && card.getAttribute('data-current-product-id')));
+        var productId = Number(button.getAttribute('data-product-id') ||
+            (card && (card.getAttribute('data-product-id') || card.getAttribute('data-current-product-id'))));
         if (!Number.isInteger(productId) || productId <= 0) return;
-        var price = parseFloat(button.getAttribute('data-product-price'));
-        if (!Number.isFinite(price) && card) price = parseFloat(card.getAttribute('data-current-product-price'));
+        var price = parseFloat(button.getAttribute('data-product-price') ||
+            (card && (card.getAttribute('data-product-price') || card.getAttribute('data-current-product-price'))));
         var name = button.getAttribute('data-product-name') ||
-            (card && card.getAttribute('data-current-product-name')) || '';
-        var imageUrl = button.getAttribute('data-product-image-url') || '';
-        var quantity = parseInt(button.getAttribute('data-product-quantity'), 10) || 1;
+            (card && (card.getAttribute('data-product-name') || card.getAttribute('data-current-product-name'))) || '';
+        var imageUrl = button.getAttribute('data-product-image-url') ||
+            (card && card.getAttribute('data-product-image-url')) || '';
+        var quantity = parseInt(button.getAttribute('data-product-quantity') ||
+            (card && card.getAttribute('data-product-quantity')), 10) || 1;
+        var hasImage = (button.getAttribute('data-product-has-image') ||
+            (card && card.getAttribute('data-product-has-image'))) === 'true';
 
         addProduct({
             productId: productId,
@@ -162,7 +167,7 @@
             price: Number.isFinite(price) && price > 0 ? price : 0,
             imageUrl: imageUrl,
             quantity: quantity,
-            hasImage: button.getAttribute('data-product-has-image') === 'true'
+            hasImage: hasImage
         });
         showButtonFeedback(button);
     }

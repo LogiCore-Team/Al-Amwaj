@@ -49,13 +49,16 @@
 <article class="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-[#1B5FA8]/40 hover:shadow-lg"
          data-product-card
          data-product-id="@Model.Id"
+         data-product-name="@Model.Name"
+         data-product-price="@(hasDiscountedPrice ? discountedSaudiPrice.ToString(System.Globalization.CultureInfo.InvariantCulture) : Model.SaudiPrice.ToString(System.Globalization.CultureInfo.InvariantCulture))"
+         data-product-image-url="@(hasProductImage ? imageUrl : "")"
+         data-product-has-image="@(hasProductImage ? "true" : "false")"
          @(hasMultipleImages ? Html.Raw($"data-product-images='{imagesJson}'") : null)>
 
     <!-- Wishlist Button (Enhanced Ergonomic Sizing for Mobile & Desktop) -->
     <button type="button"
             class="absolute top-2.5 start-2.5 sm:top-3 sm:start-3 z-20 flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-white text-slate-500 border border-slate-200/70 shadow-xs transition-all duration-200 hover:text-red-500 hover:border-red-200 hover:bg-white active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5FA8]"
             data-wishlist-btn
-            data-product-id="@Model.Id"
             aria-label="إضافة @Model.Name إلى المفضلة"
             title="إضافة للمفضلة">
         <svg class="h-5 w-5 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8" aria-hidden="true" data-wishlist-icon>
@@ -124,13 +127,7 @@
                     disabled="@(!isAvailable)"
                     aria-disabled="@(!isAvailable ? "true" : "false")"
                     aria-label="@(isAvailable ? $"أضف {Model.Name} إلى الطلب" : $"{Model.Name} غير متوفر حالياً")"
-                    data-add-to-order
-                    data-product-id="@Model.Id"
-                    data-product-name="@Model.Name"
-                    data-product-price="@(hasDiscountedPrice ? discountedSaudiPrice.ToString(System.Globalization.CultureInfo.InvariantCulture) : Model.SaudiPrice.ToString(System.Globalization.CultureInfo.InvariantCulture))"
-                    data-product-image-url="@(hasProductImage ? imageUrl : "")"
-                    data-product-has-image="@(hasProductImage ? "true" : "false")"
-                    data-product-available="@(isAvailable ? "true" : "false")">
+                    data-add-to-order>
                 <span class="grid w-full grid-cols-1 items-center" aria-hidden="true">
                     <span class="col-start-1 row-start-1 flex items-center justify-center gap-1.5 opacity-100 transition-opacity duration-200 motion-reduce:transition-none"
                           data-add-to-order-label>
