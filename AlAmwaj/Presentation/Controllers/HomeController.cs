@@ -122,11 +122,11 @@ public class HomeController : Controller
     }
 
     [AllowAnonymous]
-    [HttpGet("/loaderio-2cc4665f-6c65-4607-977c-cf392d21c082.txt")]
+    [HttpGet("/loaderio-28d9e645-9e19-4838-aed4-83651e1bd576.txt")]
     public IActionResult LoaderIoVerification()
     {
         return Content(
-            "loaderio-2cc4665f-6c65-4607-977c-cf392d21c082",
+            "loaderio-28d9e645-9e19-4838-aed4-83651e1bd576",
             "text/plain"
         );
     }
