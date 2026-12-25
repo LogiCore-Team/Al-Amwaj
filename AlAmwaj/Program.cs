@@ -413,7 +413,8 @@ app.Use(async (context, next) =>
                 $"form-action 'self'; script-src 'self' 'nonce-{nonce}' https://cdn.jsdelivr.net; " +
                 $"style-src 'self' 'nonce-{nonce}' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; " +
                 $"font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; " +
-                $"img-src 'self' data: blob: https:; connect-src 'self'; upgrade-insecure-requests";
+               // $"img-src 'self' data: blob: https:; connect-src 'self'; upgrade-insecure-requests";
+                $"img-src 'self' data: blob: https:; connect-src 'self'";
 
             headers.CacheControl = "no-store, no-cache, must-revalidate";
             headers.Pragma = "no-cache";
@@ -434,7 +435,8 @@ app.Use(async (context, next) =>
                 "form-action 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; " +
                 "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; " +
                 "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; " +
-                "img-src 'self' data: blob: https:; connect-src 'self'; upgrade-insecure-requests";
+                //"img-src 'self' data: blob: https:; connect-src 'self'; upgrade-insecure-requests";
+                $"img-src 'self' data: blob: https:; connect-src 'self'";
 
             // Allow Edge Caching (Cloudflare) for public GET catalog pages
             if (HttpMethods.IsGet(context.Request.Method) && !(context.User.Identity?.IsAuthenticated ?? false))
